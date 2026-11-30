@@ -118,7 +118,8 @@ export default function CitationsPage() {
   const [customStart, setCustomStart] = useState("");
   const [customEnd, setCustomEnd] = useState(malaysiaDateString());
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");\n  const [selectedCitation,setSelectedCitation]=useState<AggregatedRow|null>(null);
+  const [error, setError] = useState("");
+  const [selectedCitation,setSelectedCitation]=useState<AggregatedRow|null>(null);
 
   const { start, end } = useMemo(() => reportingDateRange(period, customStart, customEnd), [period, customStart, customEnd]);
 
