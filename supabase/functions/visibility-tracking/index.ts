@@ -314,7 +314,7 @@ async function classifyDirectCompetitors(
   return [...new Map(accepted.map((item) => [item.domain, item])).values()];
 }
 
-async function processPrompts(prompts: Array<Record<string, unknown>>, providers: string[], project: Record<string, unknown>, apiKeys: Record<string,string>, trackingLocations: string[], fetcher: typeof fetch = fetch) {
+async function processPrompts(prompts: Array<Record<string, unknown>>, providers: string[], project: Record<string, unknown>, apiKeys: Record<string,string>, trackingLocations: string[], modelId: string, fetcher: typeof fetch = fetch) {
   const tasks: Array<{ provider: string; prompt: Record<string,unknown>; trackingLocation: string }> = [];
   for (const provider of providers) {
     if (provider !== "chatgpt") throw new Error("Only ChatGPT is enabled in this first tracking stage. Configure ChatGPT in Settings.");
@@ -333,7 +333,7 @@ async function processPrompts(prompts: Array<Record<string, unknown>>, providers
       const started = new Date().toISOString();
       try {
         const projectForLocation = { ...project, tracking_market: trackingLocation, tracking_location: trackingLocation };
-        const answer = await callWithRetry(() => callChatGPT(apiKeys[provider], String(prompt.prompt ?? ""), projectForLocation, chatgptModelId, fetcher), retryState);
+        const answer = await callWithRetry(() => callChatGPT(apiKeys[provider], String(prompt.prompt ?? ""), projectForLocation, modelId, fetcher), retryState);
         const text = answer.text;
         if (answer.providerError) {
           results[index] = {
@@ -956,7 +956,7 @@ export function createVisibilityTrackingHandler(
       }
       activeRunId = runId;
     }
-    const results = await processPrompts(prompts as Array<Record<string,unknown>>, providerIds, project as Record<string,unknown>, { chatgpt: apiKey }, trackingLocationsForRun, fetcher);
+    const results = await processPrompts(prompts as Array<Record<string,unknown>>, providerIds, project as Record<string,unknown>, { chatgpt: apiKey }, trackingLocationsForRun, chatgptModelId, fetcher);
     const succeeded = results.filter((r) => r.status === "completed");
     const failed = results.filter((r) => r.status === "failed");
 
