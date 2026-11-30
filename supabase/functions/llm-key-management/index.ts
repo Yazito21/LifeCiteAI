@@ -138,6 +138,19 @@ Deno.serve(async (req: Request) => {
     const allowed = ["chatgpt", "gemini", "perplexity", "google_ai_overview", "claude"];
     if (!allowed.includes(provider)) return json({ error: "Unsupported provider." }, 400);
 
+    if (action === "set_model") {
+      const modelId = String(body?.model_id || "").trim();
+      const modelOptions: Record<string,string[]> = { chatgpt:["gpt-6-luna","gpt-4o-mini"], gemini:["gemini-3.5-flash-lite","gemini-2.5-flash-lite"], perplexity:["sonar","sonar-pro"], google_ai_overview:["dataforseo","serpapi"], claude:["claude-haiku-5-5"] };
+      if (!modelOptions[provider]?.includes(modelId)) return json({ error: "Unsupported model for provider." }, 400);
+      const { data: existing, error: lookupError } = await admin.from("llm_configs").select("provider").eq("project_id", projectId).eq("provider", provider).maybeSingle();
+      if (lookupError) return json({ error: "MODEL_CONFIG_LOOKUP_FAILED" }, 500);
+      const write = existing
+        ? await admin.from("llm_configs").update({ model_id: modelId }).eq("project_id", projectId).eq("provider", provider)
+        : await admin.from("llm_configs").insert({ project_id: projectId, provider, model_id: modelId, enabled: false });
+      if (write.error) { console.error("MODEL_CONFIG_WRITE_FAILED", write.error.message); return json({ error: "MODEL_CONFIG_WRITE_FAILED" }, 500); }
+      return json({ message: "Model configuration saved.", model_id: modelId });
+    }
+
     if (action === "set") {
       const value = String(body?.api_key || "").trim();
       if (value.length < 8) return json({ error: "API key is too short." }, 400);
