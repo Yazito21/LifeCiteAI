@@ -187,7 +187,7 @@ function searchMarketFor(countryCode: string): SearchMarket | null {
   return { type: "approximate", country, ...(timezoneByCountry[country] ? { timezone: timezoneByCountry[country] } : {}) };
 }
 
-async function callChatGPT(apiKey: string, prompt: string, project: Record<string, unknown>, fetcher: typeof fetch = fetch) {
+async function callChatGPT(apiKey: string, prompt: string, project: Record<string, unknown>, modelId: string, fetcher: typeof fetch = fetch) {
   const brand = String(project.brand_name ?? "");
   const description = String(project.brand_description ?? "");
   const domains = Array.isArray(project.brand_domains) ? project.brand_domains.join(", ") : "";
@@ -200,7 +200,7 @@ async function callChatGPT(apiKey: string, prompt: string, project: Record<strin
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + apiKey },
       signal: controller.signal,
       body: JSON.stringify({
-        model: "gpt-4o-mini",
+        model: modelId,
         tools: [{ type: "web_search", ...(searchMarketFor(String(project.tracking_market ?? "MY")) ? { user_location: searchMarketFor(String(project.tracking_market ?? "MY")) } : {}) }],
         include: ["web_search_call.action.sources"],
         temperature: 0.2,
@@ -217,7 +217,7 @@ async function callChatGPT(apiKey: string, prompt: string, project: Record<strin
       return {
         text: "",
         raw: { http_status: response.status, error: payload?.error ?? payload },
-        model: payload?.model ?? "gpt-4o-mini",
+        model: payload?.model ?? modelId,
         citations: [] as Array<{ url: string; title: string; source: string }>,
         researchSources: [] as Array<{ url: string; title: string; source: string }>,
         providerError: "PROVIDER_HTTP_" + response.status + ": " + message,
@@ -333,7 +333,7 @@ async function processPrompts(prompts: Array<Record<string, unknown>>, providers
       const started = new Date().toISOString();
       try {
         const projectForLocation = { ...project, tracking_market: trackingLocation, tracking_location: trackingLocation };
-        const answer = await callWithRetry(() => callChatGPT(apiKeys[provider], String(prompt.prompt ?? ""), projectForLocation, fetcher), retryState);
+        const answer = await callWithRetry(() => callChatGPT(apiKeys[provider], String(prompt.prompt ?? ""), projectForLocation, chatgptModelId, fetcher), retryState);
         const text = answer.text;
         if (answer.providerError) {
           results[index] = {
@@ -726,6 +726,9 @@ export function createVisibilityTrackingHandler(
       }, 409);
     }
 
+    const { data: modelConfig, error: modelConfigError } = await admin.from("llm_configs").select("model_id").eq("project_id", projectId).eq("provider", "chatgpt").maybeSingle();
+    if (modelConfigError) return json({ error: "MODEL_CONFIG_LOOKUP_FAILED" }, 500);
+    const chatgptModelId = String(modelConfig?.model_id || "gpt-6-luna");
     const { data: secret, error: secretError } = await admin.from("llm_secrets").select("ciphertext").eq("project_id", projectId).eq("provider", "chatgpt").maybeSingle();
     if (secretError) return json({ error: "API_KEY_LOOKUP_FAILED" }, 500);
     if (!secret?.ciphertext) return json({ error: "CHATGPT_API_KEY_NOT_CONFIGURED" }, 400);
