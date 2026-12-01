@@ -133,9 +133,20 @@ Deno.serve(async (req: Request) => {
       member?.role === "superadmin" ||
       member?.role === "admin";
 
-    if (!isAdmin) return json({ error: "Not authorized." }, 403);
-
     const allowed = ["chatgpt", "gemini", "perplexity", "google_ai_overview", "claude"];
+    if (!allowed.includes(provider)) return json({ error: "Unsupported provider." }, 400);
+
+    // Read-only status action: members of the project can view provider configuration status.
+    if (action === "status") {
+      if (!member && profile?.role !== "admin" && profile?.role !== "superadmin") return json({ error: "Not authorized." }, 403);
+      const { data: configs, error } = await admin.from("llm_configs")
+        .select("provider,enabled,api_key_last4,key_updated_at,model_id")
+        .eq("project_id", projectId);
+      if (error) { console.error("CONFIG_STATUS_READ_FAILED", error.message); return json({ error: "CONFIG_STATUS_READ_FAILED" }, 500); }
+      return json({ configs: configs ?? [] });
+    }
+
+    if (!isAdmin) return json({ error: "Not authorized." }, 403);
     if (!allowed.includes(provider)) return json({ error: "Unsupported provider." }, 400);
 
     if (action === "set_model") {
