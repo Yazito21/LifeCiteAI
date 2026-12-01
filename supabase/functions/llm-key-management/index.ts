@@ -133,9 +133,20 @@ Deno.serve(async (req: Request) => {
       member?.role === "superadmin" ||
       member?.role === "admin";
 
-    if (!isAdmin) return json({ error: "Not authorized." }, 403);
-
     const allowed = ["chatgpt", "gemini", "perplexity", "google_ai_overview", "claude"];
+    if (!allowed.includes(provider)) return json({ error: "Unsupported provider." }, 400);
+
+    // Read-only status action: members of the project can view provider configuration status.
+    if (action === "status") {
+      if (!member && profile?.role !== "admin" && profile?.role !== "superadmin") return json({ error: "Not authorized." }, 403);
+      const { data: configs, error } = await admin.from("llm_configs")
+        .select("provider,enabled,api_key_last4,key_updated_at,model_id")
+        .eq("project_id", projectId);
+      if (error) { console.error("CONFIG_STATUS_READ_FAILED", error.message); return json({ error: "CONFIG_STATUS_READ_FAILED" }, 500); }
+      return json({ configs: configs ?? [] });
+    }
+
+    if (!isAdmin) return json({ error: "Not authorized." }, 403);
     if (!allowed.includes(provider)) return json({ error: "Unsupported provider." }, 400);
 
     if (action === "set_model") {
@@ -167,8 +178,21 @@ Deno.serve(async (req: Request) => {
         return json({ error: "SECRET_WRITE_FAILED" }, 500);
       }
 
+      // Preserve the saved model when adding/replacing a key. Upserting without
+      // model_id would otherwise overwrite it with the column default (NULL).
+      const { data: currentConfig, error: currentConfigError } = await admin
+        .from("llm_configs")
+        .select("model_id")
+        .eq("project_id", projectId)
+        .eq("provider", provider)
+        .maybeSingle();
+      if (currentConfigError) {
+        console.error("CONFIG_LOOKUP_FAILED", currentConfigError.message);
+        return json({ error: "CONFIG_LOOKUP_FAILED" }, 500);
+      }
+
       const { error: configError } = await admin.from("llm_configs").upsert(
-        { project_id: projectId, provider, enabled: true, api_key_last4: value.slice(-4), key_updated_at: now },
+        { project_id: projectId, provider, enabled: true, api_key_last4: value.slice(-4), key_updated_at: now, model_id: currentConfig?.model_id ?? null },
         { onConflict: "project_id,provider" },
       );
       if (configError) {
