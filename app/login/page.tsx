@@ -57,7 +57,7 @@ export default function LoginPage() {
                 className="pointer-events-none absolute inset-0 bg-cover bg-center"
                 style={{ backgroundImage: "url('/login-bg.webp')" }}
             />
-            <div className="absolute left-5 top-5 z-20 inline-flex items-center rounded-xl bg-white px-3 py-2 shadow-[0_6px_20px_rgba(0,0,0,0.18)]">
+            <div className="absolute left-5 top-5 z-20 lc-logo-tile inline-flex items-center rounded-xl px-3 py-2 shadow-[0_6px_20px_rgba(0,0,0,0.18)]">
                 <img src="/lifewood-wordmark.svg" alt="Lifewood" className="h-7 w-auto object-contain sm:h-8" />
             </div>
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#071b14]/10 via-[#071b14]/15 to-[#061710]/60" />

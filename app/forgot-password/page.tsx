@@ -21,7 +21,7 @@ export default function ForgotPasswordPage(){
 
   return <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-[#071b14] p-6">
     <div className="absolute right-5 top-5 z-20 flex items-center justify-end gap-2"><LanguageToggle /><ThemeToggle /></div>
-    <div className="absolute left-5 top-5 z-20 inline-flex items-center rounded-xl bg-white px-3 py-2 shadow-[0_6px_20px_rgba(0,0,0,0.18)]"><img src="/lifewood-wordmark.svg" alt="Lifewood" className="h-7 w-auto object-contain sm:h-8"/></div>
+    <div className="absolute left-5 top-5 z-20 lc-logo-tile inline-flex items-center rounded-xl px-3 py-2 shadow-[0_6px_20px_rgba(0,0,0,0.18)]"><img src="/lifewood-wordmark.svg" alt="Lifewood" className="h-7 w-auto object-contain sm:h-8"/></div>
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 scale-110 bg-cover bg-center blur-md" style={{backgroundImage:"url('/login-bg.webp')"}}/>
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#071b14]/30 via-[#071b14]/35 to-[#061710]/70"/>
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-black/50 to-transparent"/>
