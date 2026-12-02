@@ -951,3 +951,12 @@ html.dark body button.platform-header-toggle-option svg {
 html.dark .lc-logo-tile {
   background: #ffffff !important;
 }
+
+/* LifeCiteAI logo with a top-down 3D extrusion and dark green outline. */
+.lc-logo-3d {
+  filter:
+    drop-shadow(0.3px 1px 0 #e8e8e8) drop-shadow(0.6px 1px 0 #dcdcdc) drop-shadow(0.9px 1px 0 #d0d0d0) drop-shadow(1.2px 1px 0 #c4c4c4) drop-shadow(1.5px 1px 0 #b8b8b8) drop-shadow(1.8px 1px 0 #acacac)
+    drop-shadow(1.5px 0 0 #0b3b2a) drop-shadow(-1.5px 0 0 #0b3b2a)
+    drop-shadow(0 1.5px 0 #0b3b2a) drop-shadow(0 -1.5px 0 #0b3b2a)
+    drop-shadow(0 8px 8px rgba(0, 0, 0, .4));
+}
