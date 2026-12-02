@@ -21,7 +21,7 @@ export default function ForgotPasswordPage(){
 
   return <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-[#071b14] p-6">
     <div className="absolute right-5 top-5 z-20 flex items-center justify-end gap-2"><LanguageToggle /><ThemeToggle /></div>
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 scale-110 bg-cover bg-center blur-md" style={{backgroundImage:"url('/tracking-login-bg.svg')"}}/>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 scale-110 bg-cover bg-center blur-md" style={{backgroundImage:"url('/login-bg.webp')"}}/>
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#071b14]/30 via-[#071b14]/35 to-[#061710]/70"/>
     <div className="relative z-10 w-full max-w-md">
       <div className="mb-8">
