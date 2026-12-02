@@ -187,6 +187,12 @@ function searchMarketFor(countryCode: string): SearchMarket | null {
   return { type: "approximate", country, ...(timezoneByCountry[country] ? { timezone: timezoneByCountry[country] } : {}) };
 }
 
+// Newer OpenAI models (gpt-5 and later, o-series reasoning models) reject the `temperature` parameter with HTTP 400,
+// so only send it to model families that still accept it.
+function modelSupportsTemperature(modelId: string) {
+  return /^(gpt-3\.5|gpt-4|chatgpt-4o)/i.test(modelId.trim());
+}
+
 async function callChatGPT(apiKey: string, prompt: string, project: Record<string, unknown>, modelId: string, fetcher: typeof fetch = fetch) {
   const brand = String(project.brand_name ?? "");
   const description = String(project.brand_description ?? "");
@@ -203,7 +209,7 @@ async function callChatGPT(apiKey: string, prompt: string, project: Record<strin
         model: modelId,
         tools: [{ type: "web_search", ...(searchMarketFor(String(project.tracking_market ?? "MY")) ? { user_location: searchMarketFor(String(project.tracking_market ?? "MY")) } : {}) }],
         include: ["web_search_call.action.sources"],
-        temperature: 0.2,
+        ...(modelSupportsTemperature(modelId) ? { temperature: 0.2 } : {}),
         input: [
           { role: "system", content: [{ type: "input_text", text: system + (brand ? "\nTracked brand context (use only if relevant): " + brand + (description ? " — " + description : "") + (domains ? ". Official domains: " + domains : "") : "") }] },
           { role: "user", content: [{ type: "input_text", text: prompt }] },
