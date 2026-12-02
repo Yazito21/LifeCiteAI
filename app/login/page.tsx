@@ -57,19 +57,15 @@ export default function LoginPage() {
                 className="pointer-events-none absolute inset-0 bg-cover bg-center"
                 style={{ backgroundImage: "url('/tracking-login-bg.svg')" }}
             />
+            <div className="absolute left-5 top-5 z-20 inline-flex items-center rounded-xl bg-white px-3 py-2 shadow-[0_6px_20px_rgba(0,0,0,0.18)]">
+                <img src="/lifewood-wordmark.svg" alt="Lifewood" className="h-7 w-auto object-contain sm:h-8" />
+            </div>
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#071b14]/10 via-[#071b14]/15 to-[#061710]/60" />
 
             <div className="relative z-10 w-full max-w-md">
                 <div className="mb-8 text-center">
-                    <div className="mx-auto mb-7 inline-flex max-w-full items-center justify-center login-logo-container rounded-2xl bg-white px-5 py-3.5 shadow-[0_10px_35px_rgba(0,0,0,0.18)] sm:px-6 sm:py-4">
-                        <img
-                            src="/lifewood-wordmark.svg"
-                            alt="Lifewood"
-                            className="h-auto w-[300px] max-w-[72vw] object-contain"
-                        />
-                    </div>
-                    <p className="mb-2 text-[0.65rem] font-bold uppercase tracking-[0.32em] text-[#ffbf62]">AI Search Intelligence</p>
-                    <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">LifeCiteAI</h1>
+                    <h1 className="text-5xl font-bold tracking-tight text-white sm:text-6xl">LifeCiteAI</h1>
+                    <p className="mt-4 text-[0.7rem] font-bold uppercase tracking-[0.32em] text-[#ffbf62]">AI Search Intelligence</p>
                     <p className="mt-3 text-sm leading-6 text-emerald-50/70">Sign in to access your AI visibility projects and tracking workspace.</p>
                 </div>
 
