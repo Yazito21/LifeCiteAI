@@ -109,7 +109,7 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
                 <h1 className="truncate text-sm font-semibold tracking-tight sm:text-lg">{project.brand_name}</h1>
                 <div className="mt-0.5 flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-white/50 sm:text-[10px]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[var(--lw-saffaron)]" />
-                  AI Visibility Intelligence Platform
+                  LifeCiteAI
                 </div>
               </div>
             </div>

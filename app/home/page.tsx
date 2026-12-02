@@ -5,6 +5,7 @@ import { ArrowRight, Download, FileSpreadsheet, FolderKanban, LogOut, Plus, Shie
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { LanguageToggle, ThemeToggle } from "@/components/language-provider";
+import { rankDisplay, type RankDisplay } from "@/lib/rank-snapshot";
 import { DEFAULT_CATEGORY, parseCategoryList, resolveProjectCategories, trackedBrandRows } from "@/lib/project-setup";
 import { downloadBrandTemplate, parseBrandWorkbook, saveProjectBrandRegistry, validateBrandRows, type BrandImportRow } from "@/lib/brand-registry";
 
@@ -13,7 +14,7 @@ type Project={id:string;brand_name:string;brand_description:string|null;brand_lo
 export default function ProjectsPage(){
   const router=useRouter();
   const [projects,setProjects]=useState<Project[]>([]);
-  const [latest,setLatest]=useState<Record<string,{rank:number|null;score:number|null}>>({});
+  const [latest,setLatest]=useState<Record<string,{date:string;score:number|null;rank:RankDisplay}>>({});
   const [role,setRole]=useState<"superadmin"|"admin"|"viewer"|null>(null);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
@@ -42,10 +43,10 @@ export default function ProjectsPage(){
     setProjects(data??[]);
     const ids=(data??[]).map(x=>x.id);
     if(ids.length){
-      const {data:metrics}=await supabase.from("visibility_daily").select("project_id,tracking_location,visibility_rank,visibility_score,metric_date").eq("llm_provider","Overall").in("project_id",ids).order("metric_date",{ascending:false});
-      const map:Record<string,{rank:number|null;score:number|null}>={};
+      const {data:metrics}=await supabase.from("visibility_daily").select("project_id,tracking_location,visibility_rank,visibility_score,metric_date,category,rank_population_count,rank_population_status").eq("llm_provider","Overall").eq("category","Overall").in("project_id",ids).order("metric_date",{ascending:false});
+      const map:Record<string,{date:string;score:number|null;rank:RankDisplay}>={};
       const projectById=new Map((data??[]).map(project=>[project.id,project]));
-      for(const m of metrics??[]){const project=projectById.get(m.project_id);if(project&&m.tracking_location===project.tracking_market&&!map[m.project_id]) map[m.project_id]={rank:m.visibility_rank,score:m.visibility_score};}
+      for(const m of metrics??[]){const project=projectById.get(m.project_id);if(project&&m.tracking_location===project.tracking_market&&!map[m.project_id]) map[m.project_id]={date:m.metric_date,score:m.visibility_score,rank:rankDisplay(m)};}
       setLatest(map);
     } else setLatest({});
     setLoading(false);
@@ -128,13 +129,7 @@ export default function ProjectsPage(){
       <div className="pointer-events-none absolute inset-0 opacity-25 [background-image:linear-gradient(rgba(255,255,255,.055)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.055)_1px,transparent_1px)] [background-size:28px_28px]" />
       <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[var(--lw-saffaron)]/10 blur-3xl" />
       <div className="relative mx-auto flex min-h-[82px] w-full max-w-[1500px] items-center justify-between gap-4 px-4 py-4 sm:px-7 lg:px-8">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-[var(--lw-saffaron)]"><FolderKanban size={20}/></div>
-          <div className="min-w-0">
-            <h1 className="truncate text-base font-semibold tracking-tight sm:text-lg">AI Visibility Project Platform</h1>
-            <div className="mt-1 flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-white/50 sm:text-[10px]"><span className="h-1.5 w-1.5 rounded-full bg-[var(--lw-saffaron)]" /> Cross-project workspace</div>
-          </div>
-        </div>
+        <h1 className="flex min-w-0 items-center"><img src="/lifeciteai-logo.png" alt="LifeCiteAI" className="h-12 w-auto drop-shadow-[0_4px_8px_rgba(0,0,0,0.35)]" /></h1>
         <div className="flex shrink-0 items-center gap-2">
           {role&&<span className="hidden rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-medium capitalize text-white/70 sm:inline-flex"><ShieldCheck size={13} className="mr-1 inline"/>{role}</span>}
           <><LanguageToggle /><ThemeToggle /></>
@@ -145,12 +140,10 @@ export default function ProjectsPage(){
     <main className="mx-auto w-full max-w-[1500px] px-4 py-8 sm:px-7 lg:px-8 lg:py-10">
       <header className="flex flex-col gap-5 border-b border-[var(--line)] pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="page-eyebrow">Workspace</p>
-          <h2 className="page-title mt-1">Home</h2>
-          <p className="page-description mt-2">Welcome back. This page lists every brand project you can open. Pick a project card to jump into its dashboard, analytics, citations, leaderboards and more. If you manage projects, you can also create a new one from here.</p>
+          <h2 className="page-title">Home</h2>
+          <p className="page-description mt-2">Your portfolio of brand projects in one place. Review the latest AI visibility score and ranking for each brand, then open a project for detailed analytics, citations, competitor benchmarks and reporting.</p>
         </div>
         <div className="flex flex-col gap-2 sm:items-end">
-          {canCreate&&<button onClick={()=>setCreating(true)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-3 text-sm font-semibold text-[var(--primary-foreground)] transition hover:opacity-90"><Plus size={17}/> New project</button>}
           <button onClick={signOut} className="platform-btn sm:hidden"><LogOut size={16}/> Log out</button>
         </div>
       </header>
@@ -159,26 +152,24 @@ export default function ProjectsPage(){
       {loading?<div className="mt-8 flex min-h-40 items-center justify-center rounded-3xl border border-[var(--line)] bg-[var(--card)] text-sm text-[var(--muted-foreground)]">Loading workspaces…</div>:
       projects.length===0?<div className="mt-8 rounded-3xl border border-dashed border-[var(--line)] bg-[var(--card)] p-12 text-center"><FolderKanban className="mx-auto text-[var(--primary)]" size={38}/><h3 className="mt-4 text-xl font-semibold">No projects available</h3><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--muted-foreground)]">{role==="superadmin"?"Create the first brand project to begin tracking AI visibility.":"No projects have been assigned to your account yet."}</p>{canCreate&&<button onClick={()=>setCreating(true)} className="platform-btn platform-btn-primary mt-5"><Plus size={16}/> Create project</button>}</div>:
       <>
-        <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="platform-card p-5"><p className="platform-stat-label">Brand Projects</p><p className="platform-stat-value">{projects.length}</p><p className="platform-stat-meta">Accessible workspaces</p></div>
-          <div className="platform-card p-5"><p className="platform-stat-label">Tracked Projects</p><p className="platform-stat-value">{Object.keys(latest).length}</p><p className="platform-stat-meta">With daily visibility data</p></div>
-          <div className="platform-card p-5"><p className="platform-stat-label">Execution-ready engines</p><p className="platform-stat-value">1</p><p className="platform-stat-meta">ChatGPT runner available; additional engines are planned</p></div>
-          <div className="platform-card p-5"><p className="platform-stat-label">Prompt Limit</p><p className="platform-stat-value">50</p><p className="platform-stat-meta">Per project, at least 5 per category</p></div>
-        </section>
-
         <section className="mt-8">
           <div className="flex items-end justify-between gap-4">
-            <div><p className="page-eyebrow">Workspaces</p><h2 className="mt-1 text-xl font-semibold">Projects</h2><p className="mt-1 text-sm text-[var(--muted-foreground)]">Select a project to open its AI visibility workspace.</p></div>
-            <FolderKanban className="text-[var(--primary)]" size={24}/>
+            <div><h2 className="text-3xl font-semibold tracking-tight">Projects</h2><p className="mt-1 text-sm text-[var(--muted-foreground)]">Select a project to open its AI visibility workspace.</p></div>
+            {canCreate&&<button onClick={()=>setCreating(true)} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-3 text-sm font-semibold text-[var(--primary-foreground)] transition hover:opacity-90"><Plus size={17}/> New project</button>}
           </div>
           <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {projects.map(project=><article key={project.id} className="platform-card group cursor-pointer p-6 transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)]" role="link" tabIndex={0} aria-label={"Open " + project.brand_name + " project"} onClick={() => router.push("/platform/" + project.id)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); router.push("/platform/" + project.id); } }}>
+            {projects.map(project=><article key={project.id} className="platform-card group flex cursor-pointer flex-col p-6 transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)]" role="link" tabIndex={0} aria-label={"Open " + project.brand_name + " project"} onClick={() => router.push("/platform/" + project.id)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); router.push("/platform/" + project.id); } }}>
               <div className="flex items-start justify-between gap-4">
                 <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-white/70 bg-white font-black text-lg text-[var(--primary)] shadow-sm">{project.brand_logo_url?<img src={project.brand_logo_url} alt="" className="h-full w-full bg-white object-contain p-1.5"/>:"AI"}</div>
                 <ArrowRight className="text-[#c3ccc6] transition group-hover:translate-x-1 group-hover:text-[var(--primary)]" size={19}/>
               </div>
               <h3 className="mt-6 text-lg font-semibold">{project.brand_name}</h3>
-              <p className="mt-2 text-sm leading-6 text-[var(--muted-foreground)]">{project.brand_description||"Brand workspace for AI visibility monitoring, citations, competitors and prompt tracking."}</p>
+              <p className="mt-2 flex-1 text-sm leading-6 text-[var(--muted-foreground)]">{project.brand_description||"Brand workspace for AI visibility monitoring, citations, competitors and prompt tracking."}</p>
+              <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-[var(--line)] pt-4">
+                <div><dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--muted-foreground)]">Last Tracked</dt><dd className="mt-1 text-sm font-semibold">{latest[project.id]?.date??"Not yet"}</dd></div>
+                <div><dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--muted-foreground)]">Overall Score</dt><dd className="mt-1 text-sm font-semibold">{latest[project.id]?.score!=null?latest[project.id].score!.toFixed(1)+"%":"N/A"}</dd></div>
+                <div><dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--muted-foreground)]">Overall Rank</dt><dd className="mt-1 text-sm font-semibold">{latest[project.id]?.rank.text??"N/A"}</dd></div>
+              </dl>
               <div className="mt-5 flex items-center justify-between gap-3">
                 <span className="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-[var(--primary)]">{latest[project.id]?"Tracked":"Active"}</span>
                 <span className="text-xs font-medium text-[var(--muted-foreground)]">Open workspace <ArrowRight size={14} className="ml-1 inline transition group-hover:translate-x-1"/></span>

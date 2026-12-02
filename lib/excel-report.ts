@@ -308,7 +308,7 @@ export class ReportBuilder {
     const mod = await import("exceljs");
     const ExcelJS = (mod as unknown as { default?: typeof import("exceljs") }).default ?? mod;
     const wb = new ExcelJS.Workbook();
-    wb.creator = "Lifewood AI Visibility";
+    wb.creator = "LifeCiteAI";
     wb.title = meta.title;
     if (meta.subject) wb.subject = meta.subject;
     wb.created = new Date();

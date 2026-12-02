@@ -55,25 +55,22 @@ export default function LoginPage() {
             <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 bg-cover bg-center"
-                style={{ backgroundImage: "url('/tracking-login-bg.svg')" }}
+                style={{ backgroundImage: "url('/login-bg.webp')" }}
             />
+            <div className="absolute left-5 top-5 z-20 lc-logo-tile inline-flex items-center rounded-xl px-3 py-2 shadow-[0_6px_20px_rgba(0,0,0,0.18)]">
+                <img src="/lifewood-wordmark.svg" alt="Lifewood" className="h-7 w-auto object-contain sm:h-8" />
+            </div>
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#071b14]/10 via-[#071b14]/15 to-[#061710]/60" />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-black/50 to-transparent" />
 
             <div className="relative z-10 w-full max-w-md">
                 <div className="mb-8 text-center">
-                    <div className="mx-auto mb-7 inline-flex max-w-full items-center justify-center login-logo-container rounded-2xl bg-white px-5 py-3.5 shadow-[0_10px_35px_rgba(0,0,0,0.18)] sm:px-6 sm:py-4">
-                        <img
-                            src="/lifewood-wordmark.svg"
-                            alt="Lifewood"
-                            className="h-auto w-[300px] max-w-[72vw] object-contain"
-                        />
-                    </div>
-                    <p className="mb-2 text-[0.65rem] font-bold uppercase tracking-[0.32em] text-[#ffbf62]">AI Search Intelligence</p>
-                    <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">AEO/GEO Tracking</h1>
-                    <p className="mt-3 text-sm leading-6 text-emerald-50/70">Sign in to access your AI visibility projects and tracking workspace.</p>
+                    <h1 className="flex justify-center"><img src="/lifeciteai-logo.png" alt="LifeCiteAI" className="lc-logo-3d h-auto w-[min(420px,82vw)]" /></h1>
+                    <p className="mt-4 text-[0.7rem] font-bold uppercase tracking-[0.32em] text-[#ffbf62]">AI Visibility Tracking Platform</p>
+                    <p className="mt-3 text-sm font-bold leading-6 text-white/90">See how AI answer engines mention, rank and cite your brand, and how you compare with competitors.</p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="login-form-card rounded-3xl border border-emerald-900/20 bg-white p-7 shadow-[0_24px_70px_rgba(0,0,0,0.28)] sm:p-8">
+                <form onSubmit={handleSubmit} className="login-form-card lc-card-3d rounded-3xl border border-emerald-900/20 bg-white p-7 shadow-[0_24px_70px_rgba(0,0,0,0.28)] sm:p-8">
                     {error && (
                         <div role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-5 text-red-700">
                             {error}
@@ -107,7 +104,7 @@ export default function LoginPage() {
 
                     <p className="login-auth-note mt-5 text-center text-xs leading-5 text-[var(--lw-text-light)]">Authentication is securely handled by Supabase Auth.</p>
                 </form>
-                <p className="mt-6 text-center text-[0.65rem] font-medium uppercase tracking-[0.24em] text-emerald-100/35">AI visibility · Search intelligence · Tracking insights</p>
+                <p className="mt-6 text-center text-sm font-bold tracking-[0.2em] text-white/90">Be Seen. Be Chosen.</p>
             </div>
         </main>
     );

@@ -27,9 +27,9 @@ export default function UpdatePasswordPage(){
     <div className="absolute right-5 top-5 z-20 flex items-center justify-end gap-2"><LanguageToggle /><ThemeToggle /></div>
     <div className="w-full max-w-md">
       <div className="mb-8">
-        <p className="page-eyebrow">Lifewood</p>
+        <p className="page-eyebrow">LifeCiteAI</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">Set new password</h1>
-        <p className="mt-2 text-sm leading-6 text-[var(--muted-foreground)]">Choose a new password for your AI Visibility account.</p>
+        <p className="mt-2 text-sm leading-6 text-[var(--muted-foreground)]">Choose a new password for your LifeCiteAI account.</p>
       </div>
       <form onSubmit={submit} className="platform-card p-7 sm:p-8">
         {error&&<div className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}

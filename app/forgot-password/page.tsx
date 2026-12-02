@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Mail } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { LanguageToggle, ThemeToggle } from "@/components/language-provider";
 
@@ -19,16 +19,19 @@ export default function ForgotPasswordPage(){
     setLoading(false);
   }
 
-  return <main className="relative flex min-h-screen items-center justify-center bg-[var(--background)] p-6">
+  return <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-[#071b14] p-6">
     <div className="absolute right-5 top-5 z-20 flex items-center justify-end gap-2"><LanguageToggle /><ThemeToggle /></div>
-    <div className="w-full max-w-md">
-      <div className="mb-8">
-        <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--lw-castleton-green)]/10 text-[var(--lw-castleton-green)]"><Mail size={22}/></div>
-        <p className="page-eyebrow">Lifewood</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight">Reset your password</h1>
-        <p className="mt-2 text-sm leading-6 text-[var(--muted-foreground)]">Enter your registered email. Password recovery is handled by Supabase Auth.</p>
+    <div className="absolute left-5 top-5 z-20 lc-logo-tile inline-flex items-center rounded-xl px-3 py-2 shadow-[0_6px_20px_rgba(0,0,0,0.18)]"><img src="/lifewood-wordmark.svg" alt="Lifewood" className="h-7 w-auto object-contain sm:h-8"/></div>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 scale-110 bg-cover bg-center blur-md" style={{backgroundImage:"url('/login-bg.webp')"}}/>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#071b14]/30 via-[#071b14]/35 to-[#061710]/70"/>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-black/50 to-transparent"/>
+    <div className="relative z-10 w-full max-w-md pb-4">
+      <div className="mb-8 text-center">
+        <h1 className="flex justify-center"><img src="/lifeciteai-logo.png" alt="LifeCiteAI" className="lc-logo-3d h-auto w-[min(420px,82vw)]" /></h1>
+        <h2 className="mt-5 text-2xl font-semibold tracking-tight text-white">Reset your password</h2>
+        <p className="mt-2 text-sm font-bold leading-6 text-white/90">Enter your registered email. Password recovery is handled by Supabase Auth.</p>
       </div>
-      <div className="platform-card p-7 sm:p-8">
+      <div className="platform-card lc-card-3d p-7 sm:p-8">
         <Link href="/login" className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--primary)] hover:underline"><ArrowLeft size={16}/> Back to sign in</Link>
         {error&&<div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
         {sent?<div className="mt-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">If the account exists, a password reset email has been sent.</div>:
