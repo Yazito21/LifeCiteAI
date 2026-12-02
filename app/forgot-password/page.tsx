@@ -25,13 +25,13 @@ export default function ForgotPasswordPage(){
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 scale-110 bg-cover bg-center blur-md" style={{backgroundImage:"url('/login-bg.webp')"}}/>
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#071b14]/30 via-[#071b14]/35 to-[#061710]/70"/>
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-black/50 to-transparent"/>
-    <div className="relative z-10 w-full max-w-md">
+    <div className="relative z-10 w-full max-w-md pb-4">
       <div className="mb-8 text-center">
-        <h1 className="text-5xl font-bold tracking-tight text-white sm:text-6xl">LifeCiteAI</h1>
+        <h1 className="lc-title-3d text-5xl font-extrabold tracking-tight sm:text-6xl">LifeCiteAI</h1>
         <h2 className="mt-5 text-2xl font-semibold tracking-tight text-white">Reset your password</h2>
         <p className="mt-2 text-sm font-bold leading-6 text-white/90">Enter your registered email. Password recovery is handled by Supabase Auth.</p>
       </div>
-      <div className="platform-card p-7 sm:p-8">
+      <div className="platform-card lc-card-3d p-7 sm:p-8">
         <Link href="/login" className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--primary)] hover:underline"><ArrowLeft size={16}/> Back to sign in</Link>
         {error&&<div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
         {sent?<div className="mt-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">If the account exists, a password reset email has been sent.</div>:

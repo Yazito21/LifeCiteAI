@@ -914,3 +914,24 @@ html.dark body button.platform-header-toggle-option svg {
   color: #ffffff !important;
   stroke: #ffffff !important;
 }
+
+/* LifeCiteAI auth pages: 3D title and form cards */
+.lc-title-3d {
+  color: #fff;
+  -webkit-text-stroke: 3px #052e22;
+  paint-order: stroke fill;
+  text-shadow:
+    1px 1px 0 #34d399, 2px 2px 0 #10b981, 3px 3px 0 #0d9467, 4px 4px 0 #0a7a55,
+    5px 5px 0 #086345, 6px 6px 0 #064e3b, 7px 7px 0 #052e22,
+    0 14px 18px rgba(0, 0, 0, .55), 0 0 28px rgba(52, 211, 153, .35);
+}
+.lc-card-3d {
+  border: 2px solid #6ee7b7;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, .9),
+    inset 0 -4px 0 rgba(6, 78, 59, .14),
+    0 0 0 5px rgba(16, 185, 129, .22),
+    0 7px 0 5px #0b5a3f,
+    0 13px 0 5px #052e22,
+    0 34px 60px rgba(0, 0, 0, .5);
+}

@@ -65,12 +65,12 @@ export default function LoginPage() {
 
             <div className="relative z-10 w-full max-w-md">
                 <div className="mb-8 text-center">
-                    <h1 className="text-5xl font-bold tracking-tight text-white sm:text-6xl">LifeCiteAI</h1>
+                    <h1 className="lc-title-3d text-5xl font-extrabold tracking-tight sm:text-6xl">LifeCiteAI</h1>
                     <p className="mt-4 text-[0.7rem] font-bold uppercase tracking-[0.32em] text-[#ffbf62]">AI Visibility Tracking Platform</p>
                     <p className="mt-3 text-sm font-bold leading-6 text-white/90">See how AI answer engines mention, rank and cite your brand, and how you compare with competitors.</p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="login-form-card rounded-3xl border border-emerald-900/20 bg-white p-7 shadow-[0_24px_70px_rgba(0,0,0,0.28)] sm:p-8">
+                <form onSubmit={handleSubmit} className="login-form-card lc-card-3d rounded-3xl border border-emerald-900/20 bg-white p-7 shadow-[0_24px_70px_rgba(0,0,0,0.28)] sm:p-8">
                     {error && (
                         <div role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-5 text-red-700">
                             {error}
