@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Mail } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { LanguageToggle, ThemeToggle } from "@/components/language-provider";
 
@@ -21,14 +21,14 @@ export default function ForgotPasswordPage(){
 
   return <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-[#071b14] p-6">
     <div className="absolute right-5 top-5 z-20 flex items-center justify-end gap-2"><LanguageToggle /><ThemeToggle /></div>
+    <div className="absolute left-5 top-5 z-20 inline-flex items-center rounded-xl bg-white px-3 py-2 shadow-[0_6px_20px_rgba(0,0,0,0.18)]"><img src="/lifewood-wordmark.svg" alt="Lifewood" className="h-7 w-auto object-contain sm:h-8"/></div>
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 scale-110 bg-cover bg-center blur-md" style={{backgroundImage:"url('/login-bg.webp')"}}/>
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#071b14]/30 via-[#071b14]/35 to-[#061710]/70"/>
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-black/50 to-transparent"/>
     <div className="relative z-10 w-full max-w-md">
-      <div className="mb-8">
-        <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-emerald-100"><Mail size={22}/></div>
-        <p className="page-eyebrow !text-[#ffbf62]">LifeCiteAI</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">Reset your password</h1>
+      <div className="mb-8 text-center">
+        <h1 className="text-5xl font-bold tracking-tight text-white sm:text-6xl">LifeCiteAI</h1>
+        <h2 className="mt-5 text-2xl font-semibold tracking-tight text-white">Reset your password</h2>
         <p className="mt-2 text-sm font-bold leading-6 text-white/90">Enter your registered email. Password recovery is handled by Supabase Auth.</p>
       </div>
       <div className="platform-card p-7 sm:p-8">
