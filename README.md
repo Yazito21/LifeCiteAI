@@ -1,4 +1,4 @@
-# Lifewood AI Visibility
+# LifeCiteAI
 
 A standalone platform for tracking a brand's visibility, share of voice, rankings, citations, and competitors across AI answer engines.
 

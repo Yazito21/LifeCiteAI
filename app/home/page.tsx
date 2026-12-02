@@ -131,7 +131,7 @@ export default function ProjectsPage(){
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-[var(--lw-saffaron)]"><FolderKanban size={20}/></div>
           <div className="min-w-0">
-            <h1 className="truncate text-base font-semibold tracking-tight sm:text-lg">AI Visibility Project Platform</h1>
+            <h1 className="truncate text-base font-semibold tracking-tight sm:text-lg">LifeCiteAI</h1>
             <div className="mt-1 flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-white/50 sm:text-[10px]"><span className="h-1.5 w-1.5 rounded-full bg-[var(--lw-saffaron)]" /> Cross-project workspace</div>
           </div>
         </div>

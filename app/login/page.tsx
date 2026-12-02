@@ -69,7 +69,7 @@ export default function LoginPage() {
                         />
                     </div>
                     <p className="mb-2 text-[0.65rem] font-bold uppercase tracking-[0.32em] text-[#ffbf62]">AI Search Intelligence</p>
-                    <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">AEO/GEO Tracking</h1>
+                    <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">LifeCiteAI</h1>
                     <p className="mt-3 text-sm leading-6 text-emerald-50/70">Sign in to access your AI visibility projects and tracking workspace.</p>
                 </div>
 

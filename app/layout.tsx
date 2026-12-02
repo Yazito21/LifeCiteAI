@@ -5,8 +5,8 @@ import { LanguageProvider } from "@/components/language-provider";
 const manrope = Manrope({ subsets: ["latin"] });
 
 export const metadata = {
-  title: "AEO/GEO Tracking",
-  description: "Lifewood AEO/GEO tracking, AI search visibility, and brand performance analytics.",
+  title: "LifeCiteAI",
+  description: "LifeCiteAI: AI search visibility tracking and brand performance analytics.",
   icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" },
 };
 

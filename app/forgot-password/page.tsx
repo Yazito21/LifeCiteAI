@@ -24,7 +24,7 @@ export default function ForgotPasswordPage(){
     <div className="w-full max-w-md">
       <div className="mb-8">
         <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--lw-castleton-green)]/10 text-[var(--lw-castleton-green)]"><Mail size={22}/></div>
-        <p className="page-eyebrow">Lifewood</p>
+        <p className="page-eyebrow">LifeCiteAI</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">Reset your password</h1>
         <p className="mt-2 text-sm leading-6 text-[var(--muted-foreground)]">Enter your registered email. Password recovery is handled by Supabase Auth.</p>
       </div>
