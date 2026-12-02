@@ -61,12 +61,13 @@ export default function LoginPage() {
                 <img src="/lifewood-wordmark.svg" alt="Lifewood" className="h-7 w-auto object-contain sm:h-8" />
             </div>
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#071b14]/10 via-[#071b14]/15 to-[#061710]/60" />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-black/50 to-transparent" />
 
             <div className="relative z-10 w-full max-w-md">
                 <div className="mb-8 text-center">
                     <h1 className="text-5xl font-bold tracking-tight text-white sm:text-6xl">LifeCiteAI</h1>
                     <p className="mt-4 text-[0.7rem] font-bold uppercase tracking-[0.32em] text-[#ffbf62]">AI Visibility Tracking Platform</p>
-                    <p className="mt-3 text-sm leading-6 text-emerald-50/70">See how AI answer engines mention, rank and cite your brand, and how you compare with competitors.</p>
+                    <p className="mt-3 text-sm font-bold leading-6 text-white/90">See how AI answer engines mention, rank and cite your brand, and how you compare with competitors.</p>
                 </div>
 
                 <form onSubmit={handleSubmit} className="login-form-card rounded-3xl border border-emerald-900/20 bg-white p-7 shadow-[0_24px_70px_rgba(0,0,0,0.28)] sm:p-8">
@@ -103,7 +104,7 @@ export default function LoginPage() {
 
                     <p className="login-auth-note mt-5 text-center text-xs leading-5 text-[var(--lw-text-light)]">Authentication is securely handled by Supabase Auth.</p>
                 </form>
-                <p className="mt-6 text-center text-sm font-semibold tracking-[0.2em] text-emerald-100/70">Be Seen. Be Chosen.</p>
+                <p className="mt-6 text-center text-sm font-bold tracking-[0.2em] text-white/90">Be Seen. Be Chosen.</p>
             </div>
         </main>
     );
