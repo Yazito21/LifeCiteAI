@@ -19,14 +19,16 @@ export default function ForgotPasswordPage(){
     setLoading(false);
   }
 
-  return <main className="relative flex min-h-screen items-center justify-center bg-[var(--background)] p-6">
+  return <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-[#071b14] p-6">
     <div className="absolute right-5 top-5 z-20 flex items-center justify-end gap-2"><LanguageToggle /><ThemeToggle /></div>
-    <div className="w-full max-w-md">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 scale-110 bg-cover bg-center blur-md" style={{backgroundImage:"url('/tracking-login-bg.svg')"}}/>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#071b14]/30 via-[#071b14]/35 to-[#061710]/70"/>
+    <div className="relative z-10 w-full max-w-md">
       <div className="mb-8">
-        <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--lw-castleton-green)]/10 text-[var(--lw-castleton-green)]"><Mail size={22}/></div>
-        <p className="page-eyebrow">LifeCiteAI</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight">Reset your password</h1>
-        <p className="mt-2 text-sm leading-6 text-[var(--muted-foreground)]">Enter your registered email. Password recovery is handled by Supabase Auth.</p>
+        <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-emerald-100"><Mail size={22}/></div>
+        <p className="page-eyebrow !text-[#ffbf62]">LifeCiteAI</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">Reset your password</h1>
+        <p className="mt-2 text-sm leading-6 text-emerald-50/70">Enter your registered email. Password recovery is handled by Supabase Auth.</p>
       </div>
       <div className="platform-card p-7 sm:p-8">
         <Link href="/login" className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--primary)] hover:underline"><ArrowLeft size={16}/> Back to sign in</Link>
