@@ -64,7 +64,9 @@ jobs:
             supabase/migrations/20261117140000_rebuild_cross_provider_overall_after_replacement.sql \
             supabase/migrations/20261117150000_exclude_superseded_runs_from_leaderboard_lookup.sql \
             supabase/migrations/20261117160000_standardise_category_run_kind.sql \
-            supabase/migrations/20261118100000_harden_metric_finalization_search_path.sql
+            supabase/migrations/20261118100000_harden_metric_finalization_search_path.sql \
+            supabase/migrations/20261204120000_multilingual_brand_matching.sql \
+            supabase/migrations/20261204160000_recompute_keeps_history.sql
           do
             echo "Applying $migration"
             psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$migration"
@@ -87,6 +89,12 @@ jobs:
           psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
             -v ON_ERROR_STOP=1 \
             -f supabase/tests/replacement_rerun_competitor_recompute_behaviour.sql
+
+      - name: Run recalculation keeps-history behavioural tests
+        run: |
+          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
+            -v ON_ERROR_STOP=1 \
+            -f supabase/tests/recompute_keeps_history_behaviour.sql
 
       - name: Run synthetic candidate validation behavioural tests
         run: |

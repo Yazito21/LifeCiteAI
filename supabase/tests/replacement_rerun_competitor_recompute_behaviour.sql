@@ -349,7 +349,8 @@ begin
   -- Exercise the durable recompute queue's failure and explicit retry path.
   -- The injected trigger forces a deterministic worker failure after it starts.
   drop table if exists pg_temp._cm_units, pg_temp._cm_resp, pg_temp._cm_entities,
-    pg_temp._cm_hits, pg_temp._cm_cit_entities, pg_temp._cm_tracked_missing, pg_temp._cm_cit;
+    pg_temp._cm_hits, pg_temp._cm_cit_entities, pg_temp._cm_tracked_missing, pg_temp._cm_cit,
+    pg_temp._cm_check, pg_temp._cm_preserved;
 
   execute $ddl$
     create or replace function public.replacement_rerun_test_fail_competitor_observation()
@@ -393,7 +394,8 @@ begin
   where id = v_retry_job_id;
 
   drop table if exists pg_temp._cm_units, pg_temp._cm_resp, pg_temp._cm_entities,
-    pg_temp._cm_hits, pg_temp._cm_cit_entities, pg_temp._cm_tracked_missing, pg_temp._cm_cit;
+    pg_temp._cm_hits, pg_temp._cm_cit_entities, pg_temp._cm_tracked_missing, pg_temp._cm_cit,
+    pg_temp._cm_check, pg_temp._cm_preserved;
 
   v_worker_count := public.process_competitor_recompute_jobs();
   select status, summary into v_job_status, v_retry_summary
