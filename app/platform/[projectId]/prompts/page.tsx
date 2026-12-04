@@ -1,6 +1,6 @@
 "use client";
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
-import { Download, Plus, Search, Sparkles, Trash2, Upload, X } from "lucide-react";
+import { Download, Pencil, Plus, Search, Sparkles, Trash2, Upload, X } from "lucide-react";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import * as XLSX from "xlsx";
 import { ProjectShell, UserRole } from "@/components/project-shell";
@@ -29,6 +29,7 @@ export default function PromptsPage() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [deleteIds, setDeleteIds] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
   const [form, setForm] = useState({ prompt: "", category: "", language: "English" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -111,6 +112,35 @@ export default function PromptsPage() {
     })));
     if (insertError) throw new Error(insertError.message);
     await load();
+  }
+
+  function openAdd() {
+    setEditId(null);
+    setForm({ prompt: "", category: categories[0] || "", language: "English" });
+    setOpen(true);
+  }
+  function openEdit(prompt: Prompt) {
+    setEditId(prompt.id);
+    setForm({ prompt: prompt.prompt, category: prompt.category, language: prompt.language });
+    setError(""); setNotice("");
+    setOpen(true);
+  }
+  function closeDialog() { setOpen(false); setEditId(null); }
+
+  async function savePromptEdit() {
+    const target = prompts.find((prompt) => prompt.id === editId);
+    if (!canEdit || !target || !form.prompt.trim() || !form.category) return;
+    const next = { prompt: form.prompt.trim(), category: form.category, language: form.language };
+    if (next.prompt === target.prompt && next.category === target.category && next.language === target.language) { closeDialog(); return; }
+    setBusy(true); setError(""); setNotice("");
+    const { error: updateError } = await supabase.from("prompts").update(next).eq("project_id", projectId).eq("id", target.id);
+    if (updateError) setError(updateError.message);
+    else {
+      closeDialog();
+      setNotice("Prompt " + target.prompt_number + " updated. Tracking runs from now on will use the new wording.");
+      await load();
+    }
+    setBusy(false);
   }
 
   async function addPrompt(keepOpen = false) {
@@ -215,12 +245,12 @@ export default function PromptsPage() {
 
   return <ProjectShell><div className="ops-page">
     <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-      <div><p className="page-eyebrow">Prompts</p><h2 className="page-title mt-1">Prompt library</h2><p className="page-description mt-2">These are the questions we ask the AI answer engines every day to see whether your brand shows up. Search or filter to find a prompt, and tick the boxes to pick several at once. If you have edit access, you can add new prompts or delete the ones you picked, up to a total of 50, with at least 5 prompts for every category.</p></div>
+      <div><p className="page-eyebrow">Prompts</p><h2 className="page-title mt-1">Prompt library</h2><p className="page-description mt-2">These are the questions we ask the AI answer engines every day to see whether your brand shows up. Search or filter to find a prompt, and tick the boxes to pick several at once. If you have edit access, you can add new prompts, edit existing ones or delete the ones you picked, up to a total of 50, with at least 5 prompts for every category.</p></div>
       {canEdit && <div className="flex flex-wrap gap-2">
         <button onClick={template} className="inline-flex items-center gap-2 platform-btn px-4 py-3 text-sm font-semibold"><Download size={16}/> Template</button>
         <label className={"inline-flex items-center gap-2 platform-btn px-4 py-3 text-sm font-semibold " + (busy ? "pointer-events-none opacity-50" : "cursor-pointer")}><Upload size={16}/> Bulk upload<input type="file" accept=".xlsx,.xls,.csv" className="hidden" disabled={busy} onChange={upload}/></label>
         <button disabled={prompts.length >= MAX_PROMPTS || busy || !categories.length} onClick={() => setAssistantOpen(true)} className="inline-flex items-center gap-2 rounded-xl border border-[#0d5b3a] px-4 py-3 text-sm font-semibold text-[var(--green)] disabled:opacity-40"><Sparkles size={16}/> AI prompt assistant</button>
-        <button disabled={prompts.length >= MAX_PROMPTS || busy} onClick={() => { setForm({ prompt: "", category: categories[0] || "", language: "English" }); setOpen(true); }} className="inline-flex items-center gap-2 platform-btn platform-btn-primary disabled:opacity-40"><Plus size={16}/> Add prompt</button>
+        <button disabled={prompts.length >= MAX_PROMPTS || busy} onClick={openAdd} className="inline-flex items-center gap-2 platform-btn platform-btn-primary disabled:opacity-40"><Plus size={16}/> Add prompt</button>
       </div>}
     </div>
 
@@ -261,6 +291,7 @@ export default function PromptsPage() {
             {canEdit && <th className="w-10 px-3 py-3"><input type="checkbox" checked={allFilteredSelected} onChange={toggleAllFiltered} aria-label="Select all filtered prompts" className="h-4 w-4 accent-[#0d5b3a]"/></th>}
             <th className="px-3 py-3">#</th><th className="px-3 py-3">Prompt</th><th className="px-3 py-3">Category</th><th className="px-3 py-3">Language</th>
             <th className="px-3 py-3">Latest Visibility Rank</th><th className="px-3 py-3">Latest Share of Voice Rank</th><th className="px-3 py-3">Latest Average Position Rank</th>
+            {canEdit && <th className="px-3 py-3">Edit</th>}
             {canEdit && <th className="px-3 py-3">Delete</th>}
           </tr></thead>
           <tbody>
@@ -275,10 +306,11 @@ export default function PromptsPage() {
                 <td className="px-3 py-3 font-semibold">{metric?.visibility_rank ?? "N/A"}</td>
                 <td className="px-3 py-3 font-semibold">{metric?.share_of_voice_rank ?? "N/A"}</td>
                 <td className="px-3 py-3 font-semibold">{metric?.average_position_rank ?? "N/A"}</td>
+                {canEdit && <td className="px-3 py-3"><button onClick={() => openEdit(prompt)} disabled={busy} aria-label={"Edit prompt " + prompt.prompt_number} className="rounded-lg p-2 text-[var(--green)] hover:bg-[var(--soft)] disabled:opacity-40"><Pencil size={16}/></button></td>}
                 {canEdit && <td className="px-3 py-3"><button onClick={() => setDeleteIds([prompt.id])} aria-label={"Delete prompt " + prompt.prompt_number} className="rounded-lg p-2 text-[#a13f35] hover:bg-red-50"><Trash2 size={16}/></button></td>}
               </tr>;
             })}
-            {!visible.length && <tr><td colSpan={canEdit ? 9 : 7} className="px-3 py-10 text-center text-sm text-[#66736c]">
+            {!visible.length && <tr><td colSpan={canEdit ? 10 : 7} className="px-3 py-10 text-center text-sm text-[#66736c]">
               {!prompts.length && canEdit
                 ? <div className="mx-auto max-w-md"><Sparkles size={22} className="mx-auto text-[var(--green)]"/><p className="mt-2 font-semibold text-[#173b2a]">No prompts yet</p><p className="mt-1">Let the AI read the brand&apos;s website and suggest prompts you can review before tracking starts.</p><button onClick={() => setAssistantOpen(true)} disabled={!categories.length} className="mt-4 inline-flex items-center gap-2 platform-btn platform-btn-primary disabled:opacity-40"><Sparkles size={16}/> Suggest prompts with AI</button></div>
                 : "No prompts found."}
@@ -294,12 +326,12 @@ export default function PromptsPage() {
     </section>
 
     {open && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-5" role="presentation">
-      <div role="dialog" aria-modal="true" aria-labelledby="add-prompt-title" className="w-full max-w-xl rounded-3xl bg-white p-7 text-[#173b2a] shadow-xl">
-        <div className="flex items-center justify-between"><h3 id="add-prompt-title" className="text-2xl font-semibold">Add prompt</h3><button onClick={() => setOpen(false)} aria-label="Close add prompt dialog"><X/></button></div>
+      <div role="dialog" aria-modal="true" aria-labelledby="prompt-dialog-title" className="w-full max-w-xl rounded-3xl bg-white p-7 text-[#173b2a] shadow-xl">
+        <div className="flex items-center justify-between"><h3 id="prompt-dialog-title" className="text-2xl font-semibold">{editId ? "Edit prompt" : "Add prompt"}</h3><button onClick={closeDialog} aria-label="Close prompt dialog"><X/></button></div>
         <label className="mt-6 block text-sm font-semibold">Prompt<textarea rows={5} value={form.prompt} onChange={(event) => setForm({ ...form, prompt: event.target.value })} className="mt-2 w-full platform-input"/></label>
         <label className="mt-4 block text-sm font-semibold">Category<select value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })} className="mt-2 w-full platform-input">{categories.map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
         <label className="mt-4 block text-sm font-semibold">Language<select value={form.language} onChange={(event) => setForm({ ...form, language: event.target.value })} className="mt-2 w-full platform-input">{languages.map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
-        <div className="mt-6 flex flex-wrap justify-end gap-2"><button onClick={() => setOpen(false)} className="platform-btn">Cancel</button><button disabled={busy || !form.prompt.trim() || !form.category} onClick={() => addPrompt(true)} className="rounded-xl border border-[#0d5b3a] px-4 py-3 text-sm font-semibold text-[var(--green)] disabled:opacity-40">Add &amp; next</button><button disabled={busy || !form.prompt.trim() || !form.category} onClick={() => addPrompt(false)} className="platform-btn platform-btn-primary disabled:opacity-40">Add prompt</button></div>
+        <div className="mt-6 flex flex-wrap justify-end gap-2"><button onClick={closeDialog} className="platform-btn">Cancel</button>{editId ? <button disabled={busy || !form.prompt.trim() || !form.category} onClick={savePromptEdit} className="platform-btn platform-btn-primary disabled:opacity-40">{busy ? "Saving…" : "Save changes"}</button> : <><button disabled={busy || !form.prompt.trim() || !form.category} onClick={() => addPrompt(true)} className="rounded-xl border border-[#0d5b3a] px-4 py-3 text-sm font-semibold text-[var(--green)] disabled:opacity-40">Add &amp; next</button><button disabled={busy || !form.prompt.trim() || !form.category} onClick={() => addPrompt(false)} className="platform-btn platform-btn-primary disabled:opacity-40">Add prompt</button></>}</div>
       </div>
     </div>}
 
