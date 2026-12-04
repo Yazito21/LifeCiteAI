@@ -1,0 +1,47 @@
+[
+ {
+  "name": "plain name kept",
+  "text": "We like Targus.",
+  "visible": "We like Targus."
+ },
+ {
+  "name": "bare address",
+  "text": "See https://www.targus.com/us?x=1 for more",
+  "visible": "See                               for more"
+ },
+ {
+  "name": "link keeps label",
+  "text": "**[Ace Mach](https://www.google.com/maps/search/Ace+Mach)** is local",
+  "visible": "**[Ace Mach                                              ** is local"
+ },
+ {
+  "name": "bracketed domain citation",
+  "text": "Good value. ([belkin.com](https://www.belkin.com/p/a?utm_source=openai))",
+  "visible": "Good value.                                                             "
+ },
+ {
+  "name": "domain label outside brackets stays",
+  "text": "Book on [Booking.com](https://www.booking.com/).",
+  "visible": "Book on [Booking.com                           ."
+ },
+ {
+  "name": "brackets inside the address",
+  "text": "[Wiki](https://en.wikipedia.org/wiki/Moshi_(brand)) says",
+  "visible": "[Wiki                                               says"
+ },
+ {
+  "name": "written domain stays",
+  "text": "Order at lovnscoffee.com today",
+  "visible": "Order at lovnscoffee.com today"
+ },
+ {
+  "name": "Chinese punctuation ends an address",
+  "text": "官网https://kfm-hk.com。金德科技",
+  "visible": "官网                  。金德科技"
+ },
+ {
+  "name": "emoji before a link",
+  "text": "😀 金德 https://a.com/x 后",
+  "visible": "😀 金德                 后"
+ }
+]

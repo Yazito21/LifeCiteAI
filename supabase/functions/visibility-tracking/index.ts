@@ -1,4 +1,6 @@
 import { aliasMatcher } from "./brand-matching.ts";
+import { mentionText } from "./mention-text.ts";
+import { associateSource, citedContext, onOwnSite, ownSiteHost, strongerStatus } from "./source-association.ts";
 import { urlsIn } from "./inline-urls.ts";
 import { reduceEvidenceRows } from "./evidence-reducer.ts";
 import { rankAgainstEligiblePopulation } from "./rank-population.ts";
@@ -113,7 +115,7 @@ function cachedTermMatches(result: object, text: string, terms: string[]): Match
   }
   const cached = responseCache.get(key);
   if (cached) return cached;
-  const summary = summarizeTermMatches(text, terms);
+  const summary = summarizeTermMatches(mentionText(text), terms);
   responseCache.set(key, summary);
   return summary;
 }
@@ -305,7 +307,7 @@ async function classifyDirectCompetitors(
       const name = String(raw.brand_name ?? candidate.brand_name ?? "").trim();
       if (!name) continue;
       const aliases = [...new Set([
-        name, domain, domain.split(".")[0].replace(/[-_]+/g, " "),
+        name, domain,
         ...(Array.isArray(raw.aliases) ? raw.aliases.map(String) : []),
       ].map((value) => value.trim()).filter((value) => value.length > 1))];
       accepted.push({ domain, brand_name: name, aliases });
@@ -349,7 +351,7 @@ async function processPrompts(prompts: Array<Record<string, unknown>>, providers
         }
         const brandName = String(project.brand_name ?? "");
         const terms = [brandName, ...(Array.isArray(project.brand_terms) ? project.brand_terms.map(String) : [])].filter(Boolean);
-        const brandMentioned = containsTerm(text, terms);
+        const brandMentioned = containsTerm(mentionText(text), terms);
         const responseCitations = Array.isArray(answer.citations) ? answer.citations : [];
         // Inline URLs are retained as a separate signal, not promoted to citations:
         // a URL appearing in prose is not proof that the answer cited that page.
@@ -994,7 +996,7 @@ export function createVisibilityTrackingHandler(
             ...(Array.isArray(directory.aliases) ? directory.aliases.map(String) : []),
             ...(Array.isArray(assignment.aliases) ? assignment.aliases.map(String) : []),
           ].map((value) => value.trim()).filter((value) => value.length > 1))];
-          if (summarizeTermMatches(text, aliases).count <= 0) continue;
+          if (summarizeTermMatches(mentionText(text), aliases).count <= 0) continue;
           const id = String(directory.id);
           observed.push(id);
           const websiteValue = String(directory.primary_website ?? (Array.isArray(assignment.websites) ? assignment.websites[0] : "") ?? "");
@@ -1137,7 +1139,6 @@ export function createVisibilityTrackingHandler(
         ...(Array.isArray(directory.aliases) ? directory.aliases.map(String) : []),
         ...(Array.isArray(assignment.aliases) ? assignment.aliases.map(String) : []),
         ...websites,
-        ...websites.map((domain) => domain.split(".")[0].replace(/[-_]+/g, " ")),
       ].map((value) => value.trim()).filter((value) => value.length > 1))];
       return {
         id: String(directory.id),
@@ -1264,34 +1265,41 @@ export function createVisibilityTrackingHandler(
         const host = hostOf(source.url);
         if (!host) continue;
         const sourceText = (source.title + " " + source.url).toLocaleLowerCase();
-        const directlyMatchedBrands: Array<{id:string;name:string}> = [];
-        for (const assignment of categoryAssignments) {
+        const candidates = categoryAssignments.flatMap((assignment: Record<string, unknown>) => {
           const directory = directoryById.get(String(assignment.brand_id));
-          if (!directory) continue;
+          if (!directory) return [];
           const aliases = [...new Set([
             String(directory.canonical_name ?? ""),
             ...(Array.isArray(directory.aliases) ? directory.aliases.map(String) : []),
             ...(Array.isArray(assignment.aliases) ? assignment.aliases.map(String) : []),
             ...(String(assignment.role) === "tracked_brand" && Array.isArray(project.brand_terms) ? project.brand_terms.map(String) : []),
           ].map((v) => v.trim()).filter((v) => v.length > 1))];
-          // Match against each URL/title independently rather than using the
-          // response-text cache, which is scoped to the full answer text.
-          if (summarizeTermMatches(sourceText, aliases).count > 0) directlyMatchedBrands.push({
-            id: String(directory.id), name: String(directory.canonical_name ?? ""),
-          });
-        }
-        const directIds = new Set(directlyMatchedBrands.map((brand) => brand.id));
-        const sourceRelatedBrands = directlyMatchedBrands.length ? directlyMatchedBrands : matchedBrands;
-        // Keep only websites associated with a configured brand. URL/title
-        // matches provide direct evidence; same-answer associations are inferred
-        // and should be reviewed before outreach.
-        if (!sourceRelatedBrands.length) continue;
+          const ownHosts = [
+            ...(Array.isArray(assignment.websites) ? assignment.websites : []),
+            directory.primary_website,
+            ...(Array.isArray(directory.additional_websites) ? directory.additional_websites : []),
+          ].map((site) => ownSiteHost(String(site ?? ""))).filter(Boolean);
+          return [{ id: String(directory.id), name: String(directory.canonical_name ?? ""), aliases, ownHosts }];
+        });
+        // Match against each URL/title independently rather than using the
+        // response-text cache, which is scoped to the full answer text.
+        const association = associateSource(
+          candidates,
+          (brand) => onOwnSite(host, brand.ownHosts) || summarizeTermMatches(sourceText, brand.aliases).count > 0,
+          (brand, text) => summarizeTermMatches(text, brand.aliases).count > 0,
+          citedContext(responseText, source.url),
+        );
+        const sourceRelatedBrands = association.brands;
+        // Keep only websites cited in answers that name a configured brand. The page
+        // is linked to a brand only when its title/address names it (verified) or the
+        // brand is named beside the citation (inferred).
+        if (!matchedBrands.length && !sourceRelatedBrands.length) continue;
         for (const brand of sourceRelatedBrands) {
           if (responseId) evidenceRows.push({
             project_id: projectId, response_id: responseId, brand_id: brand.id, category,
             match_source: source.source_type === "citation_annotation" ? "citation_domain" : source.source_type === "research_source" ? "research_source" : "mentioned_url",
             matched_value: host, evidence_text: source.url, first_position: null, occurrence_count: 1,
-            confidence: directIds.has(brand.id) ? "deterministic" : "review_required",
+            confidence: association.status === "verified" ? "deterministic" : "review_required",
           });
         }
         thirdPartyRows.push({
@@ -1301,7 +1309,7 @@ export function createVisibilityTrackingHandler(
           website_name: source.title || titleFromUrl(source.url), source_type: source.source_type,
           associated_brand_ids: sourceRelatedBrands.map((brand) => brand.id),
           associated_brand_names: sourceRelatedBrands.map((brand) => brand.name),
-          association_status: "inferred", frequency: 1,
+          association_status: association.status, frequency: 1,
         });
       }
     }
@@ -1335,6 +1343,7 @@ export function createVisibilityTrackingHandler(
         website_name: String(existing.website_name ?? "").trim() || String(row.website_name ?? "").trim(),
         associated_brand_ids: union(existing.associated_brand_ids, row.associated_brand_ids),
         associated_brand_names: union(existing.associated_brand_names, row.associated_brand_names),
+        association_status: strongerStatus(existing.association_status, row.association_status),
         frequency: Math.max(0, Number(existing.frequency ?? 0)) + Math.max(0, Number(row.frequency ?? 0)),
       });
     }

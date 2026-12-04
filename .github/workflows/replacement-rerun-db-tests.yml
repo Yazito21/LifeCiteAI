@@ -66,7 +66,8 @@ jobs:
             supabase/migrations/20261117160000_standardise_category_run_kind.sql \
             supabase/migrations/20261118100000_harden_metric_finalization_search_path.sql \
             supabase/migrations/20261204120000_multilingual_brand_matching.sql \
-            supabase/migrations/20261204160000_recompute_keeps_history.sql
+            supabase/migrations/20261204160000_recompute_keeps_history.sql \
+            supabase/migrations/20261204200000_fewer_false_mentions.sql
           do
             echo "Applying $migration"
             psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$migration"
@@ -89,6 +90,12 @@ jobs:
           psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
             -v ON_ERROR_STOP=1 \
             -f supabase/tests/replacement_rerun_competitor_recompute_behaviour.sql
+
+      - name: Check link text is ignored when finding brand mentions
+        run: |
+          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
+            -v ON_ERROR_STOP=1 \
+            -f supabase/tests/mention_text_behaviour.sql
 
       - name: Run recalculation keeps-history behavioural tests
         run: |
