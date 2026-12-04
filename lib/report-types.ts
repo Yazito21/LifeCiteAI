@@ -41,6 +41,8 @@ export type ReportSnapshot = {
   topCitedDomains: { hostname: string; responses: number }[];
   brandSiteCited: boolean;
   thirdPartyHosts: number;
+  /** Caveats about the tracked figures in this period, shown to report readers. */
+  dataNotes?: string[];
 };
 
 export type PillarKey = "website" | "knowledge" | "authority" | "community" | "monitoring";

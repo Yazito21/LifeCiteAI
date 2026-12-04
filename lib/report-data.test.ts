@@ -56,6 +56,15 @@ test("empty period snapshot", async () => {
   strictEqual(s.brandSiteCited, false);
 });
 
+test("snapshot carries the data notes recorded for the period", async () => {
+  const client = fakeClient({
+    projects: [{ brand_name: "Brand", brand_domains: [], brand_terms: [], categories: [], tracking_market: "MY" }],
+    project_data_notes: [{ note: "First note." }, { note: "Second note." }],
+  });
+  const s = await gatherSnapshot(client, "p1", { label: "Last 7 Days", start: "2026-10-30", end: "2026-11-05" });
+  deepStrictEqual(s.dataNotes, ["First note.", "Second note."]);
+});
+
 test("snapshot reads overall, engines, citations and third-party hosts", async () => {
   const client = fakeClient({
     projects: [{ brand_name: "Brand", brand_domains: ["https://brand.com"], brand_terms: [], categories: ["Cat A"], tracking_market: "MY" }],

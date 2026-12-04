@@ -320,6 +320,10 @@ export function TargetsPage({ view }: { view: ReportView }) {
 export function MethodologyPage({ view }: { view: ReportView }) {
   const { snapshot: s, audit } = view;
   return <ReportPage number={11} title="Methodology" brand={view.brand}>
+    {(s.dataNotes?.length ?? 0) > 0 && <div className="report-notice">
+      <h3 className="report-h3">About the figures in this period</h3>
+      {s.dataNotes!.map((note) => <p key={note}>{note}</p>)}
+    </div>}
     <div className="report-method">
       <div>
         <h3 className="report-h3">AI visibility</h3>
