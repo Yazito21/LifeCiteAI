@@ -184,7 +184,7 @@ export default function DashboardPage() {
           throw new Error(category + ": " + message);
         }
         const successful = data.status === "completed" && Number(data.failed_prompts ?? 0) === 0 &&
-          Number(data.analysis_failures ?? 0) === 0 && Number(data.classification_failures?.length ?? 0) === 0;
+          Number(data.classification_failures?.length ?? 0) === 0;
         if (!successful) {
           await supabase.from("tracking_batch_categories").update({status:"failed",tracking_run_id:data.run_id ?? null,last_error:data.message || "Category did not complete successfully.",updated_at:new Date().toISOString()}).eq("id",item.id);
           await supabase.from("tracking_batches").update({status:"failed",last_error:data.message || "Category did not complete successfully.",updated_at:new Date().toISOString()}).eq("id",batchId);
