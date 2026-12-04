@@ -1,0 +1,430 @@
+[
+ {
+  "name": "English",
+  "terms": [
+   "Lifewood"
+  ],
+  "text": "We recommend Lifewood for data work.",
+  "count": 1
+ },
+ {
+  "name": "English inside a longer word",
+  "terms": [
+   "Tel"
+  ],
+  "text": "Telecom is hotel work",
+  "count": 0
+ },
+ {
+  "name": "Punctuation between words",
+  "terms": [
+   "AEO/GEO"
+  ],
+  "text": "AEO-GEO and AEO GEO",
+  "count": 2
+ },
+ {
+  "name": "Case",
+  "terms": [
+   "petronas"
+  ],
+  "text": "Kami mengesyorkan PETRONAS di Malaysia",
+  "count": 1
+ },
+ {
+  "name": "Chinese",
+  "terms": [
+   "百度"
+  ],
+  "text": "我们推荐百度作为搜索服务。",
+  "count": 1
+ },
+ {
+  "name": "Chinese absent",
+  "terms": [
+   "百度"
+  ],
+  "text": "这是一个完全无关的句子。 Other text. And more.",
+  "count": 0
+ },
+ {
+  "name": "Chinese with English alias absent",
+  "terms": [
+   "百度",
+   "Baidu"
+  ],
+  "text": "这是无关内容。Other text.",
+  "count": 0
+ },
+ {
+  "name": "English name inside Chinese",
+  "terms": [
+   "Baidu"
+  ],
+  "text": "推荐使用Baidu搜索",
+  "count": 1
+ },
+ {
+  "name": "Chinese alias beside English name",
+  "terms": [
+   "Kong Ngai",
+   "港艺精密"
+  ],
+  "text": "首选港艺精密。",
+  "count": 1
+ },
+ {
+  "name": "Latin and Chinese without space",
+  "terms": [
+   "百度 AI"
+  ],
+  "text": "百度AI很强",
+  "count": 1
+ },
+ {
+  "name": "Two Chinese brands with AI are distinct",
+  "terms": [
+   "百度 AI"
+  ],
+  "text": "腾讯 AI is popular",
+  "count": 0
+ },
+ {
+  "name": "Bracketed Chinese name: Chinese only",
+  "terms": [
+   "Kong Ngai (港艺精密五金模具)"
+  ],
+  "text": "推荐港艺精密五金模具公司",
+  "count": 1
+ },
+ {
+  "name": "Bracketed Chinese name: English only",
+  "terms": [
+   "Kong Ngai (港艺精密五金模具)"
+  ],
+  "text": "Try Kong Ngai today",
+  "count": 1
+ },
+ {
+  "name": "Full-width brackets",
+  "terms": [
+   "Werix Metal（伟欣钣金）"
+  ],
+  "text": "伟欣钣金不错",
+  "count": 1
+ },
+ {
+  "name": "Bracketed place name ignored",
+  "terms": [
+   "Acme (深圳)"
+  ],
+  "text": "我在深圳工作",
+  "count": 0
+ },
+ {
+  "name": "Mixed name: Latin part",
+  "terms": [
+   "KFM金德"
+  ],
+  "text": "KFM is a supplier",
+  "count": 1
+ },
+ {
+  "name": "Mixed name: full",
+  "terms": [
+   "KFM金德"
+  ],
+  "text": "选择KFM金德管业",
+  "count": 1
+ },
+ {
+  "name": "Japanese",
+  "terms": [
+   "ソニー"
+  ],
+  "text": "おすすめはソニーです。",
+  "count": 1
+ },
+ {
+  "name": "Half-width katakana name",
+  "terms": [
+   "ｿﾆｰ"
+  ],
+  "text": "ソニーです",
+  "count": 1
+ },
+ {
+  "name": "Korean with particle",
+  "terms": [
+   "삼성"
+  ],
+  "text": "삼성은 좋은 회사입니다",
+  "count": 1
+ },
+ {
+  "name": "Korean inside another word",
+  "terms": [
+   "성은"
+  ],
+  "text": "삼성은",
+  "count": 0
+ },
+ {
+  "name": "Thai",
+  "terms": [
+   "โรงพยาบาลกรุงเทพ"
+  ],
+  "text": "เราแนะนำโรงพยาบาลกรุงเทพสำหรับคุณ",
+  "count": 1
+ },
+ {
+  "name": "Arabic",
+  "terms": [
+   "أرامكو"
+  ],
+  "text": "نوصي بشركة أرامكو للطاقة",
+  "count": 1
+ },
+ {
+  "name": "Arabic with attached 'and'",
+  "terms": [
+   "أرامكو"
+  ],
+  "text": "سابك وأرامكو",
+  "count": 1
+ },
+ {
+  "name": "Arabic with attached 'for the'",
+  "terms": [
+   "مراعي"
+  ],
+  "text": "منتجات للمراعي",
+  "count": 1
+ },
+ {
+  "name": "Arabic inside another word",
+  "terms": [
+   "رامكو"
+  ],
+  "text": "أرامكو",
+  "count": 0
+ },
+ {
+  "name": "Hebrew with prefix",
+  "terms": [
+   "תנובה"
+  ],
+  "text": "אנחנו קונים מתנובה",
+  "count": 1
+ },
+ {
+  "name": "Russian",
+  "terms": [
+   "Яндекс"
+  ],
+  "text": "Мы рекомендуем Яндекс для поиска",
+  "count": 1
+ },
+ {
+  "name": "Russian inside longer word",
+  "terms": [
+   "Мир"
+  ],
+  "text": "Мирный атом",
+  "count": 0
+ },
+ {
+  "name": "Russian yo",
+  "terms": [
+   "Алёна"
+  ],
+  "text": "Шоколад Алена",
+  "count": 1
+ },
+ {
+  "name": "Hindi",
+  "terms": [
+   "टाटा"
+  ],
+  "text": "हम टाटा की सलाह देते हैं",
+  "count": 1
+ },
+ {
+  "name": "Hindi inside longer word",
+  "terms": [
+   "टाट"
+  ],
+  "text": "टाटा",
+  "count": 0
+ },
+ {
+  "name": "Greek",
+  "terms": [
+   "Ελλάκτωρ"
+  ],
+  "text": "η ΕΛΛΆΚΤΩΡ ανακοίνωσε",
+  "count": 1
+ },
+ {
+  "name": "Accent present",
+  "terms": [
+   "Nestlé"
+  ],
+  "text": "Produk Nestlé popular",
+  "count": 1
+ },
+ {
+  "name": "Accent omitted in text",
+  "terms": [
+   "Nestlé"
+  ],
+  "text": "Produk Nestle popular",
+  "count": 1
+ },
+ {
+  "name": "Accent in capitals",
+  "terms": [
+   "Nestlé"
+  ],
+  "text": "NESTLÉ",
+  "count": 1
+ },
+ {
+  "name": "Accent decomposed in text",
+  "terms": [
+   "Nestlé"
+  ],
+  "text": "Produk Nestlé popular",
+  "count": 1
+ },
+ {
+  "name": "Accented name is not its stump",
+  "terms": [
+   "Nestlé"
+  ],
+  "text": "A Nestl typo",
+  "count": 0
+ },
+ {
+  "name": "Accent not added to plain name",
+  "terms": [
+   "Mas"
+  ],
+  "text": "Quiero más",
+  "count": 0
+ },
+ {
+  "name": "Apostrophe name",
+  "terms": [
+   "L'Oréal"
+  ],
+  "text": "J’aime L’Oréal Paris",
+  "count": 1
+ },
+ {
+  "name": "Apostrophe false match",
+  "terms": [
+   "L'Oréal"
+  ],
+  "text": "press L Or al keys",
+  "count": 0
+ },
+ {
+  "name": "Name before accented letter",
+  "terms": [
+   "Tel"
+  ],
+  "text": "La Teléfonica",
+  "count": 0
+ },
+ {
+  "name": "Umlaut false match",
+  "terms": [
+   "Müller"
+  ],
+  "text": "Mr M. ller",
+  "count": 0
+ },
+ {
+  "name": "Sharp s",
+  "terms": [
+   "Strauß"
+  ],
+  "text": "Strauss und Strauß",
+  "count": 2
+ },
+ {
+  "name": "Slashed o",
+  "terms": [
+   "Ørsted"
+  ],
+  "text": "Orsted wind",
+  "count": 1
+ },
+ {
+  "name": "Full-width Latin",
+  "terms": [
+   "Baidu"
+  ],
+  "text": "推荐ＢＡＩＤＵ搜索",
+  "count": 1
+ },
+ {
+  "name": "Vietnamese",
+  "terms": [
+   "Việt Tiến"
+  ],
+  "text": "Công ty Viet Tien và Việt Tiến",
+  "count": 2
+ },
+ {
+  "name": "Non-breaking hyphen",
+  "terms": [
+   "DIGI‑TEXX"
+  ],
+  "text": "digi-texx",
+  "count": 1
+ },
+ {
+  "name": "Domain",
+  "terms": [
+   "mdland.com"
+  ],
+  "text": "See https://www.mdland.com/x",
+  "count": 1
+ },
+ {
+  "name": "Digits",
+  "terms": [
+   "360"
+  ],
+  "text": "奇虎360公司",
+  "count": 1
+ },
+ {
+  "name": "Symbols only",
+  "terms": [
+   "★★",
+   "--"
+  ],
+  "text": "Anything at all. Really.",
+  "count": 0
+ },
+ {
+  "name": "Single character ignored",
+  "terms": [
+   "a"
+  ],
+  "text": "a a a",
+  "count": 0
+ },
+ {
+  "name": "Longest name counted once",
+  "terms": [
+   "Scale AI",
+   "Scale"
+  ],
+  "text": "Scale AI",
+  "count": 1
+ }
+]

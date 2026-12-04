@@ -10,8 +10,11 @@ export type BrandImportRow = {
   notes?: string;
 };
 
+// Letters and digits of any language. Must agree with visibility-tracking/brand-key.ts and public.brand_key().
+const notKeyCharacter = new RegExp("[^\\p{L}\\p{M}\\p{N}]+", "gu");
+
 export function normaliseBrandKey(value: string) {
-  return value.trim().toLocaleLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "");
+  return value.normalize("NFKC").trim().toLowerCase().replace(/&/g, " and ").replace(notKeyCharacter, "");
 }
 
 export function normaliseWebsite(value: string) {

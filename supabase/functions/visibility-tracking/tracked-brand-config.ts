@@ -1,3 +1,4 @@
+import { brandKey } from "./brand-key.ts";
 export type BrandRegistryRow = Record<string, unknown>;
 export type BrandAssignmentRow = Record<string, unknown>;
 
@@ -26,8 +27,7 @@ export function validateTrackedBrandConfiguration(
   assignments: BrandAssignmentRow[],
   directoryRows: BrandRegistryRow[],
 ): TrackedBrandConfigurationResult {
-  const trackedKey = String(brandName || "Brand").trim().toLocaleLowerCase()
-    .replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "");
+  const trackedKey = brandKey(String(brandName || "Brand"));
 
   const trackedRecord = directoryRows.find((row) =>
     row.is_tracked_brand === true || String(row.normalized_key ?? "") === trackedKey
