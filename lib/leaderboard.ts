@@ -109,6 +109,15 @@ export function rankPeriod(registry: DirectCompetitor[], scope: PeriodScope, bra
 }
 
 /**
+ * The ranking a period is compared against. With no tracked result in that period there is nothing to
+ * compare with, so it is empty: otherwise the tracked brand would appear to have risen from zero.
+ */
+export function comparisonRows(registry: DirectCompetitor[], scope: PeriodScope, brandName: string, brandWebsite: string | null) {
+  if (!scope.own.some((row) => row.visibility_score !== null && row.run_id)) return [];
+  return rankPeriod(registry, scope, brandName, brandWebsite).rows;
+}
+
+/**
  * Active competitors registered for the category ("Overall" = every category), excluding the tracked brand
  * (matched by domain or name).
  */
