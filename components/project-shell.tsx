@@ -129,7 +129,9 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
       <nav className="mx-auto flex w-full max-w-[1500px] justify-start gap-1 overflow-x-auto px-2 py-1.5 sm:justify-center sm:px-5 lg:px-8" aria-label="Project navigation">
         {nav.map(([label, segment, Icon]) => {
           const href = `/platform/${projectId}${segment}`;
-          const active = pathname === href || (segment !== "" && pathname.startsWith(`${href}/`));
+          const active = pathname === href || (segment !== "" && pathname.startsWith(`${href}/`))
+            // The technical audit report pages sit under Reports.
+            || (segment === "/reports" && pathname.startsWith(`/platform/${projectId}/old-reports`));
           return <Link
             key={segment || "dashboard"}
             href={href}

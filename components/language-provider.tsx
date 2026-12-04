@@ -1659,6 +1659,7 @@ Object.assign(zh, {
   "Generating the report": "正在生成报告",
   "This usually takes one to two minutes. You can leave this page and come back.": "通常需要一到两分钟。您可以离开此页面，稍后再回来查看。",
   "Back to reports": "返回报告列表",
+  "Back to report types": "返回报告类型",
   "Download PDF": "下载 PDF",
   "The report could not be generated": "无法生成报告",
   "Retry": "重试",
