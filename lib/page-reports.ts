@@ -284,8 +284,8 @@ export async function buildCitationsReport(input: CitationsReportInput) {
   overview.table(
     [{ header: "Measure", type: "text" }, { header: "Value", type: "int" }],
     [
-      ["Brand-related pages cited", input.brandPages.length],
-      ["Brand-related citation occurrences", sum(input.brandPages)],
+      ["Your brand's pages cited", input.brandPages.length],
+      ["Your brand's citation occurrences", sum(input.brandPages)],
       ["All pages cited", input.allPages.length],
       ["All citation occurrences", sum(input.allPages)],
       ["Third-party websites mentioned", input.thirdParty.length],
@@ -303,7 +303,7 @@ export async function buildCitationsReport(input: CitationsReportInput) {
     if (!rows.length) sheet.note("No citations recorded for these filters.");
     report.freeze(sheet, t.headerRow);
   };
-  pageSheet("Brand-related Pages", "Brand-related Pages", input.brandPages);
+  pageSheet("Your Brand's Pages", "Your Brand's Pages", input.brandPages);
   pageSheet("All Cited Pages", "All Cited Pages", input.allPages);
 
   const third = report.addSheet("Third-party Mentions", [8, 34, 32, 16, 16, 16, 40, 56], { gridlines: true, tab: THEME.orange });

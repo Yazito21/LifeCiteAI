@@ -1520,7 +1520,11 @@ export function createVisibilityTrackingHandler(
         const extractionFailures = succeeded.filter((result) =>
       (result.response_analysis as Record<string, unknown> | undefined)?.status !== "completed"
     ).length;
-    const status = failed.length === 0 && extractionFailures === 0 && classificationFailures.length === 0
+    // Entity extraction is supplementary: metrics come from deterministic matching of the
+    // response text, so an extraction failure is reported but does not block publication.
+    // The per-response error stays in ai_responses.response_analysis.
+    if (extractionFailures) console.warn("ENTITY_EXTRACTION_INCOMPLETE", JSON.stringify({ run_id: runId, failed_responses: extractionFailures }));
+    const status = failed.length === 0 && classificationFailures.length === 0
       ? "completed"
       : succeeded.length ? "partial" : "failed";
     const runIssues = [
@@ -1529,7 +1533,7 @@ export function createVisibilityTrackingHandler(
       ...(classificationFailures.length ? [String(classificationFailures.length) + " category competitor classification(s) failed"] : []),
     ];
     await startStage("run_finalization", { completed_prompts: succeeded.length, failed_prompts: failed.length, analysis_failures: extractionFailures, classification_failures: classificationFailures.length });
-    await completeStage("run_finalization", { intended_status: status });
+    await completeStage("run_finalization", { intended_status: status, analysis_failures: extractionFailures });
     const finalizedAt = new Date().toISOString();
     const { error: runStatusWriteError } = await admin.from("tracking_runs").update({
       status, completed_prompts: succeeded.length, failed_prompts: failed.length,
@@ -1572,7 +1576,8 @@ export function createVisibilityTrackingHandler(
       analysis_failures: extractionFailures,
       classification_failures: classificationFailures,
       visibility_score: succeeded.length ? Math.round(succeeded.filter((r) => r.brand_mentioned).length / succeeded.length * 1000) / 10 : 0,
-      message: "ChatGPT tracking run finished and its replacement was published successfully.",
+      message: "ChatGPT tracking run finished and its replacement was published successfully." +
+        (extractionFailures ? " Entity extraction failed for " + extractionFailures + " response(s); metrics are unaffected." : ""),
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

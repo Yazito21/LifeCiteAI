@@ -775,20 +775,22 @@ Deno.test("unexpected promotion status is not reported as published", async () =
 });
 
 
-Deno.test("entity extraction failure leaves provider response partial and unpublished", async () => {
+Deno.test("entity extraction failure is reported but does not block publication", async () => {
   const result = await runSuccessfulLifecycle(
     { data: { status: "published" }, error: null },
     401,
   );
 
   assertEquals(result.response.status, 200);
-  assertEquals(result.payload.status, "partial");
+  assertEquals(result.payload.status, "completed");
   assertEquals(result.payload.analysis_failures, 1);
-  assertEquals(result.payload.published, undefined);
+  assertEquals(result.payload.published, true);
   assertEquals(result.providerRequests, 1);
   assertEquals(result.extractionRequests, 1);
-  assertEquals(result.events.some((event) => event.kind === "rpc" && event.name === "promote_tracking_run_candidate"), false);
+  assertEquals(result.events.some((event) => event.kind === "rpc" && event.name === "promote_tracking_run_candidate"), true);
   assertEquals(result.events.some((event) => event.kind === "table" && event.table === "tracking_runs" &&
-    event.operation === "update" && (event.payload as Record<string, unknown>)?.status === "partial"), true);
+    event.operation === "update" && (event.payload as Record<string, unknown>)?.status === "completed"), true);
+  const stored = (result.fixtures.ai_responses as Array<Record<string, unknown>>)[0];
+  assertEquals((stored.response_analysis as Record<string, unknown>).status, "failed");
   assertEquals(result.events.some((event) => event.kind === "table" && event.operation === "delete"), false);
 });

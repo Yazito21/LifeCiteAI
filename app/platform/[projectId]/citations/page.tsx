@@ -209,7 +209,7 @@ export default function CitationsPage() {
     </div>
     {error && <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
     <div className="mt-6 space-y-5">{loading ? <div className="h-80 animate-pulse platform-card" /> : <>
-      <CitationTable title="Brand-related Pages" description="Pages from your own website, and from the brands you track, that AI engines cited. Click any row for prompt and timeline details." data={brandPages} onSelect={setSelectedCitation} />
+      <CitationTable title="Your Brand's Pages" description="Pages from your own website that AI engines cited. Click any row for prompt and timeline details." data={brandPages} onSelect={setSelectedCitation} />
       <CitationTable title="All Cited Pages" description="Every page the AI engines linked to as a source, whether it belongs to your brand or not. Click any row for prompt and timeline details." data={allPages} onSelect={setSelectedCitation} />
       <ThirdPartyMentionsTable data={thirdPartyRows} />
     </>}</div>
