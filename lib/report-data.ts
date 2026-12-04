@@ -56,8 +56,6 @@ async function periodDataNotes(client: SupabaseClient, projectId: string, period
   return ((data ?? []) as { note: string }[]).map((row) => row.note);
 }
 
-const EMPTY_PRESENCE: Presence = { social: 0, directories: 0, websites: 0 };
-
 /** Everything the report needs from tracking data, for one project and period. */
 export async function gatherSnapshot(client: SupabaseClient, projectId: string, period: ReportPeriod): Promise<ReportSnapshot> {
   const { data: project, error: projectError } = await client.from("projects")
