@@ -1,3 +1,5 @@
+import { aliasMatcher } from "./brand-matching.ts";
+import { urlsIn } from "./inline-urls.ts";
 import { reduceEvidenceRows } from "./evidence-reducer.ts";
 import { rankAgainstEligiblePopulation } from "./rank-population.ts";
 import { calculateEntityVisibility } from "./visibility-score.ts";
@@ -62,13 +64,12 @@ async function decrypt(
   );
   return new TextDecoder().decode(plain);
 }
-function escapeRegex(s: string) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 function containsTerm(text: string, terms: string[]) {
   return summarizeTermMatches(text, terms).count > 0;
 }
 
 type MatchSummary = { count: number; firstStart: number | null };
-const compiledMatcherCache = new Map<string, RegExp>();
+const compiledMatcherCache = new Map<string, RegExp | null>();
 const responseMatchCache = new WeakMap<object, Map<string, MatchSummary>>();
 
 function normalizedTerms(terms: string[]) {
@@ -79,13 +80,8 @@ function normalizedTerms(terms: string[]) {
 function matcherFor(cleanTerms: string[]) {
   const key = cleanTerms.join("\\u0000");
   let matcher = compiledMatcherCache.get(key);
-  if (!matcher) {
-    // Treat punctuation and spacing as equivalent separators. This lets names
-    // such as "AEO/GEO" match "AEO-GEO" or "AEO GEO" without substring false positives.
-    const patterns = cleanTerms.map((term) =>
-      term.split(/[^A-Za-z0-9]+/).filter(Boolean).map(escapeRegex).join("[^A-Za-z0-9]+")
-    ).filter(Boolean);
-    matcher = new RegExp("(?<![A-Za-z0-9])(?:" + patterns.join("|") + ")(?![A-Za-z0-9])", "gi");
+  if (matcher === undefined) {
+    matcher = aliasMatcher(cleanTerms);
     compiledMatcherCache.set(key, matcher);
   }
   return matcher;
@@ -93,8 +89,8 @@ function matcherFor(cleanTerms: string[]) {
 
 function summarizeTermMatches(text: string, terms: string[]): MatchSummary {
   const clean = normalizedTerms(terms);
-  if (!clean.length) return { count: 0, firstStart: null };
-  const matcher = matcherFor(clean);
+  const matcher = clean.length ? matcherFor(clean) : null;
+  if (!matcher) return { count: 0, firstStart: null };
   let count = 0;
   let firstStart: number | null = null;
   for (const match of text.matchAll(matcher)) {
@@ -145,10 +141,6 @@ function isGenericCitationDomain(value: string) {
   return [...nonCompetitorDomains].some((domain) => host === domain || host.endsWith("." + domain));
 }
 
-function urlsIn(text: string) {
-  const matches = text.match(/https?:\/\/[^\s<>"')\]]+/gi) ?? [];
-  return [...new Set(matches.map((u) => u.replace(/[.,;:!?]+$/, "")))].slice(0, 40);
-}
 function hostOf(url: string) {
   try { return new URL(url).hostname.replace(/^www\./, "").toLowerCase(); } catch { return ""; }
 }
