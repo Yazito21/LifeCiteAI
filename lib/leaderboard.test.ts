@@ -1,7 +1,7 @@
 import test from "node:test";
 import { deepStrictEqual, strictEqual } from "node:assert/strict";
 import {
-  aggregateCompetitorRows, aggregateOwnRow, competitorsObservedInPeriod, hostFromUrl, rankBrands, rankPeriod,
+  aggregateCompetitorRows, aggregateOwnRow, comparisonRows, competitorsObservedInPeriod, hostFromUrl, rankBrands, rankPeriod,
   type DirectCompetitor, type DirectObservation, type OwnMetric,
 } from "./leaderboard.ts";
 
@@ -64,4 +64,15 @@ test("rankPeriod ranks the tracked brand among active competitors", () => {
   );
   deepStrictEqual(result.rows.map((r) => [r.brand_name, r.rank]), [["X", 1], ["Brand", 2]]);
   strictEqual(result.active.length, 1);
+});
+
+test("a comparison period without a tracked result gives nothing to compare with", () => {
+  deepStrictEqual(comparisonRows([comp("x", "X")], { observations: [], own: [] }, "Brand", null), []);
+  const unscored = { observations: [], own: [{ ...own("2026-10-01", "chatgpt", 0), visibility_score: null }] };
+  deepStrictEqual(comparisonRows([comp("x", "X")], unscored, "Brand", null), []);
+});
+
+test("a tracked result of zero is still a result to compare with", () => {
+  const rows = comparisonRows([comp("x", "X")], { observations: [], own: [own("2026-10-01", "chatgpt", 0)] }, "Brand", null);
+  deepStrictEqual(rows.map((r) => [r.brand_name, r.visibility_score]), [["Brand", 0]]);
 });

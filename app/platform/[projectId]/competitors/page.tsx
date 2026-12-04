@@ -11,7 +11,7 @@ import { MetricInfo } from "@/components/metric-info";
 import { DownloadReportButton } from "@/components/download-report-button";
 import { trackingLocationLabel } from "@/lib/tracking-locations";
 import {
-  loadCompetitorRegistry, loadPeriodScope, rankPeriod, rootWebsite,
+  loadCompetitorRegistry, loadPeriodScope, rankPeriod, comparisonRows, rootWebsite,
   type BrandMetric, type DateRange, type DirectCompetitor, type DirectObservation, type OwnMetric,
 } from "@/lib/leaderboard";
 
@@ -114,13 +114,12 @@ export default function LeaderboardsPage() {
     () => rankPeriod(directCompetitors, { observations: currentCompetitorObservations, own: currentOwnMetrics }, projectName, projectWebsite),
     [directCompetitors, currentCompetitorObservations, currentOwnMetrics, projectName, projectWebsite],
   );
-  const previousRanking = useMemo(
-    () => rankPeriod(directCompetitors, { observations: previousCompetitorObservations, own: previousOwnMetrics }, projectName, projectWebsite),
+  const previousRows = useMemo(
+    () => comparisonRows(directCompetitors, { observations: previousCompetitorObservations, own: previousOwnMetrics }, projectName, projectWebsite),
     [directCompetitors, previousCompetitorObservations, previousOwnMetrics, projectName, projectWebsite],
   );
   const currentActiveCompetitors = currentRanking.active;
   const currentRows = currentRanking.rows;
-  const previousRows = previousRanking.rows;
   const previousByKey = useMemo(() => new Map(previousRows.map((row) => [row.key, row])), [previousRows]);
   const rows: RankedBrand[] = currentRows.map((row) => {
     const previous = previousByKey.get(row.key);
@@ -161,7 +160,7 @@ export default function LeaderboardsPage() {
         <th className="px-3 py-3 text-left">Rank<MetricInfo metric="visibility_rank" /></th><th className="px-3 py-3 text-left">Brand Name</th><th className="px-3 py-3 text-left">Website</th><th className="px-3 py-3 text-left">Visibility Score<MetricInfo metric="visibility_score" /></th><th className="px-3 py-3 text-left">Citation Occurrences<MetricInfo metric="citation_occurrences" /></th>
       </tr></thead><tbody>
         {loading ? <tr><td colSpan={5} className="px-3 py-10 text-center">Loading leaderboard…</td></tr> : visibleRows.map((row) => <tr key={row.key} className={`border-b border-[#eef0ee] ${row.key === "__tracked_brand__" ? "bg-[var(--accent)]/50" : ""}`}>
-          <td className="whitespace-nowrap px-3 py-3"><span className="inline-flex items-center gap-1 font-semibold">{row.key === "__tracked_brand__" && currentActiveCompetitors.length > 0 && <Trophy size={14} className="text-[var(--green)]" />}{row.key === "__tracked_brand__" && currentActiveCompetitors.length === 0 ? "N/A" : row.rank}</span>{row.key === "__tracked_brand__" && currentActiveCompetitors.length === 0 ? <span className="ml-2 text-xs font-medium text-[#87918b]">No verified competitors</span> : row.previousRank === null && previousRange ? <span className="ml-2 text-xs font-medium text-[#87918b]">New</span> : <MetricChange value={row.previousRank === null ? null : row.previousRank - row.rank} />}</td>
+          <td className="whitespace-nowrap px-3 py-3"><span className="inline-flex items-center gap-1 font-semibold">{row.key === "__tracked_brand__" && currentActiveCompetitors.length > 0 && <Trophy size={14} className="text-[var(--green)]" />}{row.key === "__tracked_brand__" && currentActiveCompetitors.length === 0 ? "N/A" : row.rank}</span>{row.key === "__tracked_brand__" && currentActiveCompetitors.length === 0 ? <span className="ml-2 text-xs font-medium text-[#87918b]">No verified competitors</span> : row.previousRank === null && previousRows.length > 0 ? <span className="ml-2 text-xs font-medium text-[#87918b]">New</span> : <MetricChange value={row.previousRank === null ? null : row.previousRank - row.rank} />}</td>
           <td className="px-3 py-3 font-semibold">{brandDisplayName(row.brand_name, row.website)}{row.key === "__tracked_brand__" && <span className="ml-2 rounded-full bg-[var(--primary)]/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--primary)]">Your brand</span>}</td>
           <td className="max-w-[260px] px-3 py-3">{row.website ? <a href={row.website} target="_blank" rel="noreferrer" title={row.website} className="break-all text-[var(--green)] hover:underline">{row.website}</a> : "N/A"}</td>
           <td className="whitespace-nowrap px-3 py-3"><span className="font-semibold">{row.visibility_score.toFixed(1)}%</span><MetricChange value={row.previousVisibility === null ? null : row.visibility_score - row.previousVisibility} suffix=" pp" /></td>
