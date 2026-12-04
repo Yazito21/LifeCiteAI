@@ -93,8 +93,8 @@ begin
   delete from public.response_brand_evidence where project_id = v_project and brand_id = v_tracked
     and response_id in (select id from public.ai_responses where run_id in (v_run, v_full, v_unproven));
   delete from public.ai_responses where run_id = v_missing and prompt_snapshot like 'Removed%';
-  update public.visibility_daily set visibility_rank = 7, rank_population_count = 9, citation_count = 5 where run_id = v_missing;
-  update public.visibility_daily set visibility_rank = 3, rank_population_count = 9, citation_count = 4 where run_id = v_unproven;
+  update public.visibility_daily set visibility_rank = 7, rank_population_count = 9, rank_population_status = 'verified', citation_count = 5 where run_id = v_missing;
+  update public.visibility_daily set visibility_rank = 3, rank_population_count = 9, rank_population_status = 'verified', citation_count = 4 where run_id = v_unproven;
 
   -- Replacing prompts nulls ai_responses.prompt_id.
   delete from public.prompts where project_id = v_project;
