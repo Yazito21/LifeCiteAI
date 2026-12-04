@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { FileText, Loader2 } from "lucide-react";
+import { ArrowLeft, FileText, Loader2 } from "lucide-react";
 import { ProjectShell } from "@/components/project-shell";
 import { startReport } from "@/components/report/start-report";
 import { supabase } from "@/lib/supabase";
@@ -95,8 +95,9 @@ export default function ReportsPage() {
   }
 
   return <ProjectShell><div className="ops-page">
+    <Link href={`/platform/${projectId}/reports`} className="platform-btn mb-4"><ArrowLeft size={16} /> Back to report types</Link>
     <p className="page-eyebrow">Client deliverables</p>
-    <h2 className="page-title mt-1">Reports</h2>
+    <h2 className="page-title mt-1">Technical Audit Report</h2>
     <p className="page-description mt-2">Client-ready AI visibility, GEO and SEO audit reports. Each report combines this project&apos;s tracking data with a fresh audit of the brand&apos;s website and its top competitors. Reports are saved here, can be edited before sharing, and download as a PDF.</p>
 
     {canGenerate && <section className="mt-8 platform-card p-6">
