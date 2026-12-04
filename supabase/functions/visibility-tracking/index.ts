@@ -193,11 +193,13 @@ function modelSupportsTemperature(modelId: string) {
   return /^(gpt-3\.5|gpt-4|chatgpt-4o)/i.test(modelId.trim());
 }
 
+// The answering model must not be told which brand is being tracked: naming it would
+// bias visibility in that brand's favour. Bump the version whenever this text changes so
+// stored responses can be compared like for like.
+const ANSWER_PROMPT_VERSION = "neutral-v2";
+const ANSWER_SYSTEM_PROMPT = "You are an impartial research assistant. Answer the user's question directly and naturally. Research the question using web search, and support factual claims with sources you actually consulted. Do not invent URLs, citations, quotes, or claim a source supports a claim unless verified.";
+
 async function callChatGPT(apiKey: string, prompt: string, project: Record<string, unknown>, modelId: string, fetcher: typeof fetch = fetch) {
-  const brand = String(project.brand_name ?? "");
-  const description = String(project.brand_description ?? "");
-  const domains = Array.isArray(project.brand_domains) ? project.brand_domains.join(", ") : "";
-  const system = "You are an impartial research assistant. Answer the user's question directly and naturally. Research the question using web search, and support factual claims with sources you actually consulted. Do not invent URLs, citations, quotes, or claim a source supports a claim unless verified. Mention the tracked brand only when relevant.";
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 65000);
   try {
@@ -211,7 +213,7 @@ async function callChatGPT(apiKey: string, prompt: string, project: Record<strin
         include: ["web_search_call.action.sources"],
         ...(modelSupportsTemperature(modelId) ? { temperature: 0.2 } : {}),
         input: [
-          { role: "system", content: [{ type: "input_text", text: system + (brand ? "\nTracked brand context (use only if relevant): " + brand + (description ? " — " + description : "") + (domains ? ". Official domains: " + domains : "") : "") }] },
+          { role: "system", content: [{ type: "input_text", text: ANSWER_SYSTEM_PROMPT }] },
           { role: "user", content: [{ type: "input_text", text: prompt }] },
         ],
       }),
@@ -1041,7 +1043,7 @@ export function createVisibilityTrackingHandler(
       project_id: projectId, prompt_id: r.prompt_id, llm_provider: "chatgpt", captured_at: r.completed_at, tracking_location: r.tracking_location ?? null,
       prompt_snapshot: r.prompt, raw_response: r.raw_response ?? { error: r.error_message }, response_text: r.response_text ?? null,
       response_status: r.status, error_message: r.error_message ?? null, run_id: runId,
-      project_snapshot: { brand_domains: project.brand_domains ?? [], brand_terms: project.brand_terms ?? [], categories: project.categories ?? [], tracking_locations: project.tracking_locations ?? [project.tracking_market ?? "MY"], tracking_location: r.tracking_location ?? null },
+      project_snapshot: { brand_domains: project.brand_domains ?? [], brand_terms: project.brand_terms ?? [], categories: project.categories ?? [], tracking_locations: project.tracking_locations ?? [project.tracking_market ?? "MY"], tracking_location: r.tracking_location ?? null, answer_prompt_version: ANSWER_PROMPT_VERSION },
       response_analysis: r.response_analysis ?? { status: "not_run", entities: [] },
       brand_name_snapshot: String(project.brand_name ?? ""),
     }));
