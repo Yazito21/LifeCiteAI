@@ -240,17 +240,6 @@ begin
       'presence_count', 0, 'response_count', 1, 'mention_count', 0, 'citation_count', 0,
       'run_id', v_bad_brand_run
     )));
-  perform public.stage_tracking_candidate_rows(v_bad_brand_run, 'third_party_mentions',
-    jsonb_build_array(jsonb_build_object(
-      'project_id', v_project, 'response_id', (select id from public.ai_responses where run_id = v_bad_brand_run),
-      'metric_date', v_metric_date, 'category', 'Skin', 'llm_provider', 'chatgpt',
-      'tracking_location', 'MY', 'url', 'https://foreign.example/page',
-      'canonical_url', 'https://foreign.example/page', 'hostname', 'foreign.example',
-      'associated_brand_ids', jsonb_build_array(v_foreign_brand::text),
-      'associated_brand_names', jsonb_build_array('Synthetic Foreign Brand'),
-      'association_status', 'inferred', 'frequency', 1
-    )));
-
   update public.tracking_runs
   set status = 'completed', completed_prompts = 1, completed_at = now()
   where id = v_bad_brand_run;

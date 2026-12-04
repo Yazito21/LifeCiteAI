@@ -66,10 +66,10 @@ Deno.test("schemaScore full", () => {
 
 Deno.test("brandScore", () => {
   const none = { linkedin: null, youtube: null, x: null, facebook: null, instagram: null, tiktok: null, github: null };
-  assertEquals(brandScore({ wikipedia: { found: false, title: null, url: null }, wikidata: { found: false, id: null }, social: none }, 0), 0);
+  assertEquals(brandScore({ wikipedia: { found: false, title: null, url: null }, wikidata: { found: false, id: null }, social: none }), 0);
   const all = { ...none, linkedin: "l", youtube: "y", x: "x", facebook: "f", instagram: "i" };
-  assertEquals(brandScore({ wikipedia: { found: true, title: "A", url: "u" }, wikidata: { found: true, id: "Q" }, social: all }, 20), 100);
-  assertEquals(brandScore({ wikipedia: { found: false, title: null, url: null }, wikidata: { found: false, id: null }, social: none }, 4), 6);
+  assertEquals(brandScore({ wikipedia: { found: true, title: "A", url: "u" }, wikidata: { found: true, id: "Q" }, social: all }), 100);
+  assertEquals(brandScore({ wikipedia: { found: false, title: null, url: null }, wikidata: { found: false, id: null }, social: { ...none, linkedin: "u" } }), 12);
 });
 
 Deno.test("citability, eeat and platform scores", () => {

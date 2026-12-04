@@ -20,7 +20,6 @@ export type FindingInput = {
   assets: KnowledgeAssets;
   eeat: EeatResult | null;
   byEngine: { engine: string; visibilityScore: number | null }[];
-  thirdPartyHosts: number;
 };
 
 const list = (items: string[]) => items.length <= 2 ? items.join(" and ") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
@@ -67,7 +66,6 @@ export function buildFindings(f: FindingInput): Findings {
   brand.push(f.brand.wikipedia.found ? "The brand has a Wikipedia article." : "No Wikipedia article was found for the brand.");
   const profiles = Object.entries(f.brand.social).filter(([, url]) => url).map(([name]) => name);
   brand.push(profiles.length ? `Social profiles linked from the site: ${list(profiles.map((p) => p === "x" ? "X" : p[0].toUpperCase() + p.slice(1)))}.` : "The site does not link to any social profiles.");
-  if (f.thirdPartyHosts) brand.push(`${f.thirdPartyHosts} third-party websites were cited alongside AI answers in this period.`);
 
   const schema: string[] = [];
   if (!f.schema.blocks) schema.push("No structured data (JSON-LD) was found.");

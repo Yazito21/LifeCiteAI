@@ -152,7 +152,7 @@ export async function saveProjectBrandRegistry(
     if (assignmentError) throw assignmentError;
   }
   // A brand can remain in the central directory after being removed from every
-  // category. Mark it inactive so its domains no longer suppress third-party records.
+  // category. Mark it inactive so it is no longer treated as a configured brand.
   const { data: existingDirectory, error: existingDirectoryError } = await client.from("brand_registry")
     .select("id").eq("project_id", projectId).eq("is_active", true);
   if (existingDirectoryError) throw existingDirectoryError;

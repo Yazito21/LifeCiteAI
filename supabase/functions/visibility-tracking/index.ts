@@ -1,6 +1,6 @@
 import { aliasMatcher } from "./brand-matching.ts";
 import { mentionText } from "./mention-text.ts";
-import { associateSource, citedContext, onOwnSite, ownSiteHost, strongerStatus } from "./source-association.ts";
+import { associateSource, citedContext, onOwnSite, ownSiteHost } from "./source-association.ts";
 import { urlsIn } from "./inline-urls.ts";
 import { reduceEvidenceRows } from "./evidence-reducer.ts";
 import { rankAgainstEligiblePopulation } from "./rank-population.ts";
@@ -1218,13 +1218,11 @@ export function createVisibilityTrackingHandler(
     );
 
     const evidenceRows: Array<Record<string, unknown>> = [];
-    const thirdPartyRows: Array<Record<string, unknown>> = [];
     for (const result of succeeded) {
       const category = String(result.category ?? "General");
       const responseId = responseIdByKey.get(String(result.prompt_id) + "|" + String(result.tracking_location ?? ""));
       const responseText = String(result.response_text ?? "");
       const categoryAssignments = validAssignments.filter((row: Record<string, unknown>) => String(row.category) === category);
-      const matchedBrands: Array<{ id: string; name: string }> = [];
       for (const assignment of categoryAssignments) {
         const directory = directoryById.get(String(assignment.brand_id));
         if (!directory) continue;
@@ -1239,7 +1237,6 @@ export function createVisibilityTrackingHandler(
         ].map((v) => v.trim()).filter((v) => v.length > 1))];
         const match = cachedTermMatches(result, responseText, aliases);
         if (match.count > 0) {
-          matchedBrands.push({ id: String(directory.id), name: String(directory.canonical_name ?? "") });
           if (responseId) evidenceRows.push({
             project_id: projectId, response_id: responseId, brand_id: String(directory.id), category,
             match_source: "response_text", matched_value: String(directory.canonical_name ?? ""),
@@ -1290,10 +1287,8 @@ export function createVisibilityTrackingHandler(
           citedContext(responseText, source.url),
         );
         const sourceRelatedBrands = association.brands;
-        // Keep only websites cited in answers that name a configured brand. The page
-        // is linked to a brand only when its title/address names it (verified) or the
-        // brand is named beside the citation (inferred).
-        if (!matchedBrands.length && !sourceRelatedBrands.length) continue;
+        // A page is linked to a brand only when its title/address names it (verified) or
+        // the brand is named beside the citation (inferred).
         for (const brand of sourceRelatedBrands) {
           if (responseId) evidenceRows.push({
             project_id: projectId, response_id: responseId, brand_id: brand.id, category,
@@ -1302,18 +1297,9 @@ export function createVisibilityTrackingHandler(
             confidence: association.status === "verified" ? "deterministic" : "review_required",
           });
         }
-        thirdPartyRows.push({
-          project_id: projectId, response_id: responseId ?? null, metric_date: day, category,
-          llm_provider: "chatgpt", tracking_location: String(result.tracking_location ?? trackingLocationsForRun[0]),
-          url: source.url, canonical_url: canonicalUrl(source.url), hostname: host.replace(/^www\./, "").toLowerCase(),
-          website_name: source.title || titleFromUrl(source.url), source_type: source.source_type,
-          associated_brand_ids: sourceRelatedBrands.map((brand) => brand.id),
-          associated_brand_names: sourceRelatedBrands.map((brand) => brand.name),
-          association_status: association.status, frequency: 1,
-        });
       }
     }
-    // Candidate evidence and mention rows are isolated by run_id and staged;
+    // Candidate evidence rows are isolated by run_id and staged;
     // published evidence is left untouched until atomic promotion.
 
     // Include brand classification and evidence generation in this journaled stage.
@@ -1322,32 +1308,6 @@ export function createVisibilityTrackingHandler(
     // kept only the last row, which avoided Postgres' "cannot affect row a second
     // time" error but could lose counts, earliest positions and distinct excerpts.
     const uniqueEvidenceRows = reduceEvidenceRows(evidenceRows);
-
-    const thirdPartyKey = (row: Record<string, unknown>) =>
-      [row.project_id, row.response_id, row.canonical_url, row.source_type, row.category, row.tracking_location]
-        .map((value) => String(value ?? "")).join("\u0000");
-    const uniqueThirdPartyByKey = new Map<string, Record<string, unknown>>();
-    for (const row of thirdPartyRows) {
-      const key = thirdPartyKey(row);
-      const existing = uniqueThirdPartyByKey.get(key);
-      if (!existing) {
-        uniqueThirdPartyByKey.set(key, { ...row });
-        continue;
-      }
-      const union = (left: unknown, right: unknown) => [...new Set([
-        ...(Array.isArray(left) ? left.map(String) : []),
-        ...(Array.isArray(right) ? right.map(String) : []),
-      ].filter(Boolean))];
-      uniqueThirdPartyByKey.set(key, {
-        ...existing,
-        website_name: String(existing.website_name ?? "").trim() || String(row.website_name ?? "").trim(),
-        associated_brand_ids: union(existing.associated_brand_ids, row.associated_brand_ids),
-        associated_brand_names: union(existing.associated_brand_names, row.associated_brand_names),
-        association_status: strongerStatus(existing.association_status, row.association_status),
-        frequency: Math.max(0, Number(existing.frequency ?? 0)) + Math.max(0, Number(row.frequency ?? 0)),
-      });
-    }
-    const uniqueThirdPartyRows = [...uniqueThirdPartyByKey.values()];
 
     for (let offset = 0; offset < citationOccurrenceRows.length; offset += 500) {
       const batch = citationOccurrenceRows.slice(offset, offset + 500);
@@ -1358,11 +1318,7 @@ export function createVisibilityTrackingHandler(
       const batch = uniqueEvidenceRows.slice(offset, offset + 500);
       await stageCandidateRows("response_brand_evidence", batch);
     }
-    for (let offset = 0; offset < uniqueThirdPartyRows.length; offset += 500) {
-      const batch = uniqueThirdPartyRows.slice(offset, offset + 500);
-      await stageCandidateRows("third_party_mentions", batch);
-    }
-    await completeStage("evidence_and_mentions_persistence", { evidence_rows: uniqueEvidenceRows.length, mention_rows: uniqueThirdPartyRows.length });
+    await completeStage("evidence_and_mentions_persistence", { evidence_rows: uniqueEvidenceRows.length });
     const brandName = String(project.brand_name ?? "Brand");
     const trackedRegistryAliases = [
       String(trackedRecord?.canonical_name ?? ""),

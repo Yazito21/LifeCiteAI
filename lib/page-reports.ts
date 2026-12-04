@@ -260,10 +260,9 @@ export async function buildAnalyticsReport(input: AnalyticsReportInput) {
 /* ------------------------------------------------------------------ Citations */
 
 export type CitationPageRow = { url: string; page_name: string | null; brand_name: string | null; frequency: number };
-export type ThirdPartyRow = { hostname: string; website_name: string | null; frequency: number; response_frequency: number; brand_coverage: number; source_types: string[]; example_url: string | null };
 export type CitationsReportInput = ReportContext & {
   categoryLabel: string; engineLabels: string[]; totalEngines: number;
-  brandPages: CitationPageRow[]; allPages: CitationPageRow[]; thirdParty: ThirdPartyRow[];
+  brandPages: CitationPageRow[]; allPages: CitationPageRow[];
 };
 
 export async function buildCitationsReport(input: CitationsReportInput) {
@@ -288,7 +287,6 @@ export async function buildCitationsReport(input: CitationsReportInput) {
       ["Your brand's citation occurrences", sum(input.brandPages)],
       ["All pages cited", input.allPages.length],
       ["All citation occurrences", sum(input.allPages)],
-      ["Third-party websites mentioned", input.thirdParty.length],
     ],
   );
 
@@ -306,20 +304,6 @@ export async function buildCitationsReport(input: CitationsReportInput) {
   pageSheet("Your Brand's Pages", "Your Brand's Pages", input.brandPages);
   pageSheet("All Cited Pages", "All Cited Pages", input.allPages);
 
-  const third = report.addSheet("Third-party Mentions", [8, 34, 32, 16, 16, 16, 40, 56], { gridlines: true, tab: THEME.orange });
-  third.banner("Third-party Mentions", sub);
-  const linkOk = input.thirdParty.length <= MAX_LINKS;
-  const tt = third.table(
-    [
-      { header: "No.", type: "int", align: "center" }, { header: "Website", type: "text" }, { header: "Hostname", type: "text" }, { header: "URL Frequency", type: "int" },
-      { header: "AI Responses", type: "int" }, { header: "Brands Featured", type: "int" }, { header: "Source Types", type: "text" }, { header: "Example URL", type: "link" },
-    ],
-    input.thirdParty.map((r, i) => [i + 1, r.website_name || r.hostname, r.hostname, Number(r.frequency || 0), Number(r.response_frequency || 0), Number(r.brand_coverage || 0), (r.source_types ?? []).join(", "),
-      r.example_url ? (linkOk ? { text: r.example_url, hyperlink: r.example_url } : r.example_url) : null]),
-    { autoFilter: true },
-  );
-  if (!input.thirdParty.length) third.note("No third-party mentions for these filters.");
-  report.freeze(third, tt.headerRow);
   return { buffer: await report.toBuffer(), filename: "lifewood-citations-" + safeFileName(input.projectName) + "-" + input.start + "-to-" + input.end + ".xlsx" };
 }
 

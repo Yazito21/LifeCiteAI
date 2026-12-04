@@ -2,10 +2,9 @@
 // Dashboard, Analytics, Citations and Leaderboards pages so the numbers match the app.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { hostFromUrl, loadLeaderboard, TRACKED_BRAND_KEY } from "./leaderboard.ts";
-import { classifyHost } from "./presence.ts";
 import { latestSnapshots, rankDisplay, type DailyMetric } from "./rank-snapshot.ts";
 import { reportingDateRange } from "./reporting-date.ts";
-import type { BenchmarkRow, Presence, ReportSnapshot } from "./report-types.ts";
+import type { BenchmarkRow, ReportSnapshot } from "./report-types.ts";
 
 export type PeriodChoice = "Last 7 Days" | "Last 30 Days" | "Last 90 Days" | "Custom";
 export type ReportPeriod = { label: string; start: string; end: string };
@@ -48,52 +47,6 @@ async function pagedRpc<T>(client: SupabaseClient, name: string, args: Record<st
   return out;
 }
 
-type MentionRow = { hostname: string | null; associated_brand_ids: string[] | null };
-
-async function presenceByBrand(client: SupabaseClient, projectId: string, period: ReportPeriod, location: string): Promise<Map<string, Presence>> {
-  const { data: brands, error: brandError } = await client.from("brand_registry")
-    .select("id,primary_website,additional_websites,is_tracked_brand").eq("project_id", projectId).eq("is_active", true);
-  if (brandError) throw brandError;
-  const owned = new Set<string>();
-  for (const brand of (brands ?? []) as { primary_website: string | null; additional_websites: string[] | null }[]) {
-    for (const site of [brand.primary_website, ...(brand.additional_websites ?? [])]) {
-      const host = hostFromUrl(site);
-      if (host) owned.add(host);
-    }
-  }
-  const isOwned = (host: string) => [...owned].some((own) => host === own || host.endsWith("." + own));
-  const hostsByBrand = new Map<string, Map<string, keyof Presence>>();
-  for (let offset = 0; offset < 20000; offset += 1000) {
-    const { data, error } = await client.from("third_party_mentions")
-      .select("hostname,associated_brand_ids")
-      .eq("project_id", projectId).eq("tracking_location", location)
-      .gte("metric_date", period.start).lte("metric_date", period.end)
-      .range(offset, offset + 999);
-    if (error) throw error;
-    const batch = (data ?? []) as MentionRow[];
-    for (const row of batch) {
-      const host = (row.hostname ?? "").toLowerCase().replace(/^www\./, "");
-      if (!host || isOwned(host)) continue;
-      for (const brandId of row.associated_brand_ids ?? []) {
-        const hosts = hostsByBrand.get(brandId) ?? new Map<string, keyof Presence>();
-        hosts.set(host, classifyHost(host));
-        hostsByBrand.set(brandId, hosts);
-      }
-    }
-    if (batch.length < 1000) break;
-  }
-  const out = new Map<string, Presence>();
-  for (const [brandId, hosts] of hostsByBrand) {
-    const presence: Presence = { social: 0, directories: 0, websites: 0 };
-    for (const kind of hosts.values()) presence[kind]++;
-    out.set(brandId, presence);
-  }
-  // Key the tracked brand under TRACKED_BRAND_KEY as well, so callers need not know its registry id.
-  const tracked = ((brands ?? []) as { id: string; is_tracked_brand: boolean }[]).find((b) => b.is_tracked_brand);
-  if (tracked && out.has(tracked.id)) out.set(TRACKED_BRAND_KEY, out.get(tracked.id)!);
-  return out;
-}
-
 /** Notes recorded against any date inside the report period. A failed read stops the report rather than dropping a caveat. */
 async function periodDataNotes(client: SupabaseClient, projectId: string, period: ReportPeriod): Promise<string[]> {
   const { data, error } = await client.from("project_data_notes")
@@ -102,8 +55,6 @@ async function periodDataNotes(client: SupabaseClient, projectId: string, period
   if (error) throw error;
   return ((data ?? []) as { note: string }[]).map((row) => row.note);
 }
-
-const EMPTY_PRESENCE: Presence = { social: 0, directories: 0, websites: 0 };
 
 /** Everything the report needs from tracking data, for one project and period. */
 export async function gatherSnapshot(client: SupabaseClient, projectId: string, period: ReportPeriod): Promise<ReportSnapshot> {
@@ -164,13 +115,11 @@ export async function gatherSnapshot(client: SupabaseClient, projectId: string, 
 
   // Citations (Citations page RPCs).
   const citationArgs = { p_project_id: projectId, p_start_date: period.start, p_end_date: period.end, p_category: null, p_engines: [], p_tracking_location: location };
-  const [brandPages, allPages, thirdParty, gapsResult, promptCount, presence, dataNotes] = await Promise.all([
+  const [brandPages, allPages, gapsResult, promptCount, dataNotes] = await Promise.all([
     pagedRpc<{ url: string; frequency: number }>(client, "get_cumulative_citations", { ...citationArgs, p_brand_related_only: true }),
     pagedRpc<{ url: string; frequency: number }>(client, "get_cumulative_citations", { ...citationArgs, p_brand_related_only: false }, 1000),
-    pagedRpc<{ hostname: string; response_frequency: number }>(client, "get_third_party_mentions", citationArgs),
     client.rpc("get_report_prompt_gaps", { p_project_id: projectId, p_start_date: period.start, p_end_date: period.end, p_tracking_location: location, p_limit: TOP_N }),
     client.from("prompts").select("id", { count: "exact", head: true }).eq("project_id", projectId),
-    presenceByBrand(client, projectId, period, location),
     periodDataNotes(client, projectId, period),
   ]);
   // The gaps table is helpful but not essential: if it fails, the report still generates without it.
@@ -193,11 +142,10 @@ export async function gatherSnapshot(client: SupabaseClient, projectId: string, 
       visibilityScore: round1(row.visibility_score),
       shareOfVoice: sov[i],
       citations: row.citations,
-      presence: presence.get(row.key) ?? EMPTY_PRESENCE,
     }))
     : [{
       name: brandName, website: brandDomains[0] ? "https://" + (hostFromUrl(brandDomains[0]) ?? brandDomains[0]) : null, isTracked: true,
-      rank: null, visibilityScore: null, shareOfVoice: null, citations: 0, presence: presence.get(TRACKED_BRAND_KEY) ?? EMPTY_PRESENCE,
+      rank: null, visibilityScore: null, shareOfVoice: null, citations: 0,
     }];
 
   return {
@@ -228,9 +176,7 @@ export async function gatherSnapshot(client: SupabaseClient, projectId: string, 
     gaps: (gapRows as { prompt: string; category: string | null; competitors: string[] | null }[])
       .map((row) => ({ prompt: row.prompt, category: row.category, competitors: row.competitors ?? [] })),
     topCitedPages: allPages.slice(0, TOP_N).map((row) => ({ url: row.url, frequency: num(row.frequency) ?? 0, isBrand: isBrandUrl(row.url) })),
-    topCitedDomains: thirdParty.slice(0, TOP_N).map((row) => ({ hostname: row.hostname, responses: num(row.response_frequency) ?? 0 })),
     brandSiteCited: brandPages.some((row) => isBrandUrl(row.url)),
-    thirdPartyHosts: thirdParty.length,
     dataNotes,
   };
 }

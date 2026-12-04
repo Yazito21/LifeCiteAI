@@ -49,14 +49,6 @@ export function associateSource<Brand>(
   return nearby.length ? { brands: nearby, status: "inferred" } : { brands: [], status: "unverified" };
 }
 
-const STRENGTH: Record<AssociationStatus, number> = { unverified: 0, inferred: 1, verified: 2 };
-
-export function strongerStatus(left: unknown, right: unknown) {
-  const a = (String(left) in STRENGTH ? String(left) : "unverified") as AssociationStatus;
-  const b = (String(right) in STRENGTH ? String(right) : "unverified") as AssociationStatus;
-  return STRENGTH[a] >= STRENGTH[b] ? a : b;
-}
-
 /**
  * Host of a configured brand website, given as a domain or a full address. A page
  * inside a larger site (a path, such as a marketplace profile) does not own that host.

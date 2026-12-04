@@ -70,7 +70,8 @@ jobs:
             supabase/migrations/20261204200000_fewer_false_mentions.sql \
             supabase/migrations/20261204220000_overall_rank_all_answers.sql \
             supabase/migrations/20261205100000_response_categories.sql \
-            supabase/migrations/20261205200000_project_data_notes.sql
+            supabase/migrations/20261205200000_project_data_notes.sql \
+            supabase/migrations/20261205300000_remove_third_party_mentions.sql
           do
             echo "Applying $migration"
             psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$migration"

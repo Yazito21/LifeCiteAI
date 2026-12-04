@@ -65,7 +65,7 @@ test("snapshot carries the data notes recorded for the period", async () => {
   deepStrictEqual(s.dataNotes, ["First note.", "Second note."]);
 });
 
-test("snapshot reads overall, engines, citations and third-party hosts", async () => {
+test("snapshot reads overall, engines and citations", async () => {
   const client = fakeClient({
     projects: [{ brand_name: "Brand", brand_domains: ["https://brand.com"], brand_terms: [], categories: ["Cat A"], tracking_market: "MY" }],
     visibility_daily: [
@@ -75,7 +75,6 @@ test("snapshot reads overall, engines, citations and third-party hosts", async (
     prompts: [{ id: 1 }, { id: 2 }],
   }, {
     get_cumulative_citations: [{ url: "https://brand.com/a", page_name: null, brand_name: "Brand", frequency: 5 }, { url: "https://other.com/b", page_name: null, brand_name: null, frequency: 2 }],
-    get_third_party_mentions: [{ hostname: "g2.com", website_name: "G2", frequency: 3, response_frequency: 2, brand_coverage: 1, source_types: [], example_url: null }],
   });
   const s = await gatherSnapshot(client, "p1", { label: "Last 7 Days", start: "2026-10-30", end: "2026-11-05" });
   strictEqual(s.hasData, true);
@@ -86,8 +85,6 @@ test("snapshot reads overall, engines, citations and third-party hosts", async (
   deepStrictEqual(s.trend.map((t) => t.score), [40, 45]);
   strictEqual(s.brandSiteCited, true);
   strictEqual(s.topCitedPages[0].isBrand, true);
-  strictEqual(s.thirdPartyHosts, 1);
-  strictEqual(s.topCitedDomains[0].hostname, "g2.com");
   strictEqual(s.promptCount, 2);
 });
 

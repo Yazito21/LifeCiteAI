@@ -74,7 +74,7 @@ begin
     v_direct_competitor, v_project, v_metric_date, 'MY', 'chatgpt', 1, 1, 2
   );
 
-  -- First publication: all six derived datasets are staged and promoted together.
+  -- First publication: all five derived datasets are staged and promoted together.
   insert into public.tracking_runs (
     project_id, provider, status, total_prompts, completed_prompts,
     started_at, completed_at, tracking_location, category, run_kind
@@ -118,16 +118,6 @@ begin
       'project_id', v_project, 'response_id', v_old_response, 'brand_id', v_brand,
       'category', 'Skin', 'match_source', 'citation_domain', 'matched_value', 'old-source.example',
       'evidence_text', v_old_url, 'first_position', null, 'occurrence_count', 1, 'confidence', 'deterministic'
-    )));
-  perform public.stage_tracking_candidate_rows(v_old_run, 'third_party_mentions',
-    jsonb_build_array(jsonb_build_object(
-      'project_id', v_project, 'response_id', v_old_response, 'metric_date', v_metric_date,
-      'category', 'Skin', 'llm_provider', 'chatgpt', 'tracking_location', 'MY',
-      'url', v_old_url, 'canonical_url', v_old_url, 'hostname', 'old-source.example',
-      'website_name', 'Old source', 'source_type', 'citation_annotation',
-      'associated_brand_ids', jsonb_build_array(v_brand),
-      'associated_brand_names', jsonb_build_array('Synthetic Derived Replacement Brand'),
-      'association_status', 'inferred', 'frequency', 1
     )));
   perform public.stage_tracking_candidate_rows(v_old_run, 'category_brand_observations',
     jsonb_build_array(
@@ -198,16 +188,6 @@ begin
       'category', 'Skin', 'match_source', 'citation_domain', 'matched_value', 'new-source.example',
       'evidence_text', v_new_url, 'first_position', null, 'occurrence_count', 1, 'confidence', 'deterministic'
     )));
-  perform public.stage_tracking_candidate_rows(v_new_run, 'third_party_mentions',
-    jsonb_build_array(jsonb_build_object(
-      'project_id', v_project, 'response_id', v_new_response, 'metric_date', v_metric_date,
-      'category', 'Skin', 'llm_provider', 'chatgpt', 'tracking_location', 'MY',
-      'url', v_new_url, 'canonical_url', v_new_url, 'hostname', 'new-source.example',
-      'website_name', 'New source', 'source_type', 'citation_annotation',
-      'associated_brand_ids', jsonb_build_array(v_brand),
-      'associated_brand_names', jsonb_build_array('Synthetic Derived Replacement Brand'),
-      'association_status', 'inferred', 'frequency', 2
-    )));
   perform public.stage_tracking_candidate_rows(v_new_run, 'category_brand_observations',
     jsonb_build_array(jsonb_build_object(
       'project_id', v_project, 'brand_id', v_brand, 'category', 'Skin',
@@ -246,11 +226,6 @@ begin
      or not exists (select 1 from public.citation_occurrences where response_id = v_new_response and run_id = v_new_run and entity_id = v_brand)
      or exists (select 1 from public.citation_occurrences where response_id = v_new_response and entity_id = v_competitor_brand) then
     raise exception 'citation_occurrences retained predecessor evidence or competitor citations absent from the replacement';
-  end if;
-
-  if exists (select 1 from public.third_party_mentions where response_id = v_old_response)
-     or not exists (select 1 from public.third_party_mentions where response_id = v_new_response and canonical_url = v_new_url) then
-    raise exception 'third_party_mentions was not replaced with candidate-owned mentions';
   end if;
 
   if exists (

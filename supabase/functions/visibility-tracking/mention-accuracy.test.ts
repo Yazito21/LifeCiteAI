@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { mentionText } from "./mention-text.ts";
-import { associateSource, citedContext, onOwnSite, ownSiteHost, strongerStatus } from "./source-association.ts";
+import { associateSource, citedContext, onOwnSite, ownSiteHost } from "./source-association.ts";
 
 Deno.test("link addresses are blanked without moving anything else", async () => {
   const cases = JSON.parse(await Deno.readTextFile(new URL("../../tests/mention_text_cases.json", import.meta.url)));
@@ -30,11 +30,6 @@ Deno.test("a page is linked only to the brands named beside its citation", () =>
   assert(citedContext(answer, "https://news.example/alpha").includes("Alpha Clinic"));
   assert(!citedContext(answer, "https://news.example/alpha").includes("Beta"));
   assertEquals(names("https://unseen.example/page"), { brands: [], status: "unverified" });
-});
-
-Deno.test("merging keeps the stronger link", () => {
-  assertEquals(strongerStatus("inferred", "verified"), "verified");
-  assertEquals(strongerStatus("unverified", "inferred"), "inferred");
 });
 
 Deno.test("a brand's own website is linked to it, a page inside a larger site is not", () => {

@@ -25,7 +25,6 @@ export type SnapshotLite = {
   overall?: { visibilityScore?: number | null };
   byEngine?: { engine: string; visibilityScore: number | null }[];
   competitors?: { name: string; website: string | null; isTracked: boolean }[];
-  thirdPartyHosts?: number;
   [key: string]: unknown;
 };
 
@@ -118,7 +117,6 @@ export async function runAudit(ctx: AuditContext, deps: AuditDeps): Promise<void
     const budgetSkipped: string[] = [];
     const snapshot = ctx.snapshot;
     const byEngine = Array.isArray(snapshot.byEngine) ? snapshot.byEngine : [];
-    const thirdPartyHosts = Number(snapshot.thirdPartyHosts) || 0;
 
     await deps.save({ status: "running", step: "crawling" });
     const crawl = ctx.website
@@ -166,7 +164,7 @@ export async function runAudit(ctx: AuditContext, deps: AuditDeps): Promise<void
 
     const scores = {
       citability: citabilityScore(citability.filter((p) => p.passages > 0)),
-      brand: crawl.reachable ? brandScore(brandAuthority, thirdPartyHosts) : null,
+      brand: crawl.reachable ? brandScore(brandAuthority) : null,
       eeat: eeatScore(eeat),
       technical: crawl.reachable ? technicalScore(robots, llms, siteChecks) : null,
       schema: crawl.reachable ? schemaScore(schema) : null,
@@ -176,7 +174,7 @@ export async function runAudit(ctx: AuditContext, deps: AuditDeps): Promise<void
     const seo = crawl.reachable ? seoHealth(siteChecks, pageChecks) : null;
     const findings = buildFindings({
       robots, llms, site: siteChecks, pages: pageChecks, citability, schema, brand: brandAuthority,
-      assets: knowledgeAssets, eeat, byEngine, thirdPartyHosts,
+      assets: knowledgeAssets, eeat, byEngine,
     });
     if (!crawl.reachable) {
       for (const key of ["technical", "seo", "citability", "schema", "eeat", "brand"] as const) findings[key] = [];
