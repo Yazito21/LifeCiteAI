@@ -52,8 +52,11 @@ export function buildFindings(f: FindingInput): Findings {
 
   const citability: string[] = [];
   const scored = f.citability.filter((p) => p.passages > 0);
-  if (!scored.length) citability.push("No passages long enough for AI systems to quote were found.");
-  else {
+  const skipped = f.citability.filter((p) => p.unmeasured).length;
+  if (skipped) citability.push(`Quotability was not measured for some text on ${skipped} of ${f.citability.length} pages: this check covers English and Chinese only.`);
+  if (!scored.length) {
+    if (!skipped) citability.push("No passages long enough for AI systems to quote were found.");
+  } else {
     const best = scored.flatMap((p) => p.best).sort((a, b) => b.score - a.score)[0];
     if (best) citability.push(`The most quotable passage is under "${best.heading ?? "Introduction"}".`);
     const weak = scored.filter((p) => p.score < 40).length;

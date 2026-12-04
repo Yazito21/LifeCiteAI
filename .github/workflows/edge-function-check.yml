@@ -24,5 +24,7 @@ jobs:
         run: deno test --no-check --node-modules-dir=none supabase/functions/visibility-tracking/visibility-score.test.ts
       - name: Test multilingual brand matching
         run: deno test --no-check --node-modules-dir=none --allow-read supabase/functions/visibility-tracking/brand-matching.test.ts
+      - name: Test site audit and shared text helpers
+        run: deno test --no-check --node-modules-dir=none --allow-read --allow-net --allow-env supabase/functions/site-audit/*.test.ts supabase/functions/_shared/html-text.test.ts supabase/functions/_shared/text-metrics.test.ts
       - name: Test provider retry policy
         run: deno test --no-check --node-modules-dir=none supabase/functions/visibility-tracking/provider-retry.test.ts

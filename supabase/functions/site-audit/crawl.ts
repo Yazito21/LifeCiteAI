@@ -1,4 +1,5 @@
 import { fetchPublic } from "../_shared/safe-fetch.ts";
+import { countWords } from "../_shared/text-metrics.ts";
 import type { CrawlResult, FetchedHtml } from "./types.ts";
 
 type Deps = { fetch?: typeof fetch; deadline?: number };
@@ -86,7 +87,7 @@ const CHALLENGE = /cf-chl|challenge-platform|__cf_bm|just a moment\.\.\.|attenti
 export function looksBlocked(html: string): boolean {
   if (CHALLENGE.test(html.slice(0, 20_000))) return true;
   const text = html.replace(/<(script|style|noscript)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ");
-  const words = text.split(/\s+/).filter(Boolean).length;
+  const words = countWords(text);
   return words < 30 && !/<a\s[^>]*href/i.test(html);
 }
 

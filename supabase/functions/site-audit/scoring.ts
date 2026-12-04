@@ -83,8 +83,8 @@ export function geoScore(scores: Record<GeoCategory, number | null>): number | n
 function pageScore(p: PageCheck): number {
   const checks = [
     p.status === 200,
-    p.titleLength >= 30 && p.titleLength <= 65,
-    p.metaDescriptionLength >= 70 && p.metaDescriptionLength <= 160,
+    (p.titleWidth ?? p.titleLength) >= 30 && (p.titleWidth ?? p.titleLength) <= 65,
+    (p.metaDescriptionWidth ?? p.metaDescriptionLength) >= 70 && (p.metaDescriptionWidth ?? p.metaDescriptionLength) <= 160,
     p.h1Count === 1,
     p.wordCount >= 300,
     p.hasSchema,
