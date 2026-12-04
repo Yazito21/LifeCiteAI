@@ -240,41 +240,24 @@ export default function DashboardPage() {
       const endDate = period === "Custom" ? customEnd : malaysiaDateString();
       if (!startDate || !endDate || startDate > endDate) throw new Error("Select a valid date range before exporting.");
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.access_token) throw new Error("Your session has expired. Please sign in again.");
-      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-      const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-      if (!supabaseUrl || !publishableKey) throw new Error("Supabase export configuration is missing.");
-
-      const response = await fetch(supabaseUrl.replace(/\/$/, "") + "/functions/v1/export-raw-responses", {
-        method: "POST",
-        headers: {
-          Authorization: "Bearer " + session.access_token,
-          apikey: publishableKey,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ project_id: projectId, start_date: startDate, end_date: endDate, tracking_location: trackingLocation }),
+      if (!session) throw new Error("Your session has expired. Please sign in again.");
+      // Loaded on demand so the compression library is not part of the initial dashboard bundle.
+      const { buildRawExport } = await import("@/lib/raw-export");
+      const { blob, filename, total } = await buildRawExport(supabase, {
+        projectId, trackingLocation, startDate, endDate,
+        onProgress: (done, count) => setTrackingMessage("Preparing Excel: " + done.toLocaleString("en-US") + " / " + count.toLocaleString("en-US") + " responses"),
       });
-      if (!response.ok) {
-        let message = "Unable to export raw AI responses.";
-        try {
-          const body = await response.json();
-          message = body?.error || body?.message || message;
-        } catch { /* response may not be JSON */ }
-        throw new Error(message);
-      }
-      const blob = await response.blob();
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      const disposition = response.headers.get("content-disposition");
-      const filename = disposition?.match(/filename="?([^";]+)"?/i)?.[1] || ("lifewood-raw-responses-" + startDate + "-to-" + endDate + ".xlsx");
       link.href = url;
       link.download = filename;
       document.body.appendChild(link);
       link.click();
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setTrackingMessage("Excel export prepared for " + startDate + " to " + endDate + ".");
+      setTrackingMessage("Excel export of " + total.toLocaleString("en-US") + " responses prepared for " + startDate + " to " + endDate + ".");
     } catch (e) {
+      setTrackingMessage("");
       setError(e instanceof Error ? e.message : String(e));
     } finally {
       setExporting(false);
