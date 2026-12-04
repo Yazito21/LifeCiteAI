@@ -87,7 +87,7 @@ export default function ReportsPage() {
     try {
       const period = periodFromChoice(choice, customStart, customEnd);
       const reportId = await startReport(projectId, period, setBusy);
-      router.push(`/platform/${projectId}/reports/${reportId}`);
+      router.push(`/platform/${projectId}/old-reports/${reportId}`);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "The report could not be started. Try again.");
       setBusy("");

@@ -89,7 +89,7 @@ export default function ReportPage() {
     setError("");
     try {
       const id = await startReport(projectId, { label: row.period_label ?? "Custom", start: row.period_start, end: row.period_end }, setRetrying);
-      router.push(`/platform/${projectId}/reports/${id}`);
+      router.push(`/platform/${projectId}/old-reports/${id}`);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "The report could not be started.");
       setRetrying("");
