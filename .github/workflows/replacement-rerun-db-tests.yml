@@ -68,7 +68,8 @@ jobs:
             supabase/migrations/20261204120000_multilingual_brand_matching.sql \
             supabase/migrations/20261204160000_recompute_keeps_history.sql \
             supabase/migrations/20261204200000_fewer_false_mentions.sql \
-            supabase/migrations/20261204220000_overall_rank_all_answers.sql
+            supabase/migrations/20261204220000_overall_rank_all_answers.sql \
+            supabase/migrations/20261205100000_response_categories.sql
           do
             echo "Applying $migration"
             psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$migration"
@@ -109,6 +110,12 @@ jobs:
           psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
             -v ON_ERROR_STOP=1 \
             -f supabase/tests/overall_rank_behaviour.sql
+
+      - name: Run answer category behavioural test
+        run: |
+          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
+            -v ON_ERROR_STOP=1 \
+            -f supabase/tests/response_categories_behaviour.sql
 
       - name: Run synthetic candidate validation behavioural tests
         run: |

@@ -5,6 +5,8 @@ import { useParams } from "next/navigation";
 import { CalendarDays, ChevronDown, ChevronRight, Download, ExternalLink, FileText, Search } from "lucide-react";
 import * as XLSX from "xlsx";
 import { fitCell } from "@/lib/excel-cell";
+import { brandMentionTest } from "@/lib/answer-mention";
+import { fetchResponseCategories } from "@/lib/response-categories";
 import { ProjectShell } from "@/components/project-shell";
 import { supabase } from "@/lib/supabase";
 import { MIN_TRACKING_DATE, malaysiaDateString, shiftDateString, malaysiaDayStart, malaysiaDayEndExclusive } from "@/lib/reporting-date";
@@ -75,15 +77,16 @@ export default function ResponsesPage() {
   const [trackedBrandName, setTrackedBrandName] = useState("");
   const [brandMatchTerms, setBrandMatchTerms] = useState<string[]>([]);
 
+  const mentionTests = useMemo(() => new Map<string, (answer: string) => boolean>(), [brandMatchTerms]);
   const containsTrackedBrand = useCallback((row: ResponseRow) => {
-    const answer = responseText(row).toLocaleLowerCase();
+    const answer = responseText(row);
     if (!answer.trim()) return false;
-    const terms = [...new Set([row.brand_name_snapshot || trackedBrandName, ...brandMatchTerms].map((term) => term.trim().toLocaleLowerCase()).filter(Boolean))];
-    return terms.some((term) => {
-      const normalized = term.replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/$/, "");
-      return answer.includes(normalized);
-    });
-  }, [trackedBrandName, brandMatchTerms]);
+    // Each answer is checked against the brand name it was collected under.
+    const name = row.brand_name_snapshot || trackedBrandName;
+    let test = mentionTests.get(name);
+    if (!test) mentionTests.set(name, test = brandMentionTest([name, ...brandMatchTerms]));
+    return test(answer);
+  }, [trackedBrandName, brandMatchTerms, mentionTests]);
 
   const loadResponses = useCallback(async () => {
     if (!fromDate || !toDate || !categories.length || !provider.length) { setError("Choose a date range, at least one category, and at least one AI engine."); return; }
@@ -122,15 +125,13 @@ export default function ResponsesPage() {
       setError(queryError.message);
       setRows([]);
     } else {
-      const ids = [...new Set(result.map((r) => r.prompt_id).filter((id): id is string => Boolean(id)))];
-      const categoryByPrompt = new Map<string, string>();
-      if (ids.length) {
-        const { data: promptRows, error: promptLookupError } = await supabase.from("prompts")
-          .select("id,category").eq("project_id", projectId).in("id", ids);
-        if (promptLookupError) setError(promptLookupError.message);
-        for (const prompt of (promptRows ?? []) as Array<Record<string, unknown>>) categoryByPrompt.set(String(prompt.id), String(prompt.category ?? ""));
+      try {
+        const categoryById = await fetchResponseCategories(supabase, projectId, result.map((r) => r.id));
+        setRows(result.filter((r) => categories.includes(categoryById.get(r.id) || "")));
+      } catch (lookupError) {
+        setError(lookupError instanceof Error ? lookupError.message : "Could not read answer categories.");
+        setRows([]);
       }
-      setRows(result.filter((r) => Boolean(r.prompt_id) && categories.includes(categoryByPrompt.get(r.prompt_id!) || "")));
     }
     setPage(1);
     setExpanded([]);
