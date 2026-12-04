@@ -28,6 +28,7 @@ export const METRIC_DEFINITIONS: Record<MetricKey, { label: string; short: strin
     detail: [
       "The number after the slash is the rank population: the tracked brand plus competitors with at least one valid response in that scope.",
       "Rank compares exact unrounded scores. Equal scores share a rank (1, 1, 3).",
+      "Overall rank measures every brand across all of the day's answers. Category rank uses that category's answers.",
       "Competitors without a valid observation are excluded, never counted as zero.",
       "Rows labelled \"population unverified\" predate verified run lineage.",
     ],
