@@ -38,6 +38,9 @@ begin
   insert into public.visibility_daily (project_id, metric_date, category, llm_provider, tracking_location, run_id, visibility_score, citation_count, presence_count, response_count, rank_population_status)
   values (v_project, v_today, 'Skin', 'chatgpt', 'MY', v_skin, 0, 0, 0, 1, 'unverified'),
          (v_project, v_today, 'Hair', 'chatgpt', 'MY', v_hair, 100, 0, 3, 3, 'unverified');
+  insert into public.response_brand_evidence (project_id, response_id, brand_id, category, match_source, matched_value, evidence_text, first_position, occurrence_count, confidence)
+  select v_project, a.id, v_tracked, 'Hair', 'response_text', 'Acme Clinic', 'Published mention', 0, 1, 'verified'
+  from public.ai_responses a where a.run_id = v_hair;
   update public.tracking_runs set published_at = ts where id in (v_skin, v_hair);
 
   perform public.recompute_competitor_metrics(v_project);
