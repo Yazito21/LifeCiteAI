@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { CalendarDays, ChevronDown, ChevronRight, Download, ExternalLink, FileText, Search } from "lucide-react";
 import * as XLSX from "xlsx";
+import { fitCell } from "@/lib/excel-cell";
 import { ProjectShell } from "@/components/project-shell";
 import { supabase } from "@/lib/supabase";
 import { MIN_TRACKING_DATE, malaysiaDateString, shiftDateString, malaysiaDayStart, malaysiaDayEndExclusive } from "@/lib/reporting-date";
@@ -197,8 +198,9 @@ export default function ResponsesPage() {
       Region: row.tracking_location ?? "",
       Status: row.response_status,
       Brand_Mentioned: row.response_status !== "completed" || !responseText(row).trim() ? "Unable to verify" : containsTrackedBrand(row) ? "Yes" : "No",
-      Response: responseText(row),
-      Raw_Response_JSON: row.raw_response == null ? "" : JSON.stringify(row.raw_response),
+      // Excel cells hold at most 32,767 characters; longer values are shortened here and complete in the dashboard export.
+      Response: fitCell(responseText(row)),
+      Raw_Response_JSON: fitCell(row.raw_response == null ? "" : JSON.stringify(row.raw_response)),
       Error: row.error_message ?? "",
       Run_ID: row.run_id ?? "",
       Response_ID: row.id,

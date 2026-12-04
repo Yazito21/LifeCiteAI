@@ -1,15 +1,13 @@
-// Streaming raw-response workbook writer.
+// Streaming raw-response workbook writer, run in the browser by lib/raw-export.ts.
 //
-// The export used to hold every response, its raw JSON, a second stringified copy, the chunk sheets and the finished
-// XML in memory at once, which exceeded the Edge Function worker's limit once an export covered a few weeks of data.
-// This writer fetches responses in small pages and writes each sheet straight into a streaming zip, so memory stays
-// flat however many responses are exported. The workbook layout (sheets, columns, chunking) is unchanged.
+// This used to run in a Supabase Edge Function. Large exports exceeded the function's CPU time limit after the
+// download had already started, so the browser saved a cut-off file that Excel reported as corrupted.
 
 export type ZipLib = {
   // deno-lint-ignore no-explicit-any
   Zip: new () => any;
   // deno-lint-ignore no-explicit-any
-  ZipDeflate: new (name: string, opts?: { level?: number }) => any;
+  ZipDeflate: new (name: string, opts?: { level?: 1 }) => any;
   strToU8: (value: string) => Uint8Array;
 };
 
@@ -17,8 +15,8 @@ export type ResponseRow = Record<string, unknown>;
 export type PromptRow = { prompt_number?: unknown; prompt?: unknown; category?: unknown; language?: unknown };
 
 export type ExportSource = {
-  /** Pages of responses: "full" has every column, "raw" only id/prompt/captured_at/raw_response. */
-  pages: (kind: "full" | "raw") => AsyncIterable<ResponseRow[]>;
+  /** Pages of responses, oldest first. */
+  pages: () => AsyncIterable<ResponseRow[]>;
   prompts: Map<string, PromptRow>;
 };
 
@@ -32,17 +30,33 @@ export type ExportMeta = {
 
 const MAX_CELL = 30000;
 const FLUSH_AT = 256 * 1024;
+// Excel refuses to open a worksheet with more hyperlinks than this, or with a longer link target.
+export const MAX_SHEET_LINKS = 65530;
+const MAX_LINK_LENGTH = 2079;
+// Half of a surrogate pair on its own cannot be written as valid UTF-8 XML.
+const LONE_SURROGATES = /\p{Surrogate}/gu;
 const CONTROL_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g;
+
+/** Moves a cut back by one if it would split a surrogate pair (emoji, rarer Chinese characters). */
+function cutPoint(value: string, index: number) {
+  if (index >= value.length) return value.length;
+  const previous = value.charCodeAt(index - 1);
+  return previous >= 0xd800 && previous <= 0xdbff ? index - 1 : index;
+}
 
 export function splitText(value: string, maxLength = MAX_CELL) {
   if (!value) return [""];
   const parts: string[] = [];
-  for (let i = 0; i < value.length; i += maxLength) parts.push(value.slice(i, i + maxLength));
+  for (let start = 0; start < value.length;) {
+    const end = cutPoint(value, start + maxLength);
+    parts.push(value.slice(start, end));
+    start = end;
+  }
   return parts;
 }
 
 export function safeSheetText(value: string) {
-  return value.length <= 32767 ? value : value.slice(0, MAX_CELL) + "\n[Truncated in this cell; see the corresponding chunks sheet for the complete value.]";
+  return value.length <= 32767 ? value : value.slice(0, cutPoint(value, MAX_CELL)) + "\n[Truncated in this cell; see the corresponding chunks sheet for the complete value.]";
 }
 
 export function extractCitationLinks(raw: unknown, responseText: string) {
@@ -87,6 +101,7 @@ export function extractCitationLinks(raw: unknown, responseText: string) {
 function xmlEscape(value: unknown) {
   return String(value ?? "")
     .replace(CONTROL_CHARS, "")
+    .replace(LONE_SURROGATES, "")
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 }
@@ -104,6 +119,17 @@ function columnName(index: number) {
 
 type Link = { ref: string; id: string; target: string };
 
+/** The link target Excel will accept for a cell, or null to leave the cell as plain text. */
+export function linkTarget(text: string) {
+  if (!/^https?:\/\/\S+$/i.test(text)) return null;
+  try {
+    const href = new URL(text).href;
+    return href.length <= MAX_LINK_LENGTH ? href : null;
+  } catch {
+    return null;
+  }
+}
+
 function rowXml(rowNumber: number, values: unknown[], linkColumn: number, links: Link[]) {
   let cells = "";
   for (let columnIndex = 0; columnIndex < values.length; columnIndex++) {
@@ -114,8 +140,9 @@ function rowXml(rowNumber: number, values: unknown[], linkColumn: number, links:
       continue;
     }
     const text = String(value ?? "");
-    if (columnIndex === linkColumn && rowNumber > 1 && /^https?:\/\/\S+$/i.test(text)) {
-      links.push({ ref, id: "rId" + (links.length + 1), target: text });
+    if (columnIndex === linkColumn && rowNumber > 1 && links.length < MAX_SHEET_LINKS) {
+      const target = linkTarget(text);
+      if (target) links.push({ ref, id: "rId" + (links.length + 1), target });
     }
     cells += '<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + xmlEscape(text) + "</t></is></c>";
   }
@@ -171,13 +198,14 @@ export function streamWorkbook(lib: ZipLib, source: ExportSource, meta: ExportMe
   ];
 
   async function run() {
-    // Pass 1: Raw Responses, streamed. Citation rows and the (rare) oversized text chunks are small and kept for the later sheets.
+    // Raw Responses is streamed. Citation rows and the (rare) oversized values are kept for the later sheets.
     const citationRows: unknown[][] = [];
     const textChunkRows: unknown[][] = [];
+    const jsonChunkRows: unknown[][] = [];
     let total = 0, completed = 0, failed = 0;
     const distinctPrompts = new Set<string>();
     await addSheet(2, responseHeaders, -1, async (emit) => {
-      for await (const page of source.pages("full")) {
+      for await (const page of source.pages()) {
         for (const row of page) {
           total++;
           if (row.response_status === "completed") completed++;
@@ -203,6 +231,10 @@ export function streamWorkbook(lib: ZipLib, source: ExportSource, meta: ExportMe
             const chunks = splitText(text);
             chunks.forEach((chunk, index) => textChunkRows.push([String(row.id ?? ""), prompt?.prompt_number ?? "", String(row.captured_at ?? ""), index + 1, chunks.length, chunk]));
           }
+          if (rawJson.length > MAX_CELL) {
+            const chunks = splitText(rawJson);
+            chunks.forEach((chunk, index) => jsonChunkRows.push([String(row.id ?? ""), prompt?.prompt_number ?? "", String(row.captured_at ?? ""), index + 1, chunks.length, chunk]));
+          }
         }
       }
     });
@@ -210,19 +242,7 @@ export function streamWorkbook(lib: ZipLib, source: ExportSource, meta: ExportMe
     await addSheet(3, citationHeaders, 11, (emit) => { for (const values of citationRows) emit(values); });
     await addSheet(4, ["Response_ID", "Prompt_No", "Captured_At", "Chunk_No", "Total_Chunks", "Response_Text_Chunk"], -1, (emit) => { for (const values of textChunkRows) emit(values); });
 
-    // Pass 2: complete raw JSON for responses whose JSON does not fit in one cell. Only these rows are written.
-    await addSheet(5, ["Response_ID", "Prompt_No", "Captured_At", "Chunk_No", "Total_Chunks", "Raw_JSON_Chunk"], -1, async (emit) => {
-      for await (const page of source.pages("raw")) {
-        for (const row of page) {
-          if (row.raw_response == null) continue;
-          const rawJson = JSON.stringify(row.raw_response);
-          if (rawJson.length <= MAX_CELL) continue;
-          const prompt = source.prompts.get(String(row.prompt_id ?? ""));
-          const chunks = splitText(rawJson);
-          chunks.forEach((chunk, index) => emit([String(row.id ?? ""), prompt?.prompt_number ?? "", String(row.captured_at ?? ""), index + 1, chunks.length, chunk]));
-        }
-      }
-    });
+    await addSheet(5, ["Response_ID", "Prompt_No", "Captured_At", "Chunk_No", "Total_Chunks", "Raw_JSON_Chunk"], -1, (emit) => { for (const values of jsonChunkRows) emit(values); });
 
     const summary: unknown[][] = [
       ["Project", meta.brandName], ["Project ID", meta.projectId], ["Tracking Location", meta.trackingLocation],

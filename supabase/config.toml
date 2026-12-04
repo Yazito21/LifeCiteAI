@@ -6,9 +6,6 @@ verify_jwt = true
 [functions.backfill-direct-competitors]
 verify_jwt = true
 
-[functions.export-raw-responses]
-verify_jwt = true
-
 [functions.llm-key-management]
 verify_jwt = false
 
