@@ -126,6 +126,29 @@ function appendShapes(xml: string, blocks: string[]) {
   return xml.replace("</p:spTree>", blocks.join("") + "</p:spTree>");
 }
 
+/**
+ * Prints data notes in a small box under the named caption, using the caption's own style.
+ * When there is no room below it, or its position comes from the layout, the notes join the caption text.
+ */
+export function addDataNotes(xml: string, captionName: string, caption: string, notes: string[]) {
+  if (!notes.length) return xml;
+  const text = "Data note: " + notes.join(" ");
+  const block = findShapeBlock(xml, captionName);
+  if (!block) return xml;
+  const offset = block.match(/<a:off x="(\d+)" y="(\d+)"\s*\/>/);
+  const extent = block.match(/<a:ext cx="(\d+)" cy="(\d+)"\s*\/>/);
+  if (offset && extent) {
+    const inches = (value: string) => Number(value) / 914400;
+    const y = inches(offset[2]) + inches(extent[2]);
+    const height = Math.min(7.45 - y, 0.6);
+    if (height >= 0.35) {
+      const geometry = { x: inches(offset[1]), y, width: inches(extent[1]), height };
+      return appendShapes(xml, [cloneShape(block, "Data Note", nextShapeId(xml), geometry, text, 800)]);
+    }
+  }
+  return setShapeText(xml, captionName, caption + " " + text);
+}
+
 function categoryShapeNames() {
   return ["Overall", "Skin", "Mind", "Longevity"].flatMap((key) => [
     "Card " + key, "Card Header " + key, "Card Title " + key,
@@ -333,7 +356,9 @@ export async function generateMonthlyReportPptx(
 
   await editSlide(3, (xml) => {
     xml = setShapeText(xml, "Text 6", "Daily Visibility Score, " + dateLabel(snapshot.period.start) + " to " + dateLabel(snapshot.period.end));
-    xml = setShapeText(xml, "Chart Caption", "Visibility Score: the percentage of benchmark questions that mentions " + snapshot.brand.name + " in its answer. A higher score means AI recommends the brand more often.");
+    const chartCaption = "Visibility Score: the percentage of benchmark questions that mentions " + snapshot.brand.name + " in its answer. A higher score means AI recommends the brand more often.";
+    xml = setShapeText(xml, "Chart Caption", chartCaption);
+    xml = addDataNotes(xml, "Chart Caption", chartCaption, snapshot.dataNotes ?? []);
 
     // Rebuild the right-hand score-card rail from the template's own card shapes.
     // This keeps the original fills, borders, typography and rounded-card styling,

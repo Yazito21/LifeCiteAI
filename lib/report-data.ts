@@ -94,6 +94,15 @@ async function presenceByBrand(client: SupabaseClient, projectId: string, period
   return out;
 }
 
+/** Notes recorded against any date inside the report period. A failed read stops the report rather than dropping a caveat. */
+async function periodDataNotes(client: SupabaseClient, projectId: string, period: ReportPeriod): Promise<string[]> {
+  const { data, error } = await client.from("project_data_notes")
+    .select("note").eq("project_id", projectId)
+    .lte("start_date", period.end).gte("end_date", period.start).order("start_date");
+  if (error) throw error;
+  return ((data ?? []) as { note: string }[]).map((row) => row.note);
+}
+
 const EMPTY_PRESENCE: Presence = { social: 0, directories: 0, websites: 0 };
 
 /** Everything the report needs from tracking data, for one project and period. */
@@ -155,13 +164,14 @@ export async function gatherSnapshot(client: SupabaseClient, projectId: string, 
 
   // Citations (Citations page RPCs).
   const citationArgs = { p_project_id: projectId, p_start_date: period.start, p_end_date: period.end, p_category: null, p_engines: [], p_tracking_location: location };
-  const [brandPages, allPages, thirdParty, gapsResult, promptCount, presence] = await Promise.all([
+  const [brandPages, allPages, thirdParty, gapsResult, promptCount, presence, dataNotes] = await Promise.all([
     pagedRpc<{ url: string; frequency: number }>(client, "get_cumulative_citations", { ...citationArgs, p_brand_related_only: true }),
     pagedRpc<{ url: string; frequency: number }>(client, "get_cumulative_citations", { ...citationArgs, p_brand_related_only: false }, 1000),
     pagedRpc<{ hostname: string; response_frequency: number }>(client, "get_third_party_mentions", citationArgs),
     client.rpc("get_report_prompt_gaps", { p_project_id: projectId, p_start_date: period.start, p_end_date: period.end, p_tracking_location: location, p_limit: TOP_N }),
     client.from("prompts").select("id", { count: "exact", head: true }).eq("project_id", projectId),
     presenceByBrand(client, projectId, period, location),
+    periodDataNotes(client, projectId, period),
   ]);
   // The gaps table is helpful but not essential: if it fails, the report still generates without it.
   const gapRows = gapsResult.error ? [] : (gapsResult.data ?? []);
@@ -221,5 +231,6 @@ export async function gatherSnapshot(client: SupabaseClient, projectId: string, 
     topCitedDomains: thirdParty.slice(0, TOP_N).map((row) => ({ hostname: row.hostname, responses: num(row.response_frequency) ?? 0 })),
     brandSiteCited: brandPages.some((row) => isBrandUrl(row.url)),
     thirdPartyHosts: thirdParty.length,
+    dataNotes,
   };
 }
