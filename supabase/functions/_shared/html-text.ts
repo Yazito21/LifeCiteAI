@@ -1,3 +1,5 @@
+import { decodeNumericEntities, displayWidth } from "./text-metrics.ts";
+
 const MIN_USEFUL_CHARS = 200;
 
 const entities: Record<string, string> = {
@@ -5,9 +7,7 @@ const entities: Record<string, string> = {
 };
 
 function decode(text: string) {
-  return text
-    .replace(/&(amp|lt|gt|quot|#39|apos|nbsp);/gi, (match) => entities[match.toLowerCase()] ?? match)
-    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)));
+  return decodeNumericEntities(text.replace(/&(amp|lt|gt|quot|#39|apos|nbsp);/gi, (match) => entities[match.toLowerCase()] ?? match));
 }
 
 function clean(text: string) {
@@ -35,6 +35,10 @@ export function htmlToText(html: string, budget = 4000): string | null {
   );
   const lead = [title, description].filter(Boolean).map((part) => part.replace(/[.\s]+$/, "") + ".").join(" ");
   const text = [lead, body].filter(Boolean).join(" ").trim();
-  if (text.length < MIN_USEFUL_CHARS) return null;
-  return text.length > budget ? text.slice(0, budget).replace(/\s+\S*$/, "") : text;
+  if (displayWidth(text) < MIN_USEFUL_CHARS) return null;
+  if (text.length <= budget) return text;
+  const cut = text.slice(0, budget);
+  const atSpace = cut.replace(/\s+\S*$/, "");
+  // Text without spaces would otherwise be cut back to its last space, losing most of the page.
+  return atSpace.length >= budget * 0.9 ? atSpace : cut;
 }

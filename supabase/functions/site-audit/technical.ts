@@ -1,4 +1,5 @@
 import { htmlToText } from "../_shared/html-text.ts";
+import { countWords, decodeNumericEntities, displayWidth } from "../_shared/text-metrics.ts";
 import type { FetchedHtml, RobotsResult } from "./types.ts";
 
 export type PageCheck = {
@@ -6,8 +7,10 @@ export type PageCheck = {
   status: number;
   title: string | null;
   titleLength: number;
+  titleWidth: number;
   metaDescription: string | null;
   metaDescriptionLength: number;
+  metaDescriptionWidth: number;
   h1Count: number;
   canonical: string | null;
   hasViewport: boolean;
@@ -28,7 +31,7 @@ export type SiteChecks = {
 };
 
 function decode(text: string): string {
-  return text
+  return decodeNumericEntities(text)
     .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"")
     .replace(/&#39;|&apos;/g, "'").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 }
@@ -59,7 +62,7 @@ export function checkPage(page: FetchedHtml): PageCheck {
   const canonical = html.match(/<link[^>]+rel\s*=\s*["']canonical["'][^>]*href\s*=\s*["']([^"']+)["']/i)?.[1] ??
     html.match(/<link[^>]+href\s*=\s*["']([^"']+)["'][^>]*rel\s*=\s*["']canonical["']/i)?.[1] ?? null;
   const text = visibleText(html);
-  const wordCount = text ? text.split(" ").filter(Boolean).length : 0;
+  const wordCount = countWords(text);
   const scriptCount = (html.match(/<script[^>]+src\s*=/gi) ?? []).length;
   const appRoot = /<div[^>]+id\s*=\s*["'](root|__next|app)["']/i.test(html);
   const jsDependent = htmlToText(html) === null || (wordCount < 50 && (appRoot || scriptCount > 5));
@@ -68,8 +71,10 @@ export function checkPage(page: FetchedHtml): PageCheck {
     status: page.status,
     title,
     titleLength: title?.length ?? 0,
+    titleWidth: displayWidth(title ?? ""),
     metaDescription,
     metaDescriptionLength: metaDescription?.length ?? 0,
+    metaDescriptionWidth: displayWidth(metaDescription ?? ""),
     h1Count: (html.match(/<h1[\s>]/gi) ?? []).length,
     canonical,
     hasViewport: metaContent(html, "viewport") !== null,

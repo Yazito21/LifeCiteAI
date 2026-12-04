@@ -57,8 +57,8 @@ export type Narrative = {
 export type CrawlerAccess = "allowed" | "blocked" | "partial";
 
 export type PageCheck = {
-  url: string; status: number; title: string | null; titleLength: number; metaDescription: string | null;
-  metaDescriptionLength: number; h1Count: number; canonical: string | null; hasViewport: boolean; lang: string | null;
+  url: string; status: number; title: string | null; titleLength: number; titleWidth?: number; metaDescription: string | null;
+  metaDescriptionLength: number; metaDescriptionWidth?: number; h1Count: number; canonical: string | null; hasViewport: boolean; lang: string | null;
   wordCount: number; textToHtmlRatio: number; jsDependent: boolean; hasSchema: boolean;
 };
 
@@ -79,7 +79,7 @@ export type Audit = {
     llmsTxt: { exists: boolean; valid: boolean; sectionCount: number; linkCount: number };
     siteChecks: { https: boolean; robotsTxt: boolean; sitemap: boolean; canonical: boolean; viewport: boolean; serverRendered: boolean };
     pages: PageCheck[];
-    citability: { url: string; score: number; passages: number; best: { heading: string | null; text: string; score: number }[] }[];
+    citability: { url: string; score: number; passages: number; best: { heading: string | null; text: string; score: number }[]; unmeasured?: number }[];
     schema: { blocks: number; invalidBlocks: number; types: string[]; sameAs: string[]; hasOrganization: boolean; hasWebSite: boolean; contentTypes: string[] };
     knowledgeAssets: Record<string, number>;
     brandAuthority: {

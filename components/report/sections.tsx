@@ -250,8 +250,8 @@ export function SeoAuditPage({ view }: { view: ReportView }) {
       </div>
       <BarChart title="Pages passing each check" format="percent" items={[
         { label: "Status 200", value: share((p) => p.status === 200), highlight: true },
-        { label: "Title 30–65 chars", value: share((p) => p.titleLength >= 30 && p.titleLength <= 65), highlight: true },
-        { label: "Meta description", value: share((p) => p.metaDescriptionLength >= 70 && p.metaDescriptionLength <= 160), highlight: true },
+        { label: "Title 30–65 chars", value: share((p) => (p.titleWidth ?? p.titleLength) >= 30 && (p.titleWidth ?? p.titleLength) <= 65), highlight: true },
+        { label: "Meta description", value: share((p) => (p.metaDescriptionWidth ?? p.metaDescriptionLength) >= 70 && (p.metaDescriptionWidth ?? p.metaDescriptionLength) <= 160), highlight: true },
         { label: "One H1", value: share((p) => p.h1Count === 1), highlight: true },
         { label: "300+ words", value: share((p) => p.wordCount >= 300), highlight: true },
         { label: "Structured data", value: share((p) => p.hasSchema), highlight: true },
@@ -263,6 +263,7 @@ export function SeoAuditPage({ view }: { view: ReportView }) {
           <td>{p.h1Count}</td><td>{p.wordCount.toLocaleString("en-GB")}</td><td>{p.hasSchema ? "Yes" : "No"}</td><td>{p.status}</td>
         </tr>)}</tbody>
       </table>
+      {pages.some((p) => (p.titleWidth ?? 0) > p.titleLength || (p.metaDescriptionWidth ?? 0) > p.metaDescriptionLength) && <p className="report-span-2">Chinese, Japanese and Korean characters count as two in the title and meta description length checks.</p>}
     </div>}
   </ReportPage>;
 }

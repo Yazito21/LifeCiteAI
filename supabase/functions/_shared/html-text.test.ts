@@ -22,6 +22,12 @@ Deno.test("truncates to budget", () => {
   assert(text.length <= 4000);
 });
 
+Deno.test("keeps Chinese text up to the budget", () => {
+  const text = htmlToText(`<title>Acme</title><p>${"精密金属冲压模具制造".repeat(500)}</p>`, 4000);
+  assert(text !== null);
+  assert(text.length > 3900, String(text.length));
+});
+
 Deno.test("returns null for near-empty shells", () => {
   assertEquals(htmlToText(`<html><body><div id="root"></div><script src="x.js"></script></body></html>`), null);
 });
