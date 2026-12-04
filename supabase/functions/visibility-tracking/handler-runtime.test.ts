@@ -533,6 +533,7 @@ async function runSuccessfulLifecycle(
   const events: Array<{ kind: string; table?: string; operation?: string; payload?: unknown; name?: string; args?: Record<string, unknown> }> = [];
   let providerRequests = 0;
   let extractionRequests = 0;
+  const answerRequests: string[] = [];
   const trackedBrand = {
     id: "brand-lifewood",
     canonical_name: "Lifewood",
@@ -622,6 +623,7 @@ async function runSuccessfulLifecycle(
           }), { status: 200 });
         }
         providerRequests += 1;
+        answerRequests.push(String(init?.body ?? ""));
         return new Response(JSON.stringify({
           id: "provider-response-1",
           status: "completed",
@@ -668,6 +670,7 @@ async function runSuccessfulLifecycle(
     events,
     providerRequests,
     extractionRequests,
+    answerRequests,
     fixtures,
   };
 }
@@ -791,4 +794,17 @@ Deno.test("entity extraction failure leaves provider response partial and unpubl
   assertEquals(result.events.some((event) => event.kind === "table" && event.table === "tracking_runs" &&
     event.operation === "update" && (event.payload as Record<string, unknown>)?.status === "partial"), true);
   assertEquals(result.events.some((event) => event.kind === "table" && event.operation === "delete"), false);
+});
+
+
+Deno.test("the answering model is not told which brand is tracked", async () => {
+  const result = await runSuccessfulLifecycle();
+
+  assertEquals(result.answerRequests.length, 1);
+  const request = JSON.parse(result.answerRequests[0]);
+  const sent = JSON.stringify(request.input).toLowerCase();
+  assertEquals(sent.includes("lifewood"), false);
+  assertEquals(sent.includes("tracked brand"), false);
+  const stored = (result.fixtures.ai_responses as Array<Record<string, unknown>>)[0];
+  assertEquals((stored.project_snapshot as Record<string, unknown>).answer_prompt_version, "neutral-v2");
 });
