@@ -55,7 +55,6 @@ function context(overrides: Partial<AuditContext["snapshot"]> = {}): AuditContex
         { name: "Down", website: "https://down.com", isTracked: false },
         { name: "NoSite", website: null, isTracked: false },
       ],
-      thirdPartyHosts: 4,
       ...overrides,
     },
   };
@@ -182,7 +181,7 @@ function handlerDeps(role: { profile?: string; member?: string; createdBy?: stri
 
 const body = (extra: Record<string, unknown> = {}) => JSON.stringify({
   action: "start", project_id: "p1", period_start: "2026-10-01", period_end: "2026-10-30", period_label: "Last 30 Days",
-  tracking_location: "MY", snapshot: { version: 1, overall: { visibilityScore: 1 }, byEngine: [], competitors: [], thirdPartyHosts: 0 }, ...extra,
+  tracking_location: "MY", snapshot: { version: 1, overall: { visibilityScore: 1 }, byEngine: [], competitors: [] }, ...extra,
 });
 const request = (b: string, token = "good") => new Request("http://x/site-audit", { method: "POST", headers: { Authorization: "Bearer " + token }, body: b });
 

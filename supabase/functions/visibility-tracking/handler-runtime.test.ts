@@ -698,7 +698,6 @@ Deno.test("successful provider response stages all candidate data before confirm
     "citations",
     "citation_occurrences",
     "response_brand_evidence",
-    "third_party_mentions",
     "category_brand_observations",
     "visibility_daily",
   ];
@@ -759,7 +758,7 @@ Deno.test("promotion RPC error leaves a completed candidate unpublished", async 
   assertEquals(result.events.some((event) => event.kind === "rpc" && event.name === "promote_tracking_run_candidate"), true);
   assertEquals(result.events.some((event) => event.kind === "table" && event.operation === "delete"), false);
   assertEquals(result.events.some((event) => event.kind === "table" &&
-    ["citations", "citation_occurrences", "response_brand_evidence", "third_party_mentions", "category_brand_observations", "visibility_daily"].includes(String(event.table)) &&
+    ["citations", "citation_occurrences", "response_brand_evidence", "category_brand_observations", "visibility_daily"].includes(String(event.table)) &&
     event.operation === "delete"), false);
 });
 

@@ -61,15 +61,6 @@ select
       and co.tracking_location = r.tracking_location
       and (co.run_id = r.run_id or co.run_id = r.source_run_id)) as citation_occurrence_rows,
   (select count(*)::integer
-     from public.third_party_mentions tm
-     join public.ai_responses ar on ar.id = tm.response_id
-    where ar.run_id = r.response_owner_run_id
-      and tm.project_id = r.project_id
-      and tm.metric_date = r.metric_date
-      and tm.category is not distinct from r.category
-      and tm.llm_provider = r.provider
-      and tm.tracking_location = r.tracking_location) as third_party_mention_rows,
-  (select count(*)::integer
      from public.category_brand_observations o
     where o.run_id = r.run_id) as competitor_observation_rows,
   (select count(*)::integer

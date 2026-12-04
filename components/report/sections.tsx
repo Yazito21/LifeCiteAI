@@ -134,8 +134,7 @@ export function CompetitorBenchmarkPage({ view }: { view: ReportView }) {
         <tr><th>2.3 Share of voice</th>{cells((r) => fmtPercent(r.shareOfVoice))}</tr>
         <tr><th>2.4 Citations</th>{cells((r) => r.citations.toLocaleString("en-GB"))}</tr>
         <tr><th>2.5 Knowledge assets</th>{cells((r) => r.isTracked ? (audit.site.reachable ? assetTotal(audit.site.knowledgeAssets) : "—") : unavailable(r) ? "Unavailable" : (competitorCheck(audit, r)?.knowledgeAssets ?? "—"))}</tr>
-        <tr><th>2.6 External presence<small>social · directories · websites &amp; news</small></th>{cells((r) => `${r.presence.social} · ${r.presence.directories} · ${r.presence.websites}`)}</tr>
-        <tr><th>2.7 Domain authority<small>entered manually</small></th>{cells((r) => <Editable path={r.name} value={da[r.name] ?? ""} edited={Boolean(da[r.name])} canEdit={view.canEdit} onSave={saveDa} multiline={false} />)}</tr>
+        <tr><th>2.6 Domain authority<small>entered manually</small></th>{cells((r) => <Editable path={r.name} value={da[r.name] ?? ""} edited={Boolean(da[r.name])} canEdit={view.canEdit} onSave={saveDa} multiline={false} />)}</tr>
         <tr className="report-subhead"><th colSpan={rows.length + 1}>GEO quick checks</th></tr>
         <tr><th>AI crawler access</th>{cells((r) => r.isTracked
           ? (audit.site.reachable ? `${brandAllowed} of ${KEY_CRAWLERS.length} key crawlers` : "—")
@@ -161,14 +160,6 @@ export function CompetitorChartsPage({ view }: { view: ReportView }) {
       <BarChart title="Knowledge assets (sitemap)" items={rows.map((r) => ({
         label: r.name, highlight: r.isTracked,
         value: r.isTracked ? (audit.site.reachable ? assetTotal(audit.site.knowledgeAssets) : null) : (competitorCheck(audit, r)?.knowledgeAssets ?? null),
-      }))} />
-      <StackedBarChart title="External presence (cited websites)" items={rows.map((r) => ({
-        label: r.name,
-        parts: [
-          { name: "Social", value: r.presence.social, color: SERIES[0] },
-          { name: "Directories", value: r.presence.directories, color: SERIES[1] },
-          { name: "Websites & news", value: r.presence.websites, color: SERIES[2] },
-        ],
       }))} />
     </div>
   </ReportPage>;
@@ -204,8 +195,6 @@ export function GapsAndCitationsPage({ view }: { view: ReportView }) {
         </p>
         <h3 className="report-h3">Most cited pages</h3>
         <ol className="report-list">{s.topCitedPages.slice(0, 6).map((p) => <li key={p.url}><span className={p.isBrand ? "is-brand" : ""}>{shortUrl(p.url)}</span><b>{p.frequency}</b></li>)}</ol>
-        <h3 className="report-h3">Most cited third-party websites</h3>
-        <ol className="report-list">{s.topCitedDomains.slice(0, 6).map((d) => <li key={d.hostname}><span>{d.hostname}</span><b>{d.responses}</b></li>)}</ol>
       </div>
     </div>}
   </ReportPage>;

@@ -39,12 +39,12 @@ export function schemaScore(s: SchemaResult): number {
   return Math.round(clamp(score));
 }
 
-/** Wikipedia 30, Wikidata 20, LinkedIn 10, YouTube 10, X 5, Facebook 5, Instagram 5, AI-cited third-party hosts up to 15. */
-export function brandScore(b: BrandAuthority, thirdPartyHosts: number): number {
-  const score = (b.wikipedia.found ? 30 : 0) + (b.wikidata.found ? 20 : 0) +
+/** Wikipedia 30, Wikidata 20, LinkedIn 10, YouTube 10, X 5, Facebook 5, Instagram 5, scaled from 85 to 100. */
+export function brandScore(b: BrandAuthority): number {
+  const points = (b.wikipedia.found ? 30 : 0) + (b.wikidata.found ? 20 : 0) +
     (b.social.linkedin ? 10 : 0) + (b.social.youtube ? 10 : 0) + (b.social.x ? 5 : 0) +
-    (b.social.facebook ? 5 : 0) + (b.social.instagram ? 5 : 0) + Math.min(15, 1.5 * Math.max(0, thirdPartyHosts));
-  return Math.round(clamp(score));
+    (b.social.facebook ? 5 : 0) + (b.social.instagram ? 5 : 0);
+  return Math.round(clamp((points / 85) * 100));
 }
 
 export function citabilityScore(pages: PageCitability[]): number | null {

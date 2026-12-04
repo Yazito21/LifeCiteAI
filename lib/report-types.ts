@@ -1,8 +1,6 @@
 // Types shared by the report pages. The audit/narrative shapes mirror
 // supabase/functions/site-audit (index.ts audit JSON, narrative.ts Narrative).
 
-export type Presence = { social: number; directories: number; websites: number };
-
 export type BenchmarkRow = {
   name: string;
   website: string | null;
@@ -11,7 +9,6 @@ export type BenchmarkRow = {
   visibilityScore: number | null;
   shareOfVoice: number | null;
   citations: number;
-  presence: Presence;
 };
 
 export type ReportSnapshot = {
@@ -38,9 +35,7 @@ export type ReportSnapshot = {
   competitors: BenchmarkRow[];
   gaps: { prompt: string; category: string | null; competitors: string[] }[];
   topCitedPages: { url: string; frequency: number; isBrand: boolean }[];
-  topCitedDomains: { hostname: string; responses: number }[];
   brandSiteCited: boolean;
-  thirdPartyHosts: number;
   /** Caveats about the tracked figures in this period, shown to report readers. */
   dataNotes?: string[];
 };

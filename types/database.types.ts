@@ -648,81 +648,6 @@ export type Database = {
           },
         ]
       }
-      third_party_mentions: {
-        Row: {
-          associated_brand_ids: string[]
-          associated_brand_names: string[]
-          association_status: string
-          canonical_url: string
-          created_at: string
-          frequency: number
-          hostname: string
-          id: string
-          llm_provider: string
-          metric_date: string
-          project_id: string
-          response_id: string | null
-          source_type: string
-          category: string
-          tracking_location: string
-          url: string
-          website_name: string | null
-        }
-        Insert: {
-          associated_brand_ids?: string[]
-          associated_brand_names?: string[]
-          association_status?: string
-          canonical_url: string
-          created_at?: string
-          frequency?: number
-          hostname: string
-          id?: string
-          llm_provider: string
-          metric_date: string
-          project_id: string
-          response_id?: string | null
-          source_type: string
-          category: string
-          tracking_location?: string
-          url: string
-          website_name?: string | null
-        }
-        Update: {
-          associated_brand_ids?: string[]
-          associated_brand_names?: string[]
-          association_status?: string
-          canonical_url?: string
-          created_at?: string
-          frequency?: number
-          hostname?: string
-          id?: string
-          llm_provider?: string
-          metric_date?: string
-          project_id?: string
-          response_id?: string | null
-          source_type?: string
-          category?: string
-          tracking_location?: string
-          url?: string
-          website_name?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "third_party_mentions_project_id_fkey"
-            columns: ["project_id"]
-            isOneToOne: false
-            referencedRelation: "projects"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "third_party_mentions_response_id_fkey"
-            columns: ["response_id"]
-            isOneToOne: false
-            referencedRelation: "ai_responses"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       category_brand_assignments: {
         Row: {
           aliases: string[]
@@ -1251,25 +1176,6 @@ export type Database = {
           competitor_count: number
           metric_date: string
           category: string
-        }[]
-      }
-      get_third_party_mentions: {
-        Args: {
-          p_end_date: string
-          p_engines?: string[]
-          p_project_id: string
-          p_start_date: string
-          p_category?: string
-          p_tracking_location?: string
-        }
-        Returns: {
-          brand_coverage: number
-          example_url: string
-          frequency: number
-          hostname: string
-          response_frequency: number
-          source_types: string[]
-          website_name: string
         }[]
       }
       is_project_member: { Args: { p_project_id: string }; Returns: boolean }
