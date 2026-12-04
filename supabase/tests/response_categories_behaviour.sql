@@ -15,7 +15,8 @@ begin
   insert into auth.users (id, aud, role, email, encrypted_password, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
   select u, 'authenticated', 'authenticated', u::text || '@categories-test.invalid', '', '{}'::jsonb, '{}'::jsonb, ts, ts
   from unnest(array[v_member, v_outsider]) u;
-  insert into public.profiles (id) values (v_member), (v_outsider) on conflict (id) do nothing;
+  insert into public.profiles (id, full_name)
+  values (v_member, 'Synthetic Member'), (v_outsider, 'Synthetic Outsider') on conflict (id) do nothing;
 
   insert into public.projects (brand_name, brand_terms, brand_domains, categories, tracking_market, tracking_locations)
   values ('Synthetic Category Brand', array['Acme'], array['acme.example'], array['Skin', 'Hair'], 'MY', array['MY'])
