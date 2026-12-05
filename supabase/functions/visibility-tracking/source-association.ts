@@ -37,16 +37,16 @@ export function citedContext(text: string, url: string) {
   return blocks.join("\n");
 }
 
-export function associateSource<Brand>(
-  brands: Brand[],
-  namedOnPage: (brand: Brand) => boolean,
-  namedInText: (brand: Brand, text: string) => boolean,
+export function associateSource<Company>(
+  companies: Company[],
+  namedOnPage: (company: Company) => boolean,
+  namedInText: (company: Company, text: string) => boolean,
   context: string,
-): { brands: Brand[]; status: AssociationStatus } {
-  const direct = brands.filter(namedOnPage);
-  if (direct.length) return { brands: direct, status: "verified" };
-  const nearby = context ? brands.filter((brand) => namedInText(brand, context)) : [];
-  return nearby.length ? { brands: nearby, status: "inferred" } : { brands: [], status: "unverified" };
+): { companies: Company[]; status: AssociationStatus } {
+  const direct = companies.filter(namedOnPage);
+  if (direct.length) return { companies: direct, status: "verified" };
+  const nearby = context ? companies.filter((company) => namedInText(company, context)) : [];
+  return nearby.length ? { companies: nearby, status: "inferred" } : { companies: [], status: "unverified" };
 }
 
 /**

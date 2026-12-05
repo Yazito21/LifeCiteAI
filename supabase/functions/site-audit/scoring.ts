@@ -1,12 +1,12 @@
 import { KEY_CRAWLERS } from "./crawlers.ts";
-import type { BrandAuthority } from "./brand-authority.ts";
+import type { CompanyAuthority } from "./company-authority.ts";
 import type { PageCitability } from "./citability.ts";
 import type { SchemaResult } from "./schema.ts";
 import type { PageCheck, SiteChecks } from "./technical.ts";
 import type { EeatResult, LlmsTxtResult, RobotsResult } from "./types.ts";
 
 /** GEO category weights from the geo-audit skill. */
-export const GEO_WEIGHTS = { citability: 25, brand: 20, eeat: 20, technical: 15, schema: 10, platform: 10 } as const;
+export const GEO_WEIGHTS = { citability: 25, company: 20, eeat: 20, technical: 15, schema: 10, platform: 10 } as const;
 export type GeoCategory = keyof typeof GEO_WEIGHTS;
 export type Rating = "Excellent" | "Good" | "Fair" | "Poor" | "Critical";
 
@@ -40,7 +40,7 @@ export function schemaScore(s: SchemaResult): number {
 }
 
 /** Wikipedia 30, Wikidata 20, LinkedIn 10, YouTube 10, X 5, Facebook 5, Instagram 5, scaled from 85 to 100. */
-export function brandScore(b: BrandAuthority): number {
+export function companyScore(b: CompanyAuthority): number {
   const points = (b.wikipedia.found ? 30 : 0) + (b.wikidata.found ? 20 : 0) +
     (b.social.linkedin ? 10 : 0) + (b.social.youtube ? 10 : 0) + (b.social.x ? 5 : 0) +
     (b.social.facebook ? 5 : 0) + (b.social.instagram ? 5 : 0);
@@ -67,7 +67,7 @@ export function platformScore(byEngine: { visibilityScore: number | null }[]): n
 /** Weighted mean over the measured categories; weights of missing categories are redistributed. Null without website data. */
 export function geoScore(scores: Record<GeoCategory, number | null>): number | null {
   // Without any website measurement the "GEO score" would only restate AI visibility, so it is not given.
-  const website: GeoCategory[] = ["citability", "brand", "eeat", "technical", "schema"];
+  const website: GeoCategory[] = ["citability", "company", "eeat", "technical", "schema"];
   if (website.every((category) => scores[category] === null || !Number.isFinite(scores[category] as number))) return null;
   let total = 0;
   let weight = 0;

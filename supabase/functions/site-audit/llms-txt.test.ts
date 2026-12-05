@@ -11,7 +11,7 @@ Deno.test("missing llms.txt", () => {
 });
 
 Deno.test("llms.txt without links is invalid", () => {
-  const r = analyzeLlmsTxt("# Brand\n> Summary\n## Section\nJust text.");
+  const r = analyzeLlmsTxt("# Company\n> Summary\n## Section\nJust text.");
   assertEquals(r.valid, false);
   assertEquals(r.sectionCount, 1);
 });

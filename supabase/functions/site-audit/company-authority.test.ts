@@ -1,5 +1,5 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { findSocialProfiles, lookupWikidata, lookupWikipedia, manualCheckLinks } from "./brand-authority.ts";
+import { findSocialProfiles, lookupWikidata, lookupWikipedia, manualCheckLinks } from "./company-authority.ts";
 
 function jsonFetch(body: unknown): typeof fetch {
   return (() => Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } }))) as typeof fetch;
@@ -47,7 +47,7 @@ Deno.test("wikidata exact label", async () => {
   assertEquals(miss, { found: false, id: null });
 });
 
-Deno.test("manual links encode the brand", () => {
+Deno.test("manual links encode the company", () => {
   const links = manualCheckLinks("Lifewood & Co");
   assertEquals(links.map((l) => l.platform), ["Reddit", "YouTube", "LinkedIn", "G2", "Trustpilot", "Crunchbase"]);
   assertEquals(links[0].url, "https://www.reddit.com/search/?q=Lifewood+%26+Co");

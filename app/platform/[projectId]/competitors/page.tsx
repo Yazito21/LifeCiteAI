@@ -6,16 +6,16 @@ import { useParams } from "next/navigation";
 import { ProjectShell } from "@/components/project-shell";
 import { supabase } from "@/lib/supabase";
 import { MIN_TRACKING_DATE, malaysiaDateString, shiftDateString, reportingDateRange, REPORTING_PERIODS } from "@/lib/reporting-date";
-import { brandDisplayName } from "@/lib/brand-display";
+import { companyDisplayName } from "@/lib/company-display";
 import { MetricInfo } from "@/components/metric-info";
 import { DownloadReportButton } from "@/components/download-report-button";
 import { trackingLocationLabel } from "@/lib/tracking-locations";
 import {
   loadCompetitorRegistry, loadPeriodScope, rankPeriod, comparisonRows, rootWebsite,
-  type BrandMetric, type DateRange, type DirectCompetitor, type DirectObservation, type OwnMetric,
+  type CompanyMetric, type DateRange, type DirectCompetitor, type DirectObservation, type OwnMetric,
 } from "@/lib/leaderboard";
 
-type RankedBrand = BrandMetric & {
+type RankedCompany = CompanyMetric & {
   rank: number;
   previousRank: number | null;
   previousVisibility: number | null;
@@ -75,21 +75,21 @@ export default function LeaderboardsPage() {
       setError("");
       try {
         const { data: project, error: projectError } = await supabase.from("projects")
-          .select("brand_name,brand_domains,brand_terms,categories,tracking_market").eq("id", projectId).single();
+          .select("company_name,company_domains,company_terms,categories,tracking_market").eq("id", projectId).single();
         if (projectError) throw projectError;
         const location = project?.tracking_market ?? "MY";
         const selectedCategory = category === "All" ? "Overall" : category;
-        const brandName = project?.brand_name ?? "";
-        const brandDomains: string[] = project?.brand_domains ?? [];
-        const filteredRegistry = await loadCompetitorRegistry(supabase, projectId, selectedCategory, brandName, brandDomains);
+        const companyName = project?.company_name ?? "";
+        const companyDomains: string[] = project?.company_domains ?? [];
+        const filteredRegistry = await loadCompetitorRegistry(supabase, projectId, selectedCategory, companyName, companyDomains);
         const competitorIds = filteredRegistry.map((row) => row.id);
         const scopeArgs = { projectId, competitorIds, location, category: selectedCategory, engines: llms };
         const current = await loadPeriodScope(supabase, { ...scopeArgs, range: { start, end } });
         const previous = previousRange ? await loadPeriodScope(supabase, { ...scopeArgs, range: previousRange }) : { observations: [], own: [] };
         if (cancelled) return;
-        setProjectName(project?.brand_name ?? "Company");
+        setProjectName(project?.company_name ?? "Company");
         setTrackingMarket(location);
-        setProjectWebsite(rootWebsite(project?.brand_domains?.[0] ?? null));
+        setProjectWebsite(rootWebsite(project?.company_domains?.[0] ?? null));
         setCategories((project?.categories ?? []).filter((value: string) => value && value !== "Overall"));
         setDirectCompetitors(filteredRegistry);
         setCurrentCompetitorObservations(current.observations);
@@ -121,12 +121,12 @@ export default function LeaderboardsPage() {
   const currentActiveCompetitors = currentRanking.active;
   const currentRows = currentRanking.rows;
   const previousByKey = useMemo(() => new Map(previousRows.map((row) => [row.key, row])), [previousRows]);
-  const rows: RankedBrand[] = currentRows.map((row) => {
+  const rows: RankedCompany[] = currentRows.map((row) => {
     const previous = previousByKey.get(row.key);
     return { ...row, previousRank: previous?.rank ?? null, previousVisibility: previous?.visibility_score ?? null, previousCitations: previous?.citations ?? null };
   });
   const searchTerm = search.trim().toLocaleLowerCase();
-  const searchResults = rows.filter((row) => [row.brand_name, brandDisplayName(row.brand_name, row.website), row.website ?? ""].some((value) => value.toLocaleLowerCase().includes(searchTerm)));
+  const searchResults = rows.filter((row) => [row.company_name, companyDisplayName(row.company_name, row.website), row.website ?? ""].some((value) => value.toLocaleLowerCase().includes(searchTerm)));
   const visibleRows = expanded ? searchResults : searchResults.slice(0, 10);
 
   return <ProjectShell><div className="ops-page">
@@ -143,7 +143,7 @@ export default function LeaderboardsPage() {
       return buildLeaderboardReport({
         projectName, locationLabel: trackingLocationLabel(trackingMarket), period, start, end,
         categoryLabel: category === "All" ? "All categories" : category, engineLabels: llms.map((id) => labels[id] ?? id), totalEngines: LLMS.length, previousRange, coverageNote,
-        rows: rows.map((row) => ({ rank: row.rank, brand_name: brandDisplayName(row.brand_name, row.website), website: row.website, isTracked: row.key === "__tracked_brand__", visibility_score: row.visibility_score, citations: row.citations, previousRank: row.previousRank, previousVisibility: row.previousVisibility, previousCitations: row.previousCitations })),
+        rows: rows.map((row) => ({ rank: row.rank, company_name: companyDisplayName(row.company_name, row.website), website: row.website, isTracked: row.key === "__tracked_company__", visibility_score: row.visibility_score, citations: row.citations, previousRank: row.previousRank, previousVisibility: row.previousVisibility, previousCitations: row.previousCitations })),
       });
     }} /></div>
     <div className="mt-8 ops-filter-panel">
@@ -154,14 +154,14 @@ export default function LeaderboardsPage() {
     {error && <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
     {!loading && currentActiveCompetitors.length < directCompetitors.length && <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">Competitor coverage: {currentActiveCompetitors.length} of {directCompetitors.length} registered direct competitors have verified observations for the selected published date/category/engine/location scope. Missing or stale observations are excluded; no older-date fallback is used.</div>}
     <section className="mt-6 platform-card p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-lg font-semibold">Direct competitor rankings</h3><p className="mt-1 text-sm text-[#66736c]">The company and its competitors, ordered from the strongest visibility score to the weakest for the filters you chose.</p></div><span className="text-sm text-[#66736c]">{searchResults.length.toLocaleString()} entries including tracked brand</span></div>
+      <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-lg font-semibold">Direct competitor rankings</h3><p className="mt-1 text-sm text-[#66736c]">The company and its competitors, ordered from the strongest visibility score to the weakest for the filters you chose.</p></div><span className="text-sm text-[#66736c]">{searchResults.length.toLocaleString()} entries including tracked company</span></div>
       <label className="mt-4 flex w-full max-w-xl items-center gap-2 rounded-xl border border-[var(--line)] bg-white px-3 py-2.5 focus-within:border-[var(--green)]"><Search size={16} className="shrink-0 text-[#66736c]" aria-hidden="true" /><input type="search" value={search} onChange={(event) => { setSearch(event.target.value); setExpanded(false); }} placeholder="Search company or website…" aria-label="Search companies" className="w-full bg-transparent text-sm text-[var(--ink)] outline-none placeholder:text-[#87918b]" /></label>
       <div className="mt-4 overflow-x-auto"><table className="platform-table min-w-[980px]"><thead><tr className="border-b border-[var(--line)] text-xs uppercase tracking-[0.12em] text-[#66736c]">
         <th className="px-3 py-3 text-left">Rank<MetricInfo metric="visibility_rank" /></th><th className="px-3 py-3 text-left">Company Name</th><th className="px-3 py-3 text-left">Website</th><th className="px-3 py-3 text-left">Visibility Score<MetricInfo metric="visibility_score" /></th><th className="px-3 py-3 text-left">Citation Occurrences<MetricInfo metric="citation_occurrences" /></th>
       </tr></thead><tbody>
-        {loading ? <tr><td colSpan={5} className="px-3 py-10 text-center">Loading leaderboard…</td></tr> : visibleRows.map((row) => <tr key={row.key} className={`border-b border-[#eef0ee] ${row.key === "__tracked_brand__" ? "bg-[var(--accent)]/50" : ""}`}>
-          <td className="whitespace-nowrap px-3 py-3"><span className="inline-flex items-center gap-1 font-semibold">{row.key === "__tracked_brand__" && currentActiveCompetitors.length > 0 && <Trophy size={14} className="text-[var(--green)]" />}{row.key === "__tracked_brand__" && currentActiveCompetitors.length === 0 ? "N/A" : row.rank}</span>{row.key === "__tracked_brand__" && currentActiveCompetitors.length === 0 ? <span className="ml-2 text-xs font-medium text-[#87918b]">No verified competitors</span> : row.previousRank === null && previousRows.length > 0 ? <span className="ml-2 text-xs font-medium text-[#87918b]">New</span> : <MetricChange value={row.previousRank === null ? null : row.previousRank - row.rank} />}</td>
-          <td className="px-3 py-3 font-semibold">{brandDisplayName(row.brand_name, row.website)}{row.key === "__tracked_brand__" && <span className="ml-2 rounded-full bg-[var(--primary)]/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--primary)]">The company</span>}</td>
+        {loading ? <tr><td colSpan={5} className="px-3 py-10 text-center">Loading leaderboard…</td></tr> : visibleRows.map((row) => <tr key={row.key} className={`border-b border-[#eef0ee] ${row.key === "__tracked_company__" ? "bg-[var(--accent)]/50" : ""}`}>
+          <td className="whitespace-nowrap px-3 py-3"><span className="inline-flex items-center gap-1 font-semibold">{row.key === "__tracked_company__" && currentActiveCompetitors.length > 0 && <Trophy size={14} className="text-[var(--green)]" />}{row.key === "__tracked_company__" && currentActiveCompetitors.length === 0 ? "N/A" : row.rank}</span>{row.key === "__tracked_company__" && currentActiveCompetitors.length === 0 ? <span className="ml-2 text-xs font-medium text-[#87918b]">No verified competitors</span> : row.previousRank === null && previousRows.length > 0 ? <span className="ml-2 text-xs font-medium text-[#87918b]">New</span> : <MetricChange value={row.previousRank === null ? null : row.previousRank - row.rank} />}</td>
+          <td className="px-3 py-3 font-semibold">{companyDisplayName(row.company_name, row.website)}{row.key === "__tracked_company__" && <span className="ml-2 rounded-full bg-[var(--primary)]/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--primary)]">The company</span>}</td>
           <td className="max-w-[260px] px-3 py-3">{row.website ? <a href={row.website} target="_blank" rel="noreferrer" title={row.website} className="break-all text-[var(--green)] hover:underline">{row.website}</a> : "N/A"}</td>
           <td className="whitespace-nowrap px-3 py-3"><span className="font-semibold">{row.visibility_score.toFixed(1)}%</span><MetricChange value={row.previousVisibility === null ? null : row.visibility_score - row.previousVisibility} suffix=" pp" /></td>
           <td className="whitespace-nowrap px-3 py-3"><span className="font-semibold">{row.citations.toLocaleString()}</span><MetricChange value={row.previousCitations === null ? null : row.citations - row.previousCitations} /></td>

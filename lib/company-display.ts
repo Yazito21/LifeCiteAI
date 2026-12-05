@@ -1,6 +1,6 @@
 export type CitedDomainCategory = "Direct competitor" | "Publisher / reference" | "Directory" | "Other cited domain";
 
-const KNOWN_BRANDS: Record<string, string> = {
+const KNOWN_COMPANIES: Record<string, string> = {
   "next-health.com": "Next Health",
   "nexthealth.com": "Next Health",
   "pmc.ncbi.nlm.nih.gov": "PubMed Central",
@@ -101,7 +101,7 @@ export function canonicalizeCitedUrl(input: string): string {
   }
 }
 
-function titleCaseBrand(value: string): string {
+function titleCaseCompany(value: string): string {
   const acronyms: Record<string, string> = {
     ai: "AI", pmc: "PMC", ncbi: "NCBI", nih: "NIH", usa: "USA", uk: "UK",
     ucla: "UCLA", webmd: "WebMD", mdpi: "MDPI", am: "AM", dr: "Dr",
@@ -112,40 +112,40 @@ function titleCaseBrand(value: string): string {
   }).join(" ");
 }
 
-export function brandDisplayName(rawBrand: string | null | undefined, urlOrWebsite?: string | null): string {
-  const raw = (rawBrand ?? "").trim();
+export function companyDisplayName(rawCompany: string | null | undefined, urlOrWebsite?: string | null): string {
+  const raw = (rawCompany ?? "").trim();
   const host = cleanHost(urlOrWebsite) || cleanHost(raw);
   if (host) {
-    const known = Object.entries(KNOWN_BRANDS).find(([domain]) => isHostOrSubdomain(host, domain));
+    const known = Object.entries(KNOWN_COMPANIES).find(([domain]) => isHostOrSubdomain(host, domain));
     if (known) return known[1];
   }
   if (raw && !/^https?:\/\//i.test(raw) && !/^[a-z0-9.-]+\.[a-z]{2,}(?:\/.*)?$/i.test(raw)) {
-    return titleCaseBrand(raw.replace(/[_]+/g, " "));
+    return titleCaseCompany(raw.replace(/[_]+/g, " "));
   }
   const source = host || cleanHost(raw);
   if (!source) return raw || "Unknown";
   const labels = source.split(".");
-  let brand = labels[0];
+  let company = labels[0];
   if (labels.length >= 3 && ["gov", "edu", "ac", "org"].includes(labels.at(-1) ?? "")) {
-    brand = labels[labels.length - 3] || labels[0];
+    company = labels[labels.length - 3] || labels[0];
   } else if (labels.length >= 2 && ["co.uk", "com.my", "com.sg", "co.nz", "com.au"].includes(labels.slice(-2).join("."))) {
-    brand = labels[labels.length - 3] || labels[0];
+    company = labels[labels.length - 3] || labels[0];
   } else if (labels.length >= 2) {
-    brand = labels[labels.length - 2];
+    company = labels[labels.length - 2];
   }
-  brand = brand.replace(/\.(com|org|net|gov|edu|io|co|my|uk|au|sg|us)$/i, "");
-  return titleCaseBrand(brand.replace(/[_.]+/g, " ").replace(/\.(com|org|net|gov|edu)$/i, ""));
+  company = company.replace(/\.(com|org|net|gov|edu|io|co|my|uk|au|sg|us)$/i, "");
+  return titleCaseCompany(company.replace(/[_.]+/g, " ").replace(/\.(com|org|net|gov|edu)$/i, ""));
 }
 
-export function classifyCitedDomain(urlOrWebsite: string | null | undefined, brandName?: string | null): CitedDomainCategory {
-  const host = cleanHost(urlOrWebsite) || cleanHost(brandName);
+export function classifyCitedDomain(urlOrWebsite: string | null | undefined, companyName?: string | null): CitedDomainCategory {
+  const host = cleanHost(urlOrWebsite) || cleanHost(companyName);
   if (!host) return "Other cited domain";
   if (DIRECTORY_DOMAINS.some((domain) => isHostOrSubdomain(host, domain)) ||
       /(^|\.)(directory|directories|reviews|review|listings)\./i.test(host)) return "Directory";
   if (PUBLISHER_DOMAINS.some((domain) => isHostOrSubdomain(host, domain)) ||
       /(^|\.)(gov|edu|ac\.uk)$/.test(host) ||
       /(^|\.)(journal|news|magazine|research)\./i.test(host)) return "Publisher / reference";
-  const haystack = (host + " " + (brandName ?? "")).toLowerCase().replace(/[^a-z0-9.-]/g, " ");
+  const haystack = (host + " " + (companyName ?? "")).toLowerCase().replace(/[^a-z0-9.-]/g, " ");
   if (DIRECT_COMPETITOR_TERMS.some((term) => haystack.includes(term))) return "Direct competitor";
   return "Other cited domain";
 }

@@ -19,20 +19,20 @@ const answer = [
   "",
   "([list.example](https://list.example/all))",
 ].join("\n");
-const brands = ["Alpha", "Beta", "Gamma"];
+const companies = ["Alpha", "Beta", "Gamma"];
 const names = (url: string, title = "") =>
-  associateSource(brands, (brand) => (title + " " + url).toLowerCase().includes(brand.toLowerCase()), (brand, text) => text.includes(brand), citedContext(answer, url));
+  associateSource(companies, (company) => (title + " " + url).toLowerCase().includes(company.toLowerCase()), (company, text) => text.includes(company), citedContext(answer, url));
 
-Deno.test("a page is linked only to the brands named beside its citation", () => {
-  assertEquals(names("https://news.example/alpha-x"), { brands: ["Alpha"], status: "verified" });
-  assertEquals(names("https://guide.example/beta?utm_source=openai", "Guide"), { brands: ["Beta"], status: "verified" });
-  assertEquals(names("https://list.example/all"), { brands: ["Gamma"], status: "inferred" });
+Deno.test("a page is linked only to the companies named beside its citation", () => {
+  assertEquals(names("https://news.example/alpha-x"), { companies: ["Alpha"], status: "verified" });
+  assertEquals(names("https://guide.example/beta?utm_source=openai", "Guide"), { companies: ["Beta"], status: "verified" });
+  assertEquals(names("https://list.example/all"), { companies: ["Gamma"], status: "inferred" });
   assert(citedContext(answer, "https://news.example/alpha").includes("Alpha Clinic"));
   assert(!citedContext(answer, "https://news.example/alpha").includes("Beta"));
-  assertEquals(names("https://unseen.example/page"), { brands: [], status: "unverified" });
+  assertEquals(names("https://unseen.example/page"), { companies: [], status: "unverified" });
 });
 
-Deno.test("a brand's own website is linked to it, a page inside a larger site is not", () => {
+Deno.test("a company's own website is linked to it, a page inside a larger site is not", () => {
   assertEquals(ownSiteHost("https://www.Alpha.example/"), "alpha.example");
   assertEquals(ownSiteHost("market.example/stores/alpha"), "");
   assert(onOwnSite("shop.alpha.example", ["alpha.example"]));

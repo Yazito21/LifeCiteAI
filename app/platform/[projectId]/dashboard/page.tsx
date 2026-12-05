@@ -13,7 +13,7 @@ import { DownloadReportButton } from "@/components/download-report-button";
 import { trackingLocationLabel } from "@/lib/tracking-locations";
 
 type Metric = DailyMetric;
-type AggregatedCitation = { url: string; page_name: string | null; brand_name: string | null; frequency: number };
+type AggregatedCitation = { url: string; page_name: string | null; company_name: string | null; frequency: number };
 
 const periods = REPORTING_PERIODS;
 
@@ -53,13 +53,13 @@ export default function DashboardPage() {
     setLoading(true); setError("");
     const { data: project, error: projectError } = await supabase
       .from("projects")
-      .select("brand_name,categories,tracking_market")
+      .select("company_name,categories,tracking_market")
       .eq("id", projectId)
       .single();
     const location = project?.tracking_market ?? "MY";
     const dataLocation = location;
     setTrackingLocation(location);
-    setProjectName(project?.brand_name || "Project");
+    setProjectName(project?.company_name || "Project");
     const categoryList: string[] = Array.isArray(project?.categories)
       ? project.categories.filter((category: unknown): category is string => typeof category === "string")
       : [];
@@ -71,7 +71,7 @@ export default function DashboardPage() {
       .eq("project_id", projectId).eq("llm_provider", "Overall").eq("tracking_location", dataLocation)
       .gte("metric_date", start).lte("metric_date", end).order("metric_date");
 
-    // Aggregate citations in Postgres, using the same RPC and brand-related filter as the Citations page.
+    // Aggregate citations in Postgres, using the same RPC and company-related filter as the Citations page.
     // Fetching raw citation rows can silently truncate at the API row limit, leaving later categories blank.
     const citationResults = await Promise.all(
       categoryList.filter((category) => category !== "Overall").map(async (category) => {
@@ -81,7 +81,7 @@ export default function DashboardPage() {
           p_end_date: end,
           p_category: category,
           p_engines: [],
-          p_brand_related_only: true,
+          p_company_related_only: true,
           p_tracking_location: dataLocation,
         });
         return { category, data, error };
@@ -424,7 +424,7 @@ export default function DashboardPage() {
             return <div key={category} className="platform-card p-5 sm:p-6">
               <div className="flex items-center gap-2"><span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--soft)] text-[var(--primary)]"><CalendarDays size={16} /></span><h4 className="text-base font-semibold">{category}</h4></div>
               <div className="mt-4 overflow-x-auto"><table className="platform-table min-w-[760px]"><thead><tr><th>No.</th><th>Page</th><th>Page Name</th><th>Company Name</th><th>Citation Occurrences<MetricInfo metric="citation_occurrences" /></th></tr></thead><tbody>
-                {rows.map((row, index) => <tr key={row.url}><td>{index + 1}</td><td className="max-w-[380px]"><a href={row.url} target="_blank" rel="noreferrer" className="inline-flex max-w-[360px] items-center gap-1 truncate font-semibold text-[var(--green)] hover:underline">{row.url}<ExternalLink size={13} /></a></td><td>{row.page_name || "N/A"}</td><td>{row.brand_name || "N/A"}</td><td className="font-semibold">{row.frequency}</td></tr>)}
+                {rows.map((row, index) => <tr key={row.url}><td>{index + 1}</td><td className="max-w-[380px]"><a href={row.url} target="_blank" rel="noreferrer" className="inline-flex max-w-[360px] items-center gap-1 truncate font-semibold text-[var(--green)] hover:underline">{row.url}<ExternalLink size={13} /></a></td><td>{row.page_name || "N/A"}</td><td>{row.company_name || "N/A"}</td><td className="font-semibold">{row.frequency}</td></tr>)}
                 {!rows.length && <tr><td colSpan={5} className="py-8 text-center text-sm text-[var(--muted-foreground)]">No citations recorded for this category and period.</td></tr>}
               </tbody></table></div>
             </div>;

@@ -101,7 +101,7 @@ export default function ReportsPage() {
   const [previewSignature, setPreviewSignature] = useState("");
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState("");
-  const [brandLogoUrl, setBrandLogoUrl] = useState("");
+  const [companyLogoUrl, setCompanyLogoUrl] = useState("");
   const [preparedByName, setPreparedByName] = useState("Platform User");
   const [collapsedSlides, setCollapsedSlides] = useState<Record<number, boolean>>({1:true,2:true,3:true,4:true,5:true,6:true,7:true,8:true,9:true,10:true});
   const preferredTemplatePath = "Client_Monthly_Report_Template_2026-11-12.pptx";
@@ -110,7 +110,7 @@ export default function ReportsPage() {
   const reportSignature = useMemo(() => snapshot ? JSON.stringify({ snapshot, content }) : "", [snapshot, content]);
   const previewIsCurrent = Boolean(previewBlob && previewSignature === reportSignature);
 
-  const categories = useMemo(() => snapshot?.brand.categories ?? [], [snapshot]);
+  const categories = useMemo(() => snapshot?.company.categories ?? [], [snapshot]);
   const slides = ["Cover", "Executive Summary", "Overall Visibility Score Progression", "Comparison with Competitors", "Citation Summary", "What Have Been Done", "What Needs To Be Done", "Recommended Action Plans", "Targets", "Thank You"];
 
 
@@ -119,13 +119,13 @@ export default function ReportsPage() {
     const [dataResult, projectResult, profileResult, memberResult] = await Promise.all([
       supabase.from("client_reports").select("id,report_type,period_start,period_end,status,created_at,snapshot,content")
         .eq("project_id", projectId).order("created_at", { ascending: false }).limit(30),
-      supabase.from("projects").select("created_by,brand_logo_url").eq("id", projectId).maybeSingle(),
+      supabase.from("projects").select("created_by,company_logo_url").eq("id", projectId).maybeSingle(),
       user ? supabase.from("profiles").select("role,full_name").eq("id", user.id).maybeSingle() : Promise.resolve({ data: null }),
       user ? supabase.from("project_members").select("role").eq("project_id", projectId).eq("user_id", user.id).maybeSingle() : Promise.resolve({ data: null }),
     ]);
     if (dataResult.error) setError(dataResult.error.message);
     else setSaved((dataResult.data ?? []) as ReportRow[]);
-    setBrandLogoUrl(projectResult.data?.brand_logo_url ?? "");
+    setCompanyLogoUrl(projectResult.data?.company_logo_url ?? "");
     setPreparedByName(profileResult.data?.full_name || user?.user_metadata?.display_name || user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Platform User");
     setCanEdit(Boolean(user && canEditProject(
       profileResult.data?.role,
@@ -200,7 +200,7 @@ export default function ReportsPage() {
     setPreviewError("");
     try {
       if (!templateDownloadUrl) throw new Error("The monthly PowerPoint template is not available in Supabase Storage. Check the client-report-templates bucket.");
-      const blob = await generateMonthlyReportPptx(templateDownloadUrl, sourceSnapshot, { ...sourceContent, preparedBy: preparedByName }, brandLogoUrl);
+      const blob = await generateMonthlyReportPptx(templateDownloadUrl, sourceSnapshot, { ...sourceContent, preparedBy: preparedByName }, companyLogoUrl);
       const { data: authData, error: authError } = await supabase.auth.getUser();
       if (authError) throw authError;
       if (!authData.user) throw new Error("Sign in again to generate a private PowerPoint preview.");
@@ -253,7 +253,7 @@ export default function ReportsPage() {
       const objectUrl = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = objectUrl;
-      anchor.download = (snapshot.brand.name || "Company").replace(/[^a-z0-9-_]+/gi, "-") + "-AI-Visibility-Report-" + snapshot.period.start + "-to-" + snapshot.period.end + ".pptx";
+      anchor.download = (snapshot.company.name || "Company").replace(/[^a-z0-9-_]+/gi, "-") + "-AI-Visibility-Report-" + snapshot.period.start + "-to-" + snapshot.period.end + ".pptx";
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
@@ -317,20 +317,20 @@ export default function ReportsPage() {
       };
       const data = await gatherSnapshot(supabase, projectId, period);
       if (!data.hasData) throw new Error("No AI visibility tracking data was found for this period and tracking location.");
-      const next = emptyContent(data.brand.categories);
+      const next = emptyContent(data.company.categories);
       next.preparedBy = preparedByName;
       next.preparedOn = malaysiaDateString();
       next.projectName = "SEO/GEO project operations";
       next.competitorDetails = Object.fromEntries(data.competitors.map((row) => [row.name, { knowledgeAssets: "", knowledgeDescription: "", externalTotal: "", news: "", directories: "", websites: "", social: "" }]));
       const citationByCategory: Content["citationByCategory"] = {};
-      const { data: projectInfo, error: projectInfoError } = await supabase.from("projects").select("brand_domains,brand_logo_url").eq("id", projectId).single();
-      if (projectInfo?.brand_logo_url) setBrandLogoUrl(projectInfo.brand_logo_url);
+      const { data: projectInfo, error: projectInfoError } = await supabase.from("projects").select("company_domains,company_logo_url").eq("id", projectId).single();
+      if (projectInfo?.company_logo_url) setCompanyLogoUrl(projectInfo.company_logo_url);
       if (projectInfoError) throw projectInfoError;
-      const brandHosts = ((projectInfo?.brand_domains ?? []) as string[]).map((domain) => {
+      const companyHosts = ((projectInfo?.company_domains ?? []) as string[]).map((domain) => {
         try { return new URL(domain.includes("://") ? domain : "https://" + domain).hostname.toLowerCase().replace(/^www\./, ""); } catch { return ""; }
       }).filter(Boolean);
-      const args = { p_project_id: projectId, p_start_date: period.start, p_end_date: period.end, p_engines: [], p_brand_related_only: false, p_tracking_location: data.location };
-      const results = await Promise.all(data.brand.categories.map(async (category) => {
+      const args = { p_project_id: projectId, p_start_date: period.start, p_end_date: period.end, p_engines: [], p_company_related_only: false, p_tracking_location: data.location };
+      const results = await Promise.all(data.company.categories.map(async (category) => {
         const { data: rows, error: rpcError } = await supabase.rpc("get_cumulative_citations", { ...args, p_category: category });
         if (rpcError) throw rpcError;
         const allPages = (rows ?? []) as { url: string; frequency: number }[];
@@ -338,7 +338,7 @@ export default function ReportsPage() {
         const pages = allPages.filter((page) => {
           try {
             const host = new URL(page.url).hostname.toLowerCase().replace(/^www\./, "");
-            return brandHosts.some((brandHost) => host === brandHost || host.endsWith("." + brandHost));
+            return companyHosts.some((companyHost) => host === companyHost || host.endsWith("." + companyHost));
           } catch { return false; }
         });
         return [category, { citations: pages.reduce((sum, p) => sum + Number(p.frequency || 0), 0), totalCitations, pages }] as const;
@@ -427,7 +427,7 @@ export default function ReportsPage() {
   async function openSaved(row: ReportRow) {
     setError(""); setNotice("");
     setReportType(row.report_type); setSelectedMonth(row.period_start.slice(0, 7));
-    const restoredContent = { ...emptyContent(row.snapshot.brand.categories), ...row.content };
+    const restoredContent = { ...emptyContent(row.snapshot.company.categories), ...row.content };
     // Earlier drafts stored Community before Monitoring, while the original template
     // places Monitoring in card 5 and Community in card 6.
     if (restoredContent.initiatives[4]?.area === "Monitoring" && restoredContent.initiatives[5]?.area === "Community") {
@@ -480,7 +480,7 @@ export default function ReportsPage() {
       {error&&<div className="sample-error mt-4 rounded-xl p-3 text-sm">{error}</div>}{notice&&<div className="platform-notice-success mt-4 rounded-xl p-3 text-sm">{notice}</div>}
       {snapshot&&<section className="mt-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div><h2 className="text-lg font-bold">Monthly report editor</h2><p className="text-xs text-[var(--muted-foreground)]">{snapshot.brand.name} · {snapshot.period.start} to {snapshot.period.end} · {trackingLocationLabel(snapshot.location)}</p></div>
+          <div><h2 className="text-lg font-bold">Monthly report editor</h2><p className="text-xs text-[var(--muted-foreground)]">{snapshot.company.name} · {snapshot.period.start} to {snapshot.period.end} · {trackingLocationLabel(snapshot.location)}</p></div>
           <div className="flex flex-wrap gap-2">
             <button className="platform-btn" disabled={previewLoading || !templateExists} onClick={() => void refreshPowerPointPreview()}>{previewLoading?<Loader2 size={14} className="animate-spin"/>:<RefreshCw size={14}/>} Refresh PowerPoint preview</button>
             <button className="platform-btn" disabled={!previewOpenUrl} onClick={() => previewOpenUrl && window.open(previewOpenUrl, "_blank", "noopener,noreferrer")}><ExternalLink size={14}/> Open preview</button>

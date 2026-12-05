@@ -1,6 +1,6 @@
 # LifeCiteAI
 
-A standalone platform for tracking a brand's visibility, share of voice, rankings, citations, and competitors across AI answer engines.
+A standalone platform for tracking a company's visibility, share of voice, rankings, citations, and competitors across AI answer engines.
 
 ## Product boundary
 
@@ -8,7 +8,7 @@ This repository is intentionally separate from the `lifewood-aeo-geo` operations
 
 The AI visibility platform is responsible for:
 
-- Brand/project configuration
+- Company/project configuration
 - Up to 50 tracked prompts per project, with at least 5 per category
 - LLM/API configuration
 - Raw AI response retention
@@ -55,7 +55,7 @@ Visibility score, rank, population and citation counts follow one definition per
 (`public.metric_definitions`, mirrored in `lib/metric-definitions.ts` and shown by the info icons in the UI).
 
 - **One rank implementation:** `public.canonical_scoped_rank` (Postgres). It compares exact
-  presence/response fractions; ties share a rank; the population is the tracked brand plus competitors with
+  presence/response fractions; ties share a rank; the population is the tracked company plus competitors with
   valid observations for the same run/category/date/engine/location. The dashboard cards, charts and leaderboard
   read the stored result and never recompute it (`lib/rank-snapshot.ts`).
 - **Publication gate:** a run is published by setting `tracking_runs.published_at`. A trigger supersedes the

@@ -1,4 +1,4 @@
-export type SuggestionMode = "discovery" | "brand";
+export type SuggestionMode = "discovery" | "company";
 
 const MAX_EXCLUDE = 40;
 const MAX_PROMPT_CHARS = 300;
@@ -19,8 +19,8 @@ function registrableLabel(domain: string): string {
 }
 
 /** Company name, aliases and the registrable label of each domain, normalised. */
-function brandNeedles(brandTerms: string[]): string[] {
-  const needles = brandTerms.flatMap((term) => {
+function companyNeedles(companyTerms: string[]): string[] {
+  const needles = companyTerms.flatMap((term) => {
     const trimmed = term.trim();
     const isDomain = /^[^\s]+\.[a-z]{2,}(\/.*)?$/i.test(trimmed.replace(/^https?:\/\//i, ""));
     return isDomain ? [registrableLabel(trimmed)] : [trimmed];
@@ -56,10 +56,10 @@ export function sanitizeExclude(value: unknown): string[] {
 export function filterSuggestions(
   candidates: string[],
   existing: string[],
-  opts: { mode: SuggestionMode; brandTerms: string[]; limit: number },
+  opts: { mode: SuggestionMode; companyTerms: string[]; limit: number },
 ): string[] {
   const seen = new Set(existing.map(normalisePrompt));
-  const needles = opts.mode === "discovery" ? brandNeedles(opts.brandTerms) : [];
+  const needles = opts.mode === "discovery" ? companyNeedles(opts.companyTerms) : [];
   const kept: string[] = [];
   for (const candidate of candidates) {
     const key = normalisePrompt(candidate);

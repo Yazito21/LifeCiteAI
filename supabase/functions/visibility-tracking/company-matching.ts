@@ -1,5 +1,5 @@
 /**
- * Multilingual brand-name matching.
+ * Multilingual company-name matching.
  *
  * The database function public.alias_match_pattern builds the same regular expression
  * (see supabase/migrations/20261204120000_multilingual_brand_matching.sql). Change both

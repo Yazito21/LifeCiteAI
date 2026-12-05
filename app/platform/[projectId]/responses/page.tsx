@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { CalendarDays, ChevronDown, ChevronRight, Download, ExternalLink, FileText, Search } from "lucide-react";
 import * as XLSX from "xlsx";
 import { fitCell } from "@/lib/excel-cell";
-import { brandMentionTest } from "@/lib/answer-mention";
+import { companyMentionTest } from "@/lib/answer-mention";
 import { fetchResponseCategories } from "@/lib/response-categories";
 import { ProjectShell } from "@/components/project-shell";
 import { supabase } from "@/lib/supabase";
@@ -23,7 +23,7 @@ type ResponseRow = {
   error_message: string | null;
   run_id: string | null;
   tracking_location: string | null;
-  brand_name_snapshot: string | null;
+  company_name_snapshot: string | null;
   project_snapshot: Record<string, unknown> | null;
 };
 
@@ -74,19 +74,19 @@ export default function ResponsesPage() {
   const [error, setError] = useState("");
   const [page, setPage] = useState(1);
   const [expanded, setExpanded] = useState<string[]>([]);
-  const [trackedBrandName, setTrackedBrandName] = useState("");
-  const [brandMatchTerms, setBrandMatchTerms] = useState<string[]>([]);
+  const [trackedCompanyName, setTrackedCompanyName] = useState("");
+  const [companyMatchTerms, setCompanyMatchTerms] = useState<string[]>([]);
 
-  const mentionTests = useMemo(() => new Map<string, (answer: string) => boolean>(), [brandMatchTerms]);
-  const containsTrackedBrand = useCallback((row: ResponseRow) => {
+  const mentionTests = useMemo(() => new Map<string, (answer: string) => boolean>(), [companyMatchTerms]);
+  const containsTrackedCompany = useCallback((row: ResponseRow) => {
     const answer = responseText(row);
     if (!answer.trim()) return false;
     // Each answer is checked against the company name it was collected under.
-    const name = row.brand_name_snapshot || trackedBrandName;
+    const name = row.company_name_snapshot || trackedCompanyName;
     let test = mentionTests.get(name);
-    if (!test) mentionTests.set(name, test = brandMentionTest([name, ...brandMatchTerms]));
+    if (!test) mentionTests.set(name, test = companyMentionTest([name, ...companyMatchTerms]));
     return test(answer);
-  }, [trackedBrandName, brandMatchTerms, mentionTests]);
+  }, [trackedCompanyName, companyMatchTerms, mentionTests]);
 
   const loadResponses = useCallback(async () => {
     if (!fromDate || !toDate || !categories.length || !provider.length) { setError("Choose a date range, at least one category, and at least one AI engine."); return; }
@@ -107,7 +107,7 @@ export default function ResponsesPage() {
     for (let offset = 0; ; offset += 1000) {
       const { data: batch, error: batchError } = await supabase
         .from("ai_responses")
-        .select("id,prompt_id,llm_provider,captured_at,prompt_snapshot,raw_response,response_text,response_status,error_message,run_id,tracking_location,brand_name_snapshot,project_snapshot")
+        .select("id,prompt_id,llm_provider,captured_at,prompt_snapshot,raw_response,response_text,response_status,error_message,run_id,tracking_location,company_name_snapshot,project_snapshot")
         .eq("project_id", projectId)
         .eq("tracking_location", trackingLocation)
         .in("llm_provider", provider)
@@ -142,13 +142,13 @@ export default function ResponsesPage() {
     let cancelled = false;
     async function loadFilters() {
       const [{ data: project }, { data: promptRows }] = await Promise.all([
-        supabase.from("projects").select("tracking_market,brand_name,brand_domains,brand_terms").eq("id", projectId).single(),
+        supabase.from("projects").select("tracking_market,company_name,company_domains,company_terms").eq("id", projectId).single(),
         supabase.from("prompts").select("id,category").eq("project_id", projectId).limit(2000),
       ]);
       if (cancelled) return;
       setTrackingLocation(project?.tracking_market ?? "MY");
-      setTrackedBrandName(String(project?.brand_name ?? ""));
-      setBrandMatchTerms([...(Array.isArray(project?.brand_terms) ? project.brand_terms : []), ...(Array.isArray(project?.brand_domains) ? project.brand_domains : [])].map((term: unknown) => String(term)));
+      setTrackedCompanyName(String(project?.company_name ?? ""));
+      setCompanyMatchTerms([...(Array.isArray(project?.company_terms) ? project.company_terms : []), ...(Array.isArray(project?.company_domains) ? project.company_domains : [])].map((term: unknown) => String(term)));
       setCategoryOptions([...new Set((promptRows ?? []).map((p) => String((p as Record<string, unknown>).category ?? "")).filter(Boolean))].sort());
     }
     void loadFilters();
@@ -176,7 +176,7 @@ export default function ResponsesPage() {
     return [...map.entries()].map(([key, responses]) => {
       const readable = responses.filter((row) => row.response_status === "completed" && responseText(row).trim());
       const availableEngines = new Set(readable.map((row) => row.llm_provider));
-      const mentionedEngines = new Set(readable.filter(containsTrackedBrand).map((row) => row.llm_provider));
+      const mentionedEngines = new Set(readable.filter(containsTrackedCompany).map((row) => row.llm_provider));
       return {
         key,
         prompt: responses[0].prompt_snapshot || "Prompt unavailable",
@@ -186,7 +186,7 @@ export default function ResponsesPage() {
         availableEngineCount: availableEngines.size,
       };
     });
-  }, [filtered, containsTrackedBrand]);
+  }, [filtered, containsTrackedCompany]);
     const pageCount = Math.max(1, Math.ceil(grouped.length / PAGE_SIZE));
   const visible = grouped.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
@@ -198,7 +198,7 @@ export default function ResponsesPage() {
       Platform: providerLabels[row.llm_provider] ?? row.llm_provider,
       Region: row.tracking_location ?? "",
       Status: row.response_status,
-      Brand_Mentioned: row.response_status !== "completed" || !responseText(row).trim() ? "Unable to verify" : containsTrackedBrand(row) ? "Yes" : "No",
+      Company_Mentioned: row.response_status !== "completed" || !responseText(row).trim() ? "Unable to verify" : containsTrackedCompany(row) ? "Yes" : "No",
       // Excel cells hold at most 32,767 characters; longer values are shortened here and complete in the dashboard export.
       Response: fitCell(responseText(row)),
       Raw_Response_JSON: fitCell(row.raw_response == null ? "" : JSON.stringify(row.raw_response)),

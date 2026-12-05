@@ -1,14 +1,14 @@
 "use client";
 import { hint, StepCard, type StepProps } from "./shared";
 
-export function BrandStep({ draft, update }: StepProps) {
-  const set = (key: "brandName" | "mainWebsite" | "aliases" | "otherWebsites" | "summary") =>
+export function CompanyStep({ draft, update }: StepProps) {
+  const set = (key: "companyName" | "mainWebsite" | "aliases" | "otherWebsites" | "summary") =>
     (event: { target: { value: string } }) => { const value = event.target.value; update((current) => ({ ...current, [key]: value })); };
   return <StepCard title="The company" description="Tell us what to look for in AI answers. Companies that work in several language markets often have more than one name and website.">
     <div className="grid gap-5 md:grid-cols-2">
       <label className="block text-sm font-semibold">Company name
         <span className={hint}>The main name tracked for AI visibility.</span>
-        <input autoFocus value={draft.brandName} onChange={set("brandName")} placeholder="e.g. Lifewood" className="platform-input mt-2"/>
+        <input autoFocus value={draft.companyName} onChange={set("companyName")} placeholder="e.g. Lifewood" className="platform-input mt-2"/>
       </label>
       <label className="block text-sm font-semibold">Main website
         <span className={hint}>Used to track citations of your own pages.</span>

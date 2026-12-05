@@ -12,11 +12,11 @@ import { LanguageToggle, ThemeToggle } from "@/components/language-provider";
 
 export type ProjectContext = {
   id: string;
-  brand_name: string;
-  brand_description: string | null;
-  brand_domains: string[];
-  brand_terms: string[];
-  brand_logo_url: string | null;
+  company_name: string;
+  company_description: string | null;
+  company_domains: string[];
+  company_terms: string[];
+  company_logo_url: string | null;
   categories: string[];
 };
 export type UserRole = "superadmin" | "admin" | "viewer";
@@ -50,7 +50,7 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { router.replace("/login"); return; }
       const [{ data: p, error: projectError }, { data: profile }, { data: member }] = await Promise.all([
-        supabase.from("projects").select("id,brand_name,brand_description,brand_domains,brand_terms,brand_logo_url,categories").eq("id", projectId).single(),
+        supabase.from("projects").select("id,company_name,company_description,company_domains,company_terms,company_logo_url,categories").eq("id", projectId).single(),
         supabase.from("profiles").select("role").eq("id", user.id).single(),
         supabase.from("project_members").select("role").eq("project_id", projectId).eq("user_id", user.id).maybeSingle(),
       ]);
@@ -102,12 +102,12 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
             </Link>
             <div className="flex min-w-0 items-center gap-3">
               <div className="inline-flex h-14 min-w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/20 bg-white !bg-white shadow-sm">
-                {project.brand_logo_url
-                  ? <img src={project.brand_logo_url} alt="" className="h-full w-auto max-w-[240px] object-contain p-1.5" />
+                {project.company_logo_url
+                  ? <img src={project.company_logo_url} alt="" className="h-full w-auto max-w-[240px] object-contain p-1.5" />
                   : <span className="font-black text-[var(--lw-castleton-green)]">AI</span>}
               </div>
               <div className="min-w-0">
-                <h1 className="truncate text-sm font-semibold tracking-tight sm:text-lg">{project.brand_name}</h1>
+                <h1 className="truncate text-sm font-semibold tracking-tight sm:text-lg">{project.company_name}</h1>
                 <div className="mt-0.5 flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-white/50 sm:text-[10px]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[var(--lw-saffaron)]" />
                   LifeCiteAI

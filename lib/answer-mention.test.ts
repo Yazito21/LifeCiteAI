@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { brandMentionTest } from "./answer-mention.ts";
+import { companyMentionTest } from "./answer-mention.ts";
 
-const mentions = brandMentionTest(["Dr D Clinic", "DR.D", "https://www.drdclinic.com/", "金德管业"]);
+const mentions = companyMentionTest(["Dr D Clinic", "DR.D", "https://www.drdclinic.com/", "金德管业"]);
 
 test("a name in the written answer counts", () => {
   assert.equal(mentions("Consider **Dr D Clinic** in Bangsar."), true);
@@ -18,12 +18,12 @@ test("a name only inside a link address or bracketed domain citation does not co
 });
 
 test("part of a longer word does not count, and repeated calls agree", () => {
-  const brand = brandMentionTest(["Wood"]);
-  assert.equal(brand("Lifewood is a company."), false);
-  assert.equal(brand("Wood is a material."), true);
-  assert.equal(brand("Wood is a material."), true);
+  const company = companyMentionTest(["Wood"]);
+  assert.equal(company("Lifewood is a company."), false);
+  assert.equal(company("Wood is a material."), true);
+  assert.equal(company("Wood is a material."), true);
 });
 
 test("no usable terms", () => {
-  assert.equal(brandMentionTest(["", " a "])("a"), false);
+  assert.equal(companyMentionTest(["", " a "])("a"), false);
 });

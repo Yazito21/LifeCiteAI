@@ -13,7 +13,7 @@ Deno.test("candidate staging chunks rows and preserves the exact run/table scope
   await stageTrackingCandidateRows(
     admin,
     "run-123",
-    "response_brand_evidence",
+    "response_company_evidence",
     Array.from({ length: 5 }, (_, i) => ({ id: "row-" + i })),
     2,
   );
@@ -22,7 +22,7 @@ Deno.test("candidate staging chunks rows and preserves the exact run/table scope
   assertEquals(calls.map((call) => (call.p_rows as unknown[]).length), [2, 2, 1]);
   assertEquals(calls.every((call) => call.name === "stage_tracking_candidate_rows"), true);
   assertEquals(calls.every((call) => call.p_run_id === "run-123"), true);
-  assertEquals(calls.every((call) => call.p_table_key === "response_brand_evidence"), true);
+  assertEquals(calls.every((call) => call.p_table_key === "response_company_evidence"), true);
 });
 
 Deno.test("candidate staging keys distinguish source types and citation indices", async () => {
@@ -34,7 +34,7 @@ Deno.test("candidate staging keys distinguish source types and citation indices"
     },
   };
 
-  await stageTrackingCandidateRows(admin, "run-123", "response_brand_evidence", [
+  await stageTrackingCandidateRows(admin, "run-123", "response_company_evidence", [
     { response_id: "r1", url: "https://example.com", match_source: "citation_domain" },
     { response_id: "r1", url: "https://example.com", match_source: "research_source" },
   ]);

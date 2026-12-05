@@ -6,7 +6,7 @@ export type CandidateStagingAdmin = {
 };
 
 const IDENTITY_FIELDS = [
-  "id", "response_id", "entity_id", "brand_id", "competitor_id",
+  "id", "response_id", "entity_id", "company_id", "competitor_id",
   "canonical_url", "url", "category", "tracking_location",
   "llm_provider", "provider", "metric_date", "prompt_id",
   "match_source", "matched_value", "source_type", "citation_index",

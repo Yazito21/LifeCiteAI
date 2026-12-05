@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Check, Loader2, RefreshCw, RotateCw, Sparkles, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { PROMPT_LANGUAGES as languages } from "@/lib/prompt-library";
-import { assistantErrorMessage, notShown, remainingSlots, PROMPT_LIMIT, type BrandProfile, type Suggestion, type SuggestionMode } from "@/lib/prompt-assistant";
+import { assistantErrorMessage, notShown, remainingSlots, PROMPT_LIMIT, type CompanyProfile, type Suggestion, type SuggestionMode } from "@/lib/prompt-assistant";
 
 type SuggestionResponse = { prompt: string; category: string; language: string; mode: SuggestionMode };
 
@@ -28,7 +28,7 @@ export function PromptAssistantPanel({ projectId, categories, existingCount, onC
   onClose: () => void;
   onSave: (rows: { prompt: string; category: string; language: string }[]) => Promise<void>;
 }) {
-  const [profile, setProfile] = useState<BrandProfile | null>(null);
+  const [profile, setProfile] = useState<CompanyProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(true);
   const [descriptionOnly, setDescriptionOnly] = useState(false);
   const [category, setCategory] = useState(categories[0] ?? "");
@@ -48,7 +48,7 @@ export function PromptAssistantPanel({ projectId, categories, existingCount, onC
   async function analyze() {
     setProfileLoading(true); setError("");
     try {
-      const result = await invokeAssistant<{ profile: BrandProfile; source: string }>({ action: "analyze", project_id: projectId });
+      const result = await invokeAssistant<{ profile: CompanyProfile; source: string }>({ action: "analyze", project_id: projectId });
       setProfile(result.profile);
       setDescriptionOnly(result.source === "description_only");
     } catch (err) {
@@ -61,9 +61,9 @@ export function PromptAssistantPanel({ projectId, categories, existingCount, onC
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data } = await supabase.from("projects").select("brand_profile").eq("id", projectId).maybeSingle();
+      const { data } = await supabase.from("projects").select("company_profile").eq("id", projectId).maybeSingle();
       if (cancelled) return;
-      if (data?.brand_profile) { setProfile(data.brand_profile as BrandProfile); setProfileLoading(false); }
+      if (data?.company_profile) { setProfile(data.company_profile as CompanyProfile); setProfileLoading(false); }
       else await analyze();
     })();
     return () => { cancelled = true; };
@@ -88,8 +88,8 @@ export function PromptAssistantPanel({ projectId, categories, existingCount, onC
       if (!incoming.length) setNotice("No new prompts this time. The AI only came up with prompts you already have. Try another category or type.");
       setSuggestions((current) => [...incoming.map(toSuggestion), ...current]);
       if (!profile) {
-        const { data } = await supabase.from("projects").select("brand_profile").eq("id", projectId).maybeSingle();
-        if (data?.brand_profile) setProfile(data.brand_profile as BrandProfile);
+        const { data } = await supabase.from("projects").select("company_profile").eq("id", projectId).maybeSingle();
+        if (data?.company_profile) setProfile(data.company_profile as CompanyProfile);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -173,7 +173,7 @@ export function PromptAssistantPanel({ projectId, categories, existingCount, onC
           <div className="sm:col-span-2">
             <p className="text-sm font-semibold">Prompt type</p>
             <div role="radiogroup" aria-label="Prompt type" className="mt-2 inline-flex rounded-xl border border-[var(--line)] p-1">
-              {([["discovery", "Discovery"], ["brand", "Company perception"]] as const).map(([value, label]) =>
+              {([["discovery", "Discovery"], ["company", "Company perception"]] as const).map(([value, label]) =>
                 <button key={value} role="radio" aria-checked={mode === value} onClick={() => setMode(value)}
                   className={"rounded-lg px-3 py-1.5 text-sm font-semibold " + (mode === value ? "bg-[var(--green)] text-white" : "text-[#66736c]")}>{label}</button>)}
             </div>
@@ -204,7 +204,7 @@ export function PromptAssistantPanel({ projectId, categories, existingCount, onC
             <div className="mt-1 flex flex-wrap gap-1.5 pl-7 text-[11px] font-semibold">
               <span className="rounded-full bg-[var(--soft)] px-2 py-0.5 text-[var(--green)]">{item.category}</span>
               <span className="rounded-full bg-[var(--soft)] px-2 py-0.5 text-[#66736c]">{item.language}</span>
-              {item.mode === "brand" && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-800">Company</span>}
+              {item.mode === "company" && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-800">Company</span>}
             </div>
           </li>)}
         </ul>}

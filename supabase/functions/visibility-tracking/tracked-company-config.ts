@@ -1,18 +1,18 @@
-import { brandKey } from "./brand-key.ts";
-export type BrandRegistryRow = Record<string, unknown>;
-export type BrandAssignmentRow = Record<string, unknown>;
+import { companyKey } from "./company-key.ts";
+export type CompanyRegistryRow = Record<string, unknown>;
+export type CompanyAssignmentRow = Record<string, unknown>;
 
-export type TrackedBrandConfigurationResult =
+export type TrackedCompanyConfigurationResult =
   | {
     ok: true;
-    trackedRecord: BrandRegistryRow;
+    trackedRecord: CompanyRegistryRow;
     fixedTrackedId: string;
-    directoryById: Map<string, BrandRegistryRow>;
-    validAssignments: BrandAssignmentRow[];
+    directoryById: Map<string, CompanyRegistryRow>;
+    validAssignments: CompanyAssignmentRow[];
   }
   | {
     ok: false;
-    code: "TRACKED_BRAND_REGISTRY_INCOMPLETE" | "TRACKED_BRAND_ASSIGNMENT_INCOMPLETE";
+    code: "TRACKED_COMPANY_REGISTRY_INCOMPLETE" | "TRACKED_COMPANY_ASSIGNMENT_INCOMPLETE";
     missingCategories: string[];
   };
 
@@ -21,37 +21,37 @@ export type TrackedBrandConfigurationResult =
  * Tracking runs must not create registry rows or assignments as a side effect:
  * setup belongs in the project settings workflow, not candidate processing.
  */
-export function validateTrackedBrandConfiguration(
-  brandName: string,
+export function validateTrackedCompanyConfiguration(
+  companyName: string,
   categoryNames: string[],
-  assignments: BrandAssignmentRow[],
-  directoryRows: BrandRegistryRow[],
-): TrackedBrandConfigurationResult {
-  const trackedKey = brandKey(String(brandName || "Company"));
+  assignments: CompanyAssignmentRow[],
+  directoryRows: CompanyRegistryRow[],
+): TrackedCompanyConfigurationResult {
+  const trackedKey = companyKey(String(companyName || "Company"));
 
   const trackedRecord = directoryRows.find((row) =>
-    row.is_tracked_brand === true || String(row.normalized_key ?? "") === trackedKey
+    row.is_tracked_company === true || String(row.normalized_key ?? "") === trackedKey
   );
 
   if (!trackedRecord || !String(trackedRecord.id ?? "")) {
     return {
       ok: false,
-      code: "TRACKED_BRAND_REGISTRY_INCOMPLETE",
+      code: "TRACKED_COMPANY_REGISTRY_INCOMPLETE",
       missingCategories: [...categoryNames],
     };
   }
 
-  const directoryById = new Map<string, BrandRegistryRow>(
+  const directoryById = new Map<string, CompanyRegistryRow>(
     directoryRows.map((row) => [String(row.id), row]),
   );
   const validAssignments = assignments.filter((row) =>
-    directoryById.has(String(row.brand_id))
+    directoryById.has(String(row.company_id))
   );
   const fixedTrackedId = String(trackedRecord.id);
   const assignedTrackedCategories = new Set(validAssignments
     .filter((row) =>
-      String(row.brand_id) === fixedTrackedId &&
-      String(row.role) === "tracked_brand"
+      String(row.company_id) === fixedTrackedId &&
+      String(row.role) === "tracked_company"
     )
     .map((row) => String(row.category)));
 
@@ -61,7 +61,7 @@ export function validateTrackedBrandConfiguration(
   if (missingCategories.length) {
     return {
       ok: false,
-      code: "TRACKED_BRAND_ASSIGNMENT_INCOMPLETE",
+      code: "TRACKED_COMPANY_ASSIGNMENT_INCOMPLETE",
       missingCategories,
     };
   }

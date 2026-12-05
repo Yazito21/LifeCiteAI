@@ -2,7 +2,7 @@ import { extractJson } from "../_shared/json-extract.ts";
 
 export { extractJson };
 
-export type BrandProfile = {
+export type CompanyProfile = {
   summary: string;
   offerings: string[];
   audiences: string[];
@@ -23,7 +23,7 @@ function stringList(value: unknown): string[] {
     .map((item) => item.trim()).slice(0, MAX_LIST_ITEMS);
 }
 
-export function parseProfile(text: string): BrandProfile {
+export function parseProfile(text: string): CompanyProfile {
   const data = extractJson(text) as Record<string, unknown> | null;
   const summary = typeof data?.summary === "string" ? data.summary.trim() : "";
   if (!summary) invalid();

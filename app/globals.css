@@ -586,7 +586,7 @@ h3.normal-case { text-transform: none; }
 .report-list { display: grid; gap: 2px; font-size: 10.5px; list-style: decimal; padding-left: 1.1rem; }
 .report-list li span { display: inline-block; max-width: 85%; overflow-wrap: anywhere; }
 .report-list li b { float: right; font-variant-numeric: tabular-nums; }
-.report-list .is-brand { font-weight: 700; color: #046241; }
+.report-list .is-company { font-weight: 700; color: #046241; }
 .report-method { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; font-size: 11px; }
 .report-method p { margin-bottom: 0.4rem; }
 .report-editable { display: inline; }

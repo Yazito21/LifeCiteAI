@@ -1,5 +1,5 @@
-import { normaliseBrandKey, normaliseWebsite } from "./brand-registry.ts";
-import { competitorProblem, overLimit, MAX_COMPETITORS_PER_CATEGORY, type CompetitorInput, type OwnBrand } from "./competitors.ts";
+import { normaliseCompanyKey, normaliseWebsite } from "./company-registry.ts";
+import { competitorProblem, overLimit, MAX_COMPETITORS_PER_CATEGORY, type CompetitorInput, type OwnCompany } from "./competitors.ts";
 import { defaultModels, modelOptions } from "./llm-providers.ts";
 import { PROMPT_LIMIT } from "./prompt-assistant.ts";
 import { MIN_PROMPTS_PER_CATEGORY, PROMPT_LANGUAGES, type PromptInput } from "./prompt-library.ts";
@@ -11,12 +11,12 @@ export const MAX_SETUP_CATEGORIES = 5;
 export const SETUP_STEPS = ["Company", "Categories", "Competitors", "Prompts", "Final setup"] as const;
 
 export type SetupCategory = { id: string; name: string };
-export type SetupCompetitor = { categoryId: string; brand: string; aliases: string[]; websites: string[] };
+export type SetupCompetitor = { categoryId: string; company: string; aliases: string[]; websites: string[] };
 export type SetupPrompt = { id: string; categoryId: string; prompt: string; language: string };
 
 export type SetupDraft = {
   step: number;
-  brandName: string;
+  companyName: string;
   summary: string;
   mainWebsite: string;
   /** One per line, as on the Settings page. */
@@ -34,7 +34,7 @@ export const newId = () => Math.random().toString(36).slice(2, 10);
 
 export function emptyDraft(): SetupDraft {
   return {
-    step: 0, brandName: "", summary: "", mainWebsite: "", aliases: "", otherWebsites: "",
+    step: 0, companyName: "", summary: "", mainWebsite: "", aliases: "", otherWebsites: "",
     categories: [{ id: newId(), name: "" }], competitors: [], prompts: [],
     location: "MY", models: { ...defaultModels },
   };
@@ -43,9 +43,9 @@ export function emptyDraft(): SetupDraft {
 const lines = (text: string) => [...new Set(text.split("\n").map((value) => value.trim()).filter(Boolean))];
 const isWebsite = (site: string) => site.includes(".") && !/\s/.test(site);
 
-export function ownBrand(draft: SetupDraft): OwnBrand {
+export function ownCompany(draft: SetupDraft): OwnCompany {
   const domains = [draft.mainWebsite, ...lines(draft.otherWebsites)].map(normaliseWebsite).filter(Boolean);
-  return { name: draft.brandName.trim(), domains: [...new Set(domains)], terms: lines(draft.aliases) };
+  return { name: draft.companyName.trim(), domains: [...new Set(domains)], terms: lines(draft.aliases) };
 }
 
 export function categoryNames(draft: SetupDraft) {
@@ -56,10 +56,10 @@ const nameOf = (draft: SetupDraft, categoryId: string) => draft.categories.find(
 const idOf = (draft: SetupDraft, name: string) => draft.categories.find((category) => category.name.trim() === name)?.id;
 
 export function competitorInputs(draft: SetupDraft): CompetitorInput[] {
-  return draft.competitors.map(({ categoryId, brand, aliases, websites }) => ({ category: nameOf(draft, categoryId), brand, aliases, websites }));
+  return draft.competitors.map(({ categoryId, company, aliases, websites }) => ({ category: nameOf(draft, categoryId), company, aliases, websites }));
 }
 
-const competitorKey = (row: { categoryId: string; brand: string }) => row.categoryId + "\u0000" + normaliseBrandKey(row.brand);
+const competitorKey = (row: { categoryId: string; company: string }) => row.categoryId + "\u0000" + normaliseCompanyKey(row.company);
 const merged = (a: string[], b: string[]) => [...new Set([...a, ...b])];
 
 /** Adds competitors. One already listed in the category gains the new aliases and websites. */
@@ -70,7 +70,7 @@ export function addCompetitors(draft: SetupDraft, rows: CompetitorInput[]) {
   for (const row of rows) {
     const categoryId = idOf(draft, row.category);
     if (!categoryId) continue;
-    const next = { categoryId, brand: row.brand.trim(), aliases: row.aliases, websites: row.websites };
+    const next = { categoryId, company: row.company.trim(), aliases: row.aliases, websites: row.websites };
     const existing = list.get(competitorKey(next));
     if (!existing) { list.set(competitorKey(next), next); added++; continue; }
     const combined = { ...existing, aliases: merged(existing.aliases, next.aliases), websites: merged(existing.websites, next.websites) };
@@ -110,9 +110,9 @@ export function removeCategory(draft: SetupDraft, categoryId: string): SetupDraf
   };
 }
 
-function brandProblems(draft: SetupDraft) {
+function companyProblems(draft: SetupDraft) {
   const problems: string[] = [];
-  if (!normaliseBrandKey(draft.brandName)) problems.push("Enter the company name.");
+  if (!normaliseCompanyKey(draft.companyName)) problems.push("Enter the company name.");
   const main = normaliseWebsite(draft.mainWebsite);
   if (!main) problems.push("Enter the main website.");
   else if (!isWebsite(main)) problems.push(`"${draft.mainWebsite.trim()}" is not a web address.`);
@@ -139,11 +139,11 @@ function categoryProblems(draft: SetupDraft) {
 
 function competitorProblems(draft: SetupDraft) {
   const names = categoryNames(draft);
-  const own = ownBrand(draft);
+  const own = ownCompany(draft);
   const rows = competitorInputs(draft);
   const problems = rows.flatMap((row) => {
     const problem = competitorProblem(row, names, own);
-    return problem ? [`${row.brand}: ${problem}`] : [];
+    return problem ? [`${row.company}: ${problem}`] : [];
   });
   for (const item of overLimit([], rows)) problems.push(`"${item.category}" has ${item.count} competitors; the most allowed is ${MAX_COMPETITORS_PER_CATEGORY}.`);
   return problems;
@@ -172,7 +172,7 @@ function finalProblems(draft: SetupDraft) {
   return problems;
 }
 
-const checks = [brandProblems, categoryProblems, competitorProblems, promptProblems, finalProblems];
+const checks = [companyProblems, categoryProblems, competitorProblems, promptProblems, finalProblems];
 
 export function stepProblems(draft: SetupDraft, step: number): string[] {
   return checks[step]?.(draft) ?? [];
@@ -187,11 +187,11 @@ export function furthestStep(draft: SetupDraft) {
 
 /** What create_project_with_setup receives. API keys are not part of it; they go to llm-key-management. */
 export function setupPayload(draft: SetupDraft) {
-  const own = ownBrand(draft);
+  const own = ownCompany(draft);
   const order = new Map(draft.categories.map((category, index) => [category.id, index]));
   return {
-    brand_name: own.name,
-    brand_description: draft.summary.trim(),
+    company_name: own.name,
+    company_description: draft.summary.trim(),
     domains: own.domains,
     terms: own.terms,
     categories: categoryNames(draft),
@@ -208,7 +208,7 @@ export function restoreDraft(text: string | null): SetupDraft | null {
   try {
     const value = JSON.parse(text) as Partial<SetupDraft>;
     const base = emptyDraft();
-    const strings = (["brandName", "summary", "mainWebsite", "aliases", "otherWebsites", "location"] as const).every((key) => typeof value[key] === "string");
+    const strings = (["companyName", "summary", "mainWebsite", "aliases", "otherWebsites", "location"] as const).every((key) => typeof value[key] === "string");
     const lists = [value.categories, value.competitors, value.prompts].every((list) => Array.isArray(list) && list.every((item) => item && typeof item === "object"));
     if (!strings || !lists) return null;
     const draft = { ...base, ...value, models: { ...base.models, ...value.models } } as SetupDraft;

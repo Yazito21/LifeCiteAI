@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, RotateCcw } from "lucide-react";
 import { LanguageToggle, ThemeToggle } from "@/components/language-provider";
-import { BrandStep } from "@/components/project-setup/brand-step";
+import { CompanyStep } from "@/components/project-setup/company-step";
 import { CategoriesStep } from "@/components/project-setup/categories-step";
 import { CompetitorsStep } from "@/components/project-setup/competitors-step";
 import { PromptsStep } from "@/components/project-setup/prompts-step";
@@ -162,7 +162,7 @@ export default function ProjectSetupPage() {
         </nav>
 
         <div className="mt-5" key={version}>
-          {step === 0 && <BrandStep {...props}/>}
+          {step === 0 && <CompanyStep {...props}/>}
           {step === 1 && <CategoriesStep {...props}/>}
           {step === 2 && <CompetitorsStep {...props} onPending={onPending}/>}
           {step === 3 && <PromptsStep {...props} onPending={onPending}/>}

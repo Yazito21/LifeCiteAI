@@ -48,7 +48,7 @@ Deno.test("allows thousands separators and percentages", () => {
 });
 
 Deno.test("text without numbers is unchanged", () => {
-  assertEquals(stripUnknownNumbers("Strong brand. Weak schema!", new Set()), "Strong brand. Weak schema!");
+  assertEquals(stripUnknownNumbers("Strong company. Weak schema!", new Set()), "Strong company. Weak schema!");
 });
 
 Deno.test("parseNarrative applies the number guard to every string", () => {
@@ -73,31 +73,31 @@ Deno.test("eeatMessages caps pages and words", () => {
 });
 
 Deno.test("narrativeMessages forbid Prepared by and AEO", () => {
-  const system = narrativeMessages({ brand: "A", facts: { score: 1 } })[0].content;
+  const system = narrativeMessages({ company: "A", facts: { score: 1 } })[0].content;
   assertEquals(system.includes("Prepared by"), true);
   assertEquals(system.includes("AI visibility"), true);
   assertEquals(system.includes("only numbers that appear in the input"), true);
 });
 
 Deno.test("fallback narrative copies findings into pillars", () => {
-  const n = fallbackNarrative({ technical: ["GPTBot is blocked."], citability: ["Few quotable passages."], brand: ["No Wikipedia page."] });
+  const n = fallbackNarrative({ technical: ["GPTBot is blocked."], citability: ["Few quotable passages."], company: ["No Wikipedia page."] });
   assertEquals(n.fallback, true);
   assertEquals(n.pillars.website.position.includes("GPTBot is blocked."), true);
   assertEquals(n.pillars.authority.position, ["No Wikipedia page."]);
 });
 
 Deno.test("rounded values are allowed", () => {
-  const allowed = allowedNumbers({ brand: "A", facts: { score: 23.46 } });
+  const allowed = allowedNumbers({ company: "A", facts: { score: 23.46 } });
   assertEquals(stripUnknownNumbers("Score is 23%. Exactly 23.5 now.", allowed), "Score is 23%. Exactly 23.5 now.");
 });
 
 Deno.test("numbers inside strings and dates are not allowed", () => {
-  const allowed = allowedNumbers({ brand: "A", facts: { date: "2026-10-30", url: "https://a.com/30", rank: 5 } });
+  const allowed = allowedNumbers({ company: "A", facts: { date: "2026-10-30", url: "https://a.com/30", rank: 5 } });
   assertEquals(stripUnknownNumbers("You rank 5. Competitors hold 30 spots.", allowed), "You rank 5.");
 });
 
 Deno.test("numbers in findings strings are allowed", () => {
-  const allowed = allowedNumbers({ brand: "A", facts: { findings: { seo: ["4 of 11 pages have no meta description."] } } });
+  const allowed = allowedNumbers({ company: "A", facts: { findings: { seo: ["4 of 11 pages have no meta description."] } } });
   assertEquals(stripUnknownNumbers("4 of 11 pages lack a meta description.", allowed), "4 of 11 pages lack a meta description.");
 });
 

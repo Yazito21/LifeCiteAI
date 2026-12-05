@@ -1,8 +1,8 @@
 export const PROMPT_LIMIT = 50;
 
-export type SuggestionMode = "discovery" | "brand";
+export type SuggestionMode = "discovery" | "company";
 
-export type BrandProfile = {
+export type CompanyProfile = {
   summary: string;
   offerings: string[];
   audiences: string[];

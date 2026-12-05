@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { LanguageToggle, ThemeToggle } from "@/components/language-provider";
 import { rankDisplay, type RankDisplay } from "@/lib/rank-snapshot";
 
-type Project={id:string;brand_name:string;brand_description:string|null;brand_logo_url:string|null;tracking_market:string};
+type Project={id:string;company_name:string;company_description:string|null;company_logo_url:string|null;tracking_market:string};
 
 export default function ProjectsPage(){
   const router=useRouter();
@@ -27,7 +27,7 @@ export default function ProjectsPage(){
     const {data:profile,error:profileError}=await supabase.from("profiles").select("role").eq("id",user.id).single();
     if(profileError||!profile){setError("Your account profile could not be loaded.");setLoading(false);return}
     setRole(profile.role);
-    const {data,error}=await supabase.from("projects").select("id,brand_name,brand_description,brand_logo_url,tracking_market").order("brand_name");
+    const {data,error}=await supabase.from("projects").select("id,company_name,company_description,company_logo_url,tracking_market").order("company_name");
     if(error){setError(error.message);setLoading(false);return}
     setProjects(data??[]);
     const ids=(data??[]).map(x=>x.id);
@@ -45,7 +45,7 @@ export default function ProjectsPage(){
   const canCreate=role==="superadmin"||role==="admin";
 
   async function deleteProject(){
-    if(!deleteTarget||confirmName!==deleteTarget.brand_name)return;
+    if(!deleteTarget||confirmName!==deleteTarget.company_name)return;
     setBusy(true);setError("");
     const {error}=await supabase.from("projects").delete().eq("id",deleteTarget.id);
     if(error){setError(error.message)} else {setProjects(v=>v.filter(p=>p.id!==deleteTarget.id));setDeleteTarget(null);setConfirmName("")}
@@ -88,13 +88,13 @@ export default function ProjectsPage(){
             {canCreate&&<button onClick={()=>router.push("/project-setup")} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-3 text-sm font-semibold text-[var(--primary-foreground)] transition hover:opacity-90"><Plus size={17}/> New project</button>}
           </div>
           <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {projects.map(project=><article key={project.id} className="platform-card group flex cursor-pointer flex-col p-6 transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)]" role="link" tabIndex={0} aria-label={"Open " + project.brand_name + " project"} onClick={() => router.push("/platform/" + project.id)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); router.push("/platform/" + project.id); } }}>
+            {projects.map(project=><article key={project.id} className="platform-card group flex cursor-pointer flex-col p-6 transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)]" role="link" tabIndex={0} aria-label={"Open " + project.company_name + " project"} onClick={() => router.push("/platform/" + project.id)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); router.push("/platform/" + project.id); } }}>
               <div className="flex items-start justify-between gap-4">
-                <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-white/70 bg-white font-black text-lg text-[var(--primary)] shadow-sm">{project.brand_logo_url?<img src={project.brand_logo_url} alt="" className="h-full w-full bg-white object-contain p-1.5"/>:"AI"}</div>
+                <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-white/70 bg-white font-black text-lg text-[var(--primary)] shadow-sm">{project.company_logo_url?<img src={project.company_logo_url} alt="" className="h-full w-full bg-white object-contain p-1.5"/>:"AI"}</div>
                 <ArrowRight className="text-[#c3ccc6] transition group-hover:translate-x-1 group-hover:text-[var(--primary)]" size={19}/>
               </div>
-              <h3 className="mt-6 text-lg font-semibold">{project.brand_name}</h3>
-              <p className="mt-2 flex-1 text-sm leading-6 text-[var(--muted-foreground)]">{project.brand_description||"Company workspace for AI visibility monitoring, citations, competitors and prompt tracking."}</p>
+              <h3 className="mt-6 text-lg font-semibold">{project.company_name}</h3>
+              <p className="mt-2 flex-1 text-sm leading-6 text-[var(--muted-foreground)]">{project.company_description||"Company workspace for AI visibility monitoring, citations, competitors and prompt tracking."}</p>
               <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-[var(--line)] pt-4">
                 <div><dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--muted-foreground)]">Last Tracked</dt><dd className="mt-1 text-sm font-semibold">{latest[project.id]?.date??"Not yet"}</dd></div>
                 <div><dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--muted-foreground)]">Overall Score</dt><dd className="mt-1 text-sm font-semibold">{latest[project.id]?.score!=null?latest[project.id].score!.toFixed(1)+"%":"N/A"}</dd></div>
@@ -110,6 +110,6 @@ export default function ProjectsPage(){
       </>}
     </main>
 
-    {deleteTarget&&<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-5"><div className="w-full max-w-lg rounded-3xl border border-[var(--line)] bg-[var(--card)] p-7 shadow-2xl"><div className="flex items-start gap-4"><div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-[var(--danger)]"><Trash2 size={20}/></div><div><h3 className="text-2xl font-semibold">Delete “{deleteTarget.brand_name}”?</h3><p className="mt-2 text-sm leading-6 text-[var(--muted-foreground)]">This permanently removes the project data.</p></div></div><label className="mt-6 block text-sm font-semibold">Type the project name<input value={confirmName} onChange={e=>setConfirmName(e.target.value)} className="platform-input mt-2"/></label><div className="mt-7 flex justify-end gap-3"><button onClick={()=>{setDeleteTarget(null);setConfirmName("")}} className="platform-btn">Cancel</button><button onClick={()=>void deleteProject()} disabled={busy||confirmName!==deleteTarget.brand_name} className="platform-btn platform-btn-danger disabled:opacity-40">{busy?"Deleting…":"Delete project"}</button></div></div></div>}
+    {deleteTarget&&<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-5"><div className="w-full max-w-lg rounded-3xl border border-[var(--line)] bg-[var(--card)] p-7 shadow-2xl"><div className="flex items-start gap-4"><div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-[var(--danger)]"><Trash2 size={20}/></div><div><h3 className="text-2xl font-semibold">Delete “{deleteTarget.company_name}”?</h3><p className="mt-2 text-sm leading-6 text-[var(--muted-foreground)]">This permanently removes the project data.</p></div></div><label className="mt-6 block text-sm font-semibold">Type the project name<input value={confirmName} onChange={e=>setConfirmName(e.target.value)} className="platform-input mt-2"/></label><div className="mt-7 flex justify-end gap-3"><button onClick={()=>{setDeleteTarget(null);setConfirmName("")}} className="platform-btn">Cancel</button><button onClick={()=>void deleteProject()} disabled={busy||confirmName!==deleteTarget.company_name} className="platform-btn platform-btn-danger disabled:opacity-40">{busy?"Deleting…":"Delete project"}</button></div></div></div>}
   </div>
 }

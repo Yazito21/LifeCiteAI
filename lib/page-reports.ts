@@ -64,7 +64,7 @@ const rangeRows = (first: number, last: number) => Array.from({ length: last - f
 
 /* ------------------------------------------------------------------ Dashboard */
 
-export type DashboardCitation = { url: string; page_name: string | null; brand_name: string | null; frequency: number };
+export type DashboardCitation = { url: string; page_name: string | null; company_name: string | null; frequency: number };
 export type DashboardReportInput = ReportContext & {
   categories: string[]; // card order, "Overall" first
   metrics: DailyMetric[];
@@ -151,7 +151,7 @@ export async function buildDashboardReport(input: DashboardReportInput) {
     if (!list.length) { cites.note("No citations recorded for this category and period."); continue; }
     cites.table(
       [{ header: "No.", type: "int", align: "center" }, { header: "Page", type: "link" }, { header: "Page Name", type: "text" }, { header: "Company Name", type: "text" }, { header: "Citation Occurrences", type: "int" }],
-      list.map((c, i) => [i + 1, { text: c.url, hyperlink: c.url }, c.page_name, c.brand_name, c.frequency]),
+      list.map((c, i) => [i + 1, { text: c.url, hyperlink: c.url }, c.page_name, c.company_name, c.frequency]),
     );
   }
   return { buffer: await report.toBuffer(), filename: "lifewood-dashboard-" + safeFileName(input.projectName) + "-" + input.start + "-to-" + input.end + ".xlsx" };
@@ -259,10 +259,10 @@ export async function buildAnalyticsReport(input: AnalyticsReportInput) {
 
 /* ------------------------------------------------------------------ Citations */
 
-export type CitationPageRow = { url: string; page_name: string | null; brand_name: string | null; frequency: number };
+export type CitationPageRow = { url: string; page_name: string | null; company_name: string | null; frequency: number };
 export type CitationsReportInput = ReportContext & {
   categoryLabel: string; engineLabels: string[]; totalEngines: number;
-  brandPages: CitationPageRow[]; allPages: CitationPageRow[];
+  companyPages: CitationPageRow[]; allPages: CitationPageRow[];
 };
 
 export async function buildCitationsReport(input: CitationsReportInput) {
@@ -283,8 +283,8 @@ export async function buildCitationsReport(input: CitationsReportInput) {
   overview.table(
     [{ header: "Measure", type: "text" }, { header: "Value", type: "int" }],
     [
-      ["The company's pages cited", input.brandPages.length],
-      ["The company's citation occurrences", sum(input.brandPages)],
+      ["The company's pages cited", input.companyPages.length],
+      ["The company's citation occurrences", sum(input.companyPages)],
       ["All pages cited", input.allPages.length],
       ["All citation occurrences", sum(input.allPages)],
     ],
@@ -297,11 +297,11 @@ export async function buildCitationsReport(input: CitationsReportInput) {
     const sheet = report.addSheet(name, [8, 60, 42, 28, 20], { gridlines: true, tab: name === "All Cited Pages" ? "7A9C8B" : THEME.green });
     sheet.banner(heading, sub);
     const links = rows.length <= MAX_LINKS;
-    const t = sheet.table(pageColumns, rows.map((r, i) => [i + 1, links ? { text: r.url, hyperlink: r.url } : r.url, r.page_name, r.brand_name, r.frequency]), { autoFilter: true });
+    const t = sheet.table(pageColumns, rows.map((r, i) => [i + 1, links ? { text: r.url, hyperlink: r.url } : r.url, r.page_name, r.company_name, r.frequency]), { autoFilter: true });
     if (!rows.length) sheet.note("No citations recorded for these filters.");
     report.freeze(sheet, t.headerRow);
   };
-  pageSheet("The Company's Pages", "The Company's Pages", input.brandPages);
+  pageSheet("The Company's Pages", "The Company's Pages", input.companyPages);
   pageSheet("All Cited Pages", "All Cited Pages", input.allPages);
 
   return { buffer: await report.toBuffer(), filename: "lifewood-citations-" + safeFileName(input.projectName) + "-" + input.start + "-to-" + input.end + ".xlsx" };
@@ -310,7 +310,7 @@ export async function buildCitationsReport(input: CitationsReportInput) {
 /* ---------------------------------------------------------------- Leaderboards */
 
 export type LeaderboardRow = {
-  rank: number; brand_name: string; website: string | null; isTracked: boolean;
+  rank: number; company_name: string; website: string | null; isTracked: boolean;
   visibility_score: number; citations: number;
   previousRank: number | null; previousVisibility: number | null; previousCitations: number | null;
 };
@@ -359,7 +359,7 @@ export async function buildLeaderboardReport(input: LeaderboardReportInput) {
       { header: "Rank", type: "rank", align: "center" }, { header: "Company Name", type: "text" }, { header: "Website", type: "link" }, { header: "Visibility Score", type: "pct" },
       { header: "Citation Occurrences", type: "int" }, { header: "Previous Rank", type: "rank" }, { header: "Rank Change", type: "int" }, { header: "Previous Visibility Score", type: "pct" }, { header: "Previous Citation Occurrences", type: "int" },
     ],
-    input.rows.map((r, i) => [r.rank, r.brand_name + (r.isTracked ? " (the company)" : ""), r.website ? (links ? { text: r.website, hyperlink: r.website } : r.website) : null, r.visibility_score, r.citations,
+    input.rows.map((r, i) => [r.rank, r.company_name + (r.isTracked ? " (the company)" : ""), r.website ? (links ? { text: r.website, hyperlink: r.website } : r.website) : null, r.visibility_score, r.citations,
       r.previousRank, changes[i] === null ? (hasPrev ? "New" : null) : changes[i], r.previousVisibility, r.previousCitations]),
     { autoFilter: true, emphasizeRow: (_row, i) => input.rows[i].isTracked },
   );

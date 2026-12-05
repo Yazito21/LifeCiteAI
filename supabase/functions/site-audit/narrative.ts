@@ -14,7 +14,7 @@ export type Narrative = {
   fallback?: true;
 };
 
-export type NarrativeInput = { brand: string; facts: Record<string, unknown> };
+export type NarrativeInput = { company: string; facts: Record<string, unknown> };
 
 const MAX_EEAT_PAGES = 5;
 const MAX_EEAT_WORDS = 6000;
@@ -24,7 +24,7 @@ function invalid(): never {
   throw new Error("MODEL_JSON_INVALID");
 }
 
-export function eeatMessages(brand: string, pages: { url: string; text: string }[]): ChatMessage[] {
+export function eeatMessages(company: string, pages: { url: string; text: string }[]): ChatMessage[] {
   const chosen = pages.slice(0, MAX_EEAT_PAGES);
   const perPage = Math.floor(MAX_EEAT_WORDS / Math.max(1, chosen.length));
   const body = chosen.map((page) => `URL: ${page.url}\n${page.text.split(/\s+/).filter(Boolean).slice(0, perPage).join(" ")}`).join("\n\n");
@@ -37,7 +37,7 @@ export function eeatMessages(brand: string, pages: { url: string; text: string }
         '"authoritativeness":{"score":number,"evidence":string},"trustworthiness":{"score":number,"evidence":string}}. ' +
         "Each evidence is one short quote or observation from the pages (under 25 words).",
     },
-    { role: "user", content: `Company: ${brand}\n\n${body}` },
+    { role: "user", content: `Company: ${company}\n\n${body}` },
   ];
 }
 
@@ -77,7 +77,7 @@ export function narrativeMessages(input: NarrativeInput): ChatMessage[] {
           "kpiNotes are one short sentence each.",
       ].join("\n"),
     },
-    { role: "user", content: `Company: ${input.brand}\nFindings and measurements (JSON):\n${JSON.stringify(input.facts)}` },
+    { role: "user", content: `Company: ${input.company}\nFindings and measurements (JSON):\n${JSON.stringify(input.facts)}` },
   ];
 }
 
@@ -162,7 +162,7 @@ export function parseNarrative(text: string, allowed: Set<string>): Narrative {
 const FALLBACK_SOURCES: Record<PillarKey, string[]> = {
   website: ["technical", "seo", "schema"],
   knowledge: ["citability", "eeat"],
-  authority: ["brand"],
+  authority: ["company"],
   community: [],
   monitoring: ["platform"],
 };

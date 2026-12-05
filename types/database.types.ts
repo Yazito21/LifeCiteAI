@@ -16,7 +16,7 @@ export type Database = {
     Tables: {
       ai_responses: {
         Row: {
-          brand_name_snapshot: string | null
+          company_name_snapshot: string | null
           captured_at: string
           error_message: string | null
           id: string
@@ -33,7 +33,7 @@ export type Database = {
           tracking_location: string
         }
         Insert: {
-          brand_name_snapshot?: string | null
+          company_name_snapshot?: string | null
           captured_at?: string
           error_message?: string | null
           id?: string
@@ -50,7 +50,7 @@ export type Database = {
           tracking_location?: string
         }
         Update: {
-          brand_name_snapshot?: string | null
+          company_name_snapshot?: string | null
           captured_at?: string
           error_message?: string | null
           id?: string
@@ -83,7 +83,7 @@ export type Database = {
           },
         ]
       }
-      brand_registry: {
+      company_registry: {
         Row: {
           additional_websites: string[]
           aliases: string[]
@@ -91,7 +91,7 @@ export type Database = {
           created_at: string
           id: string
           is_active: boolean
-          is_tracked_brand: boolean
+          is_tracked_company: boolean
           normalized_key: string
           primary_website: string | null
           project_id: string
@@ -104,7 +104,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_active?: boolean
-          is_tracked_brand?: boolean
+          is_tracked_company?: boolean
           normalized_key: string
           primary_website?: string | null
           project_id: string
@@ -117,7 +117,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_active?: boolean
-          is_tracked_brand?: boolean
+          is_tracked_company?: boolean
           normalized_key?: string
           primary_website?: string | null
           project_id?: string
@@ -125,7 +125,7 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "brand_registry_project_id_fkey"
+            foreignKeyName: "company_registry_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
@@ -135,11 +135,11 @@ export type Database = {
       }
       citations: {
         Row: {
-          brand_name: string | null
+          company_name: string | null
           created_at: string
           frequency: number
           id: string
-          is_brand_related: boolean
+          is_company_related: boolean
           llm_provider: string | null
           metric_date: string
           page_name: string | null
@@ -150,11 +150,11 @@ export type Database = {
           url: string
         }
         Insert: {
-          brand_name?: string | null
+          company_name?: string | null
           created_at?: string
           frequency?: number
           id?: string
-          is_brand_related?: boolean
+          is_company_related?: boolean
           llm_provider?: string | null
           metric_date: string
           page_name?: string | null
@@ -165,11 +165,11 @@ export type Database = {
           url: string
         }
         Update: {
-          brand_name?: string | null
+          company_name?: string | null
           created_at?: string
           frequency?: number
           id?: string
-          is_brand_related?: boolean
+          is_company_related?: boolean
           llm_provider?: string | null
           metric_date?: string
           page_name?: string | null
@@ -198,7 +198,7 @@ export type Database = {
       }
       competitors: {
         Row: {
-          brand_name: string
+          company_name: string
           citation_count: number
           created_at: string
           id: string
@@ -211,7 +211,7 @@ export type Database = {
           website: string | null
         }
         Insert: {
-          brand_name: string
+          company_name: string
           citation_count?: number
           created_at?: string
           id?: string
@@ -224,7 +224,7 @@ export type Database = {
           website?: string | null
         }
         Update: {
-          brand_name?: string
+          company_name?: string
           citation_count?: number
           created_at?: string
           id?: string
@@ -300,7 +300,7 @@ export type Database = {
       direct_competitors: {
         Row: {
           aliases: string[]
-          brand_name: string
+          company_name: string
           created_at: string
           first_seen_date: string
           id: string
@@ -312,7 +312,7 @@ export type Database = {
         }
         Insert: {
           aliases?: string[]
-          brand_name: string
+          company_name: string
           created_at?: string
           first_seen_date: string
           id?: string
@@ -324,7 +324,7 @@ export type Database = {
         }
         Update: {
           aliases?: string[]
-          brand_name?: string
+          company_name?: string
           created_at?: string
           first_seen_date?: string
           id?: string
@@ -494,11 +494,11 @@ export type Database = {
       }
       projects: {
         Row: {
-          brand_description: string | null
-          brand_domains: string[]
-          brand_logo_url: string | null
-          brand_name: string
-          brand_terms: string[]
+          company_description: string | null
+          company_domains: string[]
+          company_logo_url: string | null
+          company_name: string
+          company_terms: string[]
           created_at: string
           created_by: string | null
           id: string
@@ -508,11 +508,11 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          brand_description?: string | null
-          brand_domains?: string[]
-          brand_logo_url?: string | null
-          brand_name: string
-          brand_terms?: string[]
+          company_description?: string | null
+          company_domains?: string[]
+          company_logo_url?: string | null
+          company_name: string
+          company_terms?: string[]
           created_at?: string
           created_by?: string | null
           id?: string
@@ -522,11 +522,11 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          brand_description?: string | null
-          brand_domains?: string[]
-          brand_logo_url?: string | null
-          brand_name?: string
-          brand_terms?: string[]
+          company_description?: string | null
+          company_domains?: string[]
+          company_logo_url?: string | null
+          company_name?: string
+          company_terms?: string[]
           created_at?: string
           created_by?: string | null
           id?: string
@@ -581,9 +581,9 @@ export type Database = {
           },
         ]
       }
-      response_brand_evidence: {
+      response_company_evidence: {
         Row: {
-          brand_id: string
+          company_id: string
           confidence: string
           created_at: string
           evidence_text: string | null
@@ -597,7 +597,7 @@ export type Database = {
           category: string
         }
         Insert: {
-          brand_id: string
+          company_id: string
           confidence?: string
           created_at?: string
           evidence_text?: string | null
@@ -611,7 +611,7 @@ export type Database = {
           category: string
         }
         Update: {
-          brand_id?: string
+          company_id?: string
           confidence?: string
           created_at?: string
           evidence_text?: string | null
@@ -626,21 +626,21 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "response_brand_evidence_brand_id_fkey"
-            columns: ["brand_id"]
+            foreignKeyName: "response_company_evidence_company_id_fkey"
+            columns: ["company_id"]
             isOneToOne: false
-            referencedRelation: "brand_registry"
+            referencedRelation: "company_registry"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "response_brand_evidence_project_id_fkey"
+            foreignKeyName: "response_company_evidence_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "response_brand_evidence_response_id_fkey"
+            foreignKeyName: "response_company_evidence_response_id_fkey"
             columns: ["response_id"]
             isOneToOne: false
             referencedRelation: "ai_responses"
@@ -648,10 +648,10 @@ export type Database = {
           },
         ]
       }
-      category_brand_assignments: {
+      category_company_assignments: {
         Row: {
           aliases: string[]
-          brand_id: string
+          company_id: string
           created_at: string
           include_in_metrics: boolean
           notes: string | null
@@ -663,7 +663,7 @@ export type Database = {
         }
         Insert: {
           aliases?: string[]
-          brand_id: string
+          company_id: string
           created_at?: string
           include_in_metrics?: boolean
           notes?: string | null
@@ -675,7 +675,7 @@ export type Database = {
         }
         Update: {
           aliases?: string[]
-          brand_id?: string
+          company_id?: string
           created_at?: string
           include_in_metrics?: boolean
           notes?: string | null
@@ -687,14 +687,14 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "category_brand_assignments_brand_id_fkey"
-            columns: ["brand_id"]
+            foreignKeyName: "category_company_assignments_company_id_fkey"
+            columns: ["company_id"]
             isOneToOne: false
-            referencedRelation: "brand_registry"
+            referencedRelation: "company_registry"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "category_brand_assignments_project_id_fkey"
+            foreignKeyName: "category_company_assignments_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
@@ -702,10 +702,10 @@ export type Database = {
           },
         ]
       }
-      category_brand_observations: {
+      category_company_observations: {
         Row: {
           average_position: number | null
-          brand_id: string
+          company_id: string
           citation_count: number
           created_at: string
           llm_provider: string
@@ -719,7 +719,7 @@ export type Database = {
         }
         Insert: {
           average_position?: number | null
-          brand_id: string
+          company_id: string
           citation_count?: number
           created_at?: string
           llm_provider?: string
@@ -733,7 +733,7 @@ export type Database = {
         }
         Update: {
           average_position?: number | null
-          brand_id?: string
+          company_id?: string
           citation_count?: number
           created_at?: string
           llm_provider?: string
@@ -747,14 +747,14 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "category_brand_observations_brand_id_fkey"
-            columns: ["brand_id"]
+            foreignKeyName: "category_company_observations_company_id_fkey"
+            columns: ["company_id"]
             isOneToOne: false
-            referencedRelation: "brand_registry"
+            referencedRelation: "company_registry"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "category_brand_observations_project_id_fkey"
+            foreignKeyName: "category_company_observations_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
@@ -1125,7 +1125,7 @@ export type Database = {
       }
       get_cumulative_citations: {
         Args: {
-          p_brand_related_only?: boolean
+          p_company_related_only?: boolean
           p_end_date: string
           p_engines?: string[]
           p_project_id: string
@@ -1134,7 +1134,7 @@ export type Database = {
           p_tracking_location?: string
         }
         Returns: {
-          brand_name: string
+          company_name: string
           frequency: number
           page_name: string
           url: string
@@ -1150,7 +1150,7 @@ export type Database = {
           p_tracking_location?: string
         }
         Returns: {
-          brand_name: string
+          company_name: string
           citations: number
           visibility_score: number
           website: string
