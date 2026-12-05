@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import {
   Activity, ArrowLeft, BarChart3, BookOpen, LayoutDashboard,
-  Menu, Settings, ShieldCheck, UsersRound, X, FlaskConical, MessageSquareText, Trophy, FileText,
+  Menu, Settings, ShieldCheck, UsersRound, X, FlaskConical, MessageSquareText, Trophy, FileText, Swords,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { LanguageToggle, ThemeToggle } from "@/components/language-provider";
@@ -26,6 +26,7 @@ const baseNav = [
   ["Analytics", "/analytics", BarChart3],
   ["Citations", "/citations", BookOpen],
   ["Leaderboards", "/competitors", Trophy],
+  ["Competitors", "/manage-competitors", Swords],
   ["Prompts", "/prompts", Activity],
   ["Responses", "/responses", MessageSquareText],
   ["Samples", "/samples", FlaskConical],
