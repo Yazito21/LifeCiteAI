@@ -71,7 +71,8 @@ jobs:
             supabase/migrations/20261204220000_overall_rank_all_answers.sql \
             supabase/migrations/20261205100000_response_categories.sql \
             supabase/migrations/20261205200000_project_data_notes.sql \
-            supabase/migrations/20261205300000_remove_third_party_mentions.sql
+            supabase/migrations/20261205300000_remove_third_party_mentions.sql \
+            supabase/migrations/20261205400000_competitors_page.sql
           do
             echo "Applying $migration"
             psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$migration"
@@ -124,6 +125,12 @@ jobs:
           psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
             -v ON_ERROR_STOP=1 \
             -f supabase/tests/project_data_notes_behaviour.sql
+
+      - name: Run Competitors page behavioural test
+        run: |
+          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
+            -v ON_ERROR_STOP=1 \
+            -f supabase/tests/competitors_page_behaviour.sql
 
       - name: Run synthetic candidate validation behavioural tests
         run: |

@@ -6,8 +6,9 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { LanguageToggle, ThemeToggle } from "@/components/language-provider";
 import { rankDisplay, type RankDisplay } from "@/lib/rank-snapshot";
-import { DEFAULT_CATEGORY, parseCategoryList, resolveProjectCategories, trackedBrandRows } from "@/lib/project-setup";
-import { downloadBrandTemplate, parseBrandWorkbook, saveProjectBrandRegistry, validateBrandRows, type BrandImportRow } from "@/lib/brand-registry";
+import { DEFAULT_CATEGORY, parseCategoryList, resolveProjectCategories } from "@/lib/project-setup";
+import { normaliseWebsite } from "@/lib/brand-registry";
+import { downloadCompetitorTemplate, parseCompetitorRows, readCompetitorSheet, type CompetitorInput } from "@/lib/competitors";
 
 type Project={id:string;brand_name:string;brand_description:string|null;brand_logo_url:string|null;tracking_market:string};
 
@@ -24,8 +25,6 @@ export default function ProjectsPage(){
   const [trackedWebsite,setTrackedWebsite]=useState("");
   const [categoriesText,setCategoriesText]=useState("");
   const [brandFile,setBrandFile]=useState<File|null>(null);
-  const [brandRows,setBrandRows]=useState<BrandImportRow[]>([]);
-  const [fileCategories,setFileCategories]=useState<string[]>([]);
   const [fileMessage,setFileMessage]=useState("");
   const [busy,setBusy]=useState(false);
   const [deleteTarget,setDeleteTarget]=useState<Project|null>(null);
@@ -56,45 +55,33 @@ export default function ProjectsPage(){
   const canCreate=role==="superadmin"||role==="admin";
 
   function currentCategories(){return parseCategoryList(categoriesText)}
+  /** The categories to create and the competitors in the optional file, checked against the typed details. */
+  async function readSetup(file:File|null){
+    const raw=file?readCompetitorSheet(await file.arrayBuffer()):[];
+    const fileCategories=[...new Set(raw.filter(row=>String(row.Brand??"").trim()).map(row=>String(row.Category??"").trim()).filter(Boolean))];
+    const categories=resolveProjectCategories(currentCategories(),fileCategories);
+    const own={name:brandName.trim(),domains:trackedWebsite.trim()?[trackedWebsite.trim()]:[],terms:[]};
+    const parsed=file?parseCompetitorRows(raw,categories,own,[]):{rows:[] as CompetitorInput[],problems:[] as string[]};
+    return {categories,competitors:parsed.rows,problems:parsed.problems};
+  }
   async function handleBrandFile(file:File|null){
-    setBrandFile(file);setBrandRows([]);setFileCategories([]);setFileMessage("");setError("");
+    setBrandFile(file);setFileMessage("");setError("");
     if(!file)return;
     try{
-      const parsed=parseBrandWorkbook(await file.arrayBuffer());
-      setBrandRows(parsed.rows);setFileCategories(parsed.categories);
-      const typed=currentCategories();
-      const categories=resolveProjectCategories(typed,parsed.categories);
-      const errors=validateBrandRows(parsed.rows,categories,brandName);
-      const workbookCategories=new Set(parsed.categories);
-      if(typed.length&&(typed.some(category=>!workbookCategories.has(category))||parsed.categories.some(category=>!typed.includes(category)))){
-        errors.unshift("The workbook Categories sheet must match the categories entered above, or leave the categories box empty to use the workbook's categories.");
-      }
-      setFileMessage(errors.length?errors.slice(0,5).join(" "):`Validated ${parsed.rows.length} brand-category rows across ${categories.length} categories.`);
-      if(errors.length)setError(errors.join("\\n"));
+      const setup=await readSetup(file);
+      setFileMessage(setup.problems.length?setup.problems.slice(0,5).join(" "):`Validated ${setup.competitors.length} competitor rows across ${setup.categories.length} categories.`);
     }catch(e){setError(e instanceof Error?e.message:"Unable to read this Excel workbook.");}
   }
   async function createProject(){
     if(!brandName.trim())return;
-    const typed=currentCategories();
-    let categories:string[];
-    let registryRows:BrandImportRow[];
-    if(brandFile){
-      let parsed:{categories:string[];rows:BrandImportRow[]};
-      try{parsed=parseBrandWorkbook(await brandFile.arrayBuffer())}catch(e){setError(e instanceof Error?e.message:"Unable to read the Excel workbook.");return;}
-      categories=resolveProjectCategories(typed,parsed.categories);
-      const validation=validateBrandRows(parsed.rows,categories,brandName);
-      if(typed.length&&(typed.some(category=>!parsed.categories.includes(category))||parsed.categories.some(category=>!typed.includes(category))))validation.unshift("The workbook Categories sheet must match the categories entered above, or leave the categories box empty to use the workbook's categories.");
-      if(validation.length){setError(validation.join("\\n"));setFileMessage("The registry has validation errors. Fix them in Excel and upload the workbook again.");return;}
-      registryRows=parsed.rows;
-    } else {
-      // No workbook: the tracked brand alone in each category. Competitors can be added later in Settings.
-      categories=resolveProjectCategories(typed,[]);
-      registryRows=trackedBrandRows(categories,brandName.trim(),trackedWebsite.trim());
-    }
+    let setup:{categories:string[];competitors:CompetitorInput[];problems:string[]};
+    try{setup=await readSetup(brandFile)}catch(e){setError(e instanceof Error?e.message:"Unable to read the Excel workbook.");return;}
+    if(setup.problems.length){setError(setup.problems.slice(0,8).join(" "));setFileMessage("The competitor file has errors. Fix them in Excel and upload it again.");return;}
+    const categories=setup.categories;
     setBusy(true);setError("");
     const {data:{user}}=await supabase.auth.getUser();
     if(!user){router.replace("/login");return}
-    const normalizedWebsite=trackedWebsite.trim();
+    const normalizedWebsite=normaliseWebsite(trackedWebsite);
     const {data:project,error:projectError}=await supabase.from("projects").insert({
       brand_name:brandName.trim(),brand_description:description.trim()||null,
       brand_domains:normalizedWebsite?[normalizedWebsite]:[],brand_terms:[],categories,created_by:user.id
@@ -103,14 +90,16 @@ export default function ProjectsPage(){
     const memberRole=role==="superadmin"?"superadmin":"admin";
     const {error:memberError}=await supabase.from("project_members").insert({project_id:project.id,user_id:user.id,role:memberRole});
     if(memberError){await supabase.from("projects").delete().eq("id",project.id);setError(memberError.message);setBusy(false);return}
-    try{
-      await saveProjectBrandRegistry(supabase,project.id,brandName.trim(),categories,registryRows,normalizedWebsite);
-    }catch(e){
+    // The tracked brand is listed in every category first; competitors from the file are added after.
+    const {error:setupError}=await supabase.rpc("save_visibility_config",{p_project_id:project.id,p_domains:normalizedWebsite?[normalizedWebsite]:[],p_terms:[],p_categories:categories});
+    const {error:competitorError}=!setupError&&setup.competitors.length?await supabase.rpc("save_competitors",{p_project_id:project.id,p_rows:setup.competitors}):{error:null};
+    const failure=setupError??competitorError;
+    if(failure){
       await supabase.from("projects").delete().eq("id",project.id);
-      setError("Project setup failed and the incomplete project was removed: "+(e instanceof Error?e.message:"Unable to save the brand registry."));
+      setError("Project setup failed and the incomplete project was removed: "+failure.message);
       setBusy(false);return;
     }
-    setBrandName("");setDescription("");setTrackedWebsite("");setCategoriesText("");setBrandFile(null);setBrandRows([]);setFileCategories([]);setFileMessage("");setCreating(false);setBusy(false);
+    setBrandName("");setDescription("");setTrackedWebsite("");setCategoriesText("");setBrandFile(null);setFileMessage("");setCreating(false);setBusy(false);
     router.push("/platform/"+project.id+"/prompts?assistant=1");
   }
 
@@ -183,7 +172,7 @@ export default function ProjectsPage(){
     {creating&&<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-5" onMouseDown={e=>{if(e.currentTarget===e.target)setCreating(false)}}>
       <form onSubmit={e=>{e.preventDefault();void createProject()}} className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[var(--line)] bg-[var(--card)] p-7 shadow-2xl">
         <div className="flex items-start justify-between gap-4"><div><p className="page-eyebrow">Workspace</p><h3 className="mt-1 text-2xl font-semibold">Create project</h3><p className="mt-2 text-sm text-[var(--muted-foreground)]">Add the client company name and an optional summary.</p></div><button type="button" onClick={()=>setCreating(false)} className="platform-btn px-3"><X size={18}/></button></div>
-        <div className="mt-6 space-y-5"><label className="block text-sm font-semibold">Tracked brand name<input value={brandName} onChange={e=>setBrandName(e.target.value)} placeholder="e.g. Lifewood" className="platform-input mt-2"/></label><label className="block text-sm font-semibold">Tracked brand primary website<input value={trackedWebsite} onChange={e=>setTrackedWebsite(e.target.value)} placeholder="e.g. lifewood.com" className="platform-input mt-2"/></label><label className="block text-sm font-semibold">Company summary <span className="font-normal text-[var(--muted-foreground)]">(optional)</span><textarea value={description} onChange={e=>setDescription(e.target.value)} rows={3} placeholder="Briefly describe the company and its services." className="platform-input mt-2 resize-y leading-6"/></label><label className="block text-sm font-semibold">Tracking categories <span className="font-normal text-[var(--muted-foreground)]">(optional · separate with commas or new lines)</span><textarea value={categoriesText} onChange={e=>setCategoriesText(e.target.value)} rows={3} placeholder="e.g. EHR software, Medical billing" className="platform-input mt-2 resize-y leading-6"/><span className="mt-1.5 block text-xs font-normal text-[var(--muted-foreground)]">Leave empty to use the workbook&apos;s categories, or a single &quot;{DEFAULT_CATEGORY}&quot; category. You can add categories later in Settings.</span></label><div className="rounded-2xl border border-[var(--line)] bg-[var(--soft)] p-4"><div className="flex items-start gap-3"><FileSpreadsheet size={20} className="mt-0.5 shrink-0 text-[var(--primary)]"/><div className="min-w-0 flex-1"><h4 className="text-sm font-semibold">Competitor registry workbook <span className="font-normal text-[var(--muted-foreground)]">(optional)</span></h4><p className="mt-1 text-xs leading-5 text-[var(--muted-foreground)]">Upload one Excel workbook with Categories and Brands sheets to add up to 99 competitors per category. You can skip this and add competitors later in Settings; ranks become meaningful once competitors are added.</p><div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={()=>downloadBrandTemplate(resolveProjectCategories(currentCategories(),[]),brandName.trim()||"Tracked Brand",trackedWebsite)} className="platform-btn text-xs disabled:opacity-40"><Download size={14}/>Download Excel template</button><label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-semibold"><Upload size={14}/>{brandFile?brandFile.name:"Upload completed workbook"}<input type="file" accept=".xlsx,.xls,.csv" className="sr-only" onChange={e=>{void handleBrandFile(e.target.files?.[0]??null);e.currentTarget.value="";}}/></label></div>{fileMessage&&<p className={`mt-3 text-xs ${fileMessage.startsWith("Validated")?"text-emerald-700":"text-amber-700"}`}>{fileMessage}</p>}</div></div></div></div>
+        <div className="mt-6 space-y-5"><label className="block text-sm font-semibold">Tracked brand name<input value={brandName} onChange={e=>setBrandName(e.target.value)} placeholder="e.g. Lifewood" className="platform-input mt-2"/></label><label className="block text-sm font-semibold">Tracked brand primary website<input value={trackedWebsite} onChange={e=>setTrackedWebsite(e.target.value)} placeholder="e.g. lifewood.com" className="platform-input mt-2"/></label><label className="block text-sm font-semibold">Company summary <span className="font-normal text-[var(--muted-foreground)]">(optional)</span><textarea value={description} onChange={e=>setDescription(e.target.value)} rows={3} placeholder="Briefly describe the company and its services." className="platform-input mt-2 resize-y leading-6"/></label><label className="block text-sm font-semibold">Tracking categories <span className="font-normal text-[var(--muted-foreground)]">(optional · separate with commas or new lines)</span><textarea value={categoriesText} onChange={e=>setCategoriesText(e.target.value)} rows={3} placeholder="e.g. EHR software, Medical billing" className="platform-input mt-2 resize-y leading-6"/><span className="mt-1.5 block text-xs font-normal text-[var(--muted-foreground)]">Leave empty to use the competitor file&apos;s categories, or a single &quot;{DEFAULT_CATEGORY}&quot; category. You can add categories later in Settings.</span></label><div className="rounded-2xl border border-[var(--line)] bg-[var(--soft)] p-4"><div className="flex items-start gap-3"><FileSpreadsheet size={20} className="mt-0.5 shrink-0 text-[var(--primary)]"/><div className="min-w-0 flex-1"><h4 className="text-sm font-semibold">Competitor file <span className="font-normal text-[var(--muted-foreground)]">(optional)</span></h4><p className="mt-1 text-xs leading-5 text-[var(--muted-foreground)]">Upload an Excel file of competitors only, up to 99 per category. You can skip this and add them later on the Competitors page; ranks become meaningful once competitors are added.</p><div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={()=>downloadCompetitorTemplate(resolveProjectCategories(currentCategories(),[]))} className="platform-btn text-xs disabled:opacity-40"><Download size={14}/>Download Excel template</button><label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-semibold"><Upload size={14}/>{brandFile?brandFile.name:"Upload completed file"}<input type="file" accept=".xlsx,.xls,.csv" className="sr-only" onChange={e=>{void handleBrandFile(e.target.files?.[0]??null);e.currentTarget.value="";}}/></label></div>{fileMessage&&<p className={`mt-3 text-xs ${fileMessage.startsWith("Validated")?"text-emerald-700":"text-amber-700"}`}>{fileMessage}</p>}</div></div></div></div>
         <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"><button type="button" onClick={()=>setCreating(false)} className="platform-btn">Cancel</button><button disabled={busy||!brandName.trim()} className="platform-btn platform-btn-primary disabled:opacity-50">{busy?"Creating…":"Create project"}</button></div>
       </form>
     </div>}

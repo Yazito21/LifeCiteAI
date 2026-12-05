@@ -8,36 +8,45 @@ import { usePlatformLanguage } from "@/components/language-provider";
 type Job = {
   id: string;
   status: "queued" | "running" | "completed" | "failed";
-  reason: string;
   requested_at: string;
+  started_at: string | null;
   completed_at: string | null;
   error_message: string | null;
-  summary: { competitors?: number; overall_days?: number; units_finalized?: number; slices_backfilled?: number; units_blocked?: unknown[] } | null;
+  summary: { competitors?: number; units_finalized?: number } | null;
 };
 
 function when(value: string | null, language: "en" | "zh") {
   return value ? new Date(value).toLocaleString(language === "zh" ? "zh-CN" : "en-MY") : "N/A";
 }
 
-/** Shows whether historical competitor statistics are current for the saved competitor list. */
-export function CompetitorRecomputeStatus({ projectId, canRequest }: { projectId: string; canRequest: boolean }) {
+/** Shows whether past results reflect the saved competitor list, and recalculates them on request. */
+export function CompetitorRecomputeStatus({ projectId, canRequest, version }: { projectId: string; canRequest: boolean; version: number }) {
   const [job, setJob] = useState<Job | null>(null);
+  const [outdated, setOutdated] = useState(false);
+  const [changedAt, setChangedAt] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const { language } = usePlatformLanguage();
 
   const load = useCallback(async () => {
-    const { data } = await supabase.from("competitor_recompute_jobs")
-      .select("id,status,reason,requested_at,completed_at,error_message,summary")
-      .eq("project_id", projectId).order("requested_at", { ascending: false }).limit(1);
-    setJob((data?.[0] as Job | undefined) ?? null);
+    const columns = "id,status,requested_at,started_at,completed_at,error_message,summary";
+    const [{ data: latest }, { data: done }, { data: project }] = await Promise.all([
+      supabase.from("competitor_recompute_jobs").select(columns).eq("project_id", projectId).order("requested_at", { ascending: false }).limit(1),
+      supabase.from("competitor_recompute_jobs").select("started_at").eq("project_id", projectId).eq("status", "completed").order("started_at", { ascending: false }).limit(1),
+      supabase.from("projects").select("competitors_changed_at").eq("id", projectId).single(),
+    ]);
+    const changed = (project?.competitors_changed_at as string | null | undefined) ?? null;
+    const covered = (done?.[0]?.started_at as string | undefined) ?? null;
+    setJob((latest?.[0] as Job | undefined) ?? null);
+    setChangedAt(changed);
+    setOutdated(Boolean(changed && (!covered || Date.parse(changed) > Date.parse(covered))));
   }, [projectId]);
 
   useEffect(() => {
     void load();
     const timer = window.setInterval(() => { void load(); }, 10000);
     return () => window.clearInterval(timer);
-  }, [load]);
+  }, [load, version]);
 
   async function request() {
     setBusy(true); setMessage("");
@@ -48,30 +57,33 @@ export function CompetitorRecomputeStatus({ projectId, canRequest }: { projectId
   }
 
   const active = job?.status === "queued" || job?.status === "running";
+  const failed = job?.status === "failed";
+  const pending = !active && !failed && outdated;
   return (
-    <div className="mt-4 rounded-xl border border-[var(--line)] bg-[var(--card)] px-4 py-3 text-xs">
+    <section className={"mt-6 platform-card p-5 text-sm " + (pending ? "border-amber-400" : "")}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-semibold">Historical competitor statistics</p>
+          <h3 className="text-lg font-semibold">Historical competitor statistics</h3>
           <p className="mt-1 text-[var(--muted-foreground)]">
-            When the competitor list changes, visibility, rank and citation statistics are recalculated for every tracked day from the stored raw responses.
+            Changing the list does not recalculate past results. When you have finished editing, press Recalculate now to update visibility, rank and citation statistics for every tracked day.
           </p>
         </div>
         {canRequest && (
-          <button type="button" onClick={() => void request()} disabled={busy || active} className="inline-flex items-center gap-2 platform-btn text-xs disabled:opacity-50">
-            <RefreshCw size={14} className={active ? "animate-spin" : ""} />Recalculate now
+          <button type="button" onClick={() => void request()} disabled={busy || active} className={"inline-flex items-center gap-2 platform-btn disabled:opacity-50 " + (pending ? "platform-btn-primary" : "")}>
+            <RefreshCw size={15} className={active ? "animate-spin" : ""} />Recalculate now
           </button>
         )}
       </div>
-      <p className={"mt-2 font-medium " + (job?.status === "failed" ? "text-red-700" : active ? "text-amber-700" : "text-emerald-700")}>
-        {!job && "No recalculation has run for this project yet."}
+      <p role="status" className={"mt-3 font-medium " + (failed ? "text-red-700" : active || pending ? "text-amber-700" : "text-emerald-700")}>
+        {pending && "The competitor list changed on " + when(changedAt, language) + ". Past results have not been recalculated yet."}
+        {!pending && !job && "No recalculation has run for this project yet."}
         {job?.status === "queued" && "Queued on " + when(job.requested_at, language) + ". It will start with the next scheduled run."}
         {job?.status === "running" && "Recalculating since " + when(job.requested_at, language) + "…"}
-        {job?.status === "completed" && "Up to date. Last recalculated on " + when(job.completed_at, language) +
+        {!pending && job?.status === "completed" && "Up to date. Last recalculated on " + when(job.completed_at, language) +
           (job.summary?.competitors != null ? " (" + job.summary.competitors + " competitors, " + (job.summary.units_finalized ?? 0) + " category-days)" : "") + "."}
-        {job?.status === "failed" && "Last recalculation failed: " + (job.error_message ?? "unknown error") + ". Use Recalculate now to retry."}
+        {failed && "Last recalculation failed: " + (job?.error_message ?? "unknown error") + ". Use Recalculate now to retry."}
       </p>
       {message && <p className="mt-1 text-[var(--muted-foreground)]">{message}</p>}
-    </div>
+    </section>
   );
 }

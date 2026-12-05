@@ -1995,6 +1995,37 @@ Object.assign(zh, {
   "Visibility Score": "可见度得分"
 });
 
+Object.assign(zh, {
+  "Competitor library": "竞争对手库",
+  "These are the brands your own brand is compared against in each category. Search or filter to find a competitor, and tick the boxes to pick several at once. If you have edit access, you can add, edit, remove or bulk upload competitors, up to 99 in each category.": "这些是在各类别中与您品牌进行比较的品牌。您可以搜索或筛选竞争对手，并勾选复选框一次选择多个。如果您有编辑权限，可以添加、编辑、移除或批量上传竞争对手，每个类别最多 99 个。",
+  "All competitors": "全部竞争对手",
+  "Aliases": "别名",
+  "Other Websites": "其他网站",
+  "Brand name": "品牌名称",
+  "Edit competitor": "编辑竞争对手",
+  "Other websites": "其他网站",
+  "(optional, one per line)": "（选填，每行一个）",
+  "e.g. example.com": "例如 example.com",
+  "Changes to the name, websites and aliases apply in every category this competitor belongs to.": "名称、网站和别名的修改会应用于该竞争对手所属的所有类别。",
+  "Select all filtered competitors": "选择所有筛选出的竞争对手",
+  "Filter competitors by category": "按类别筛选竞争对手",
+  "Close competitor dialog": "关闭竞争对手窗口",
+  "Remove selected": "移除所选",
+  "Confirm competitor removal": "确认移除竞争对手",
+  "Removing…": "正在移除…",
+  "Changing the list does not recalculate past results. When you have finished editing, press Recalculate now to update visibility, rank and citation statistics for every tracked day.": "修改名单不会重新计算历史结果。编辑完成后，请点击「立即重新计算」，以更新每个追踪日期的可见度、排名和引用统计。",
+  "No recalculation has run for this project yet.": "此项目尚未进行过重新计算。",
+  "Recalculation queued. It starts within about a minute.": "重新计算已排队，约一分钟内开始。",
+  "Save Visibility Settings": "保存可见度设置",
+  "Manage your own brand's domains, mention terms and categories used to track visibility.": "管理用于追踪可见度的自有品牌域名、提及词和类别。",
+  "Add or remove categories, then press Save Visibility Settings below.": "添加或删除类别后，请点击下方的「保存可见度设置」。",
+  "Keep at least one tracking category.": "请至少保留一个追踪类别。",
+  "Set up and look after your project here. Project Settings holds the brand details, categories and tracking location, AI Answer Engine Connections holds the API keys and model selection for each engine, Platform Settings changes how the platform looks, and Account Settings is for your own login details. Change what you need, then press the save button in that section.": "在此设置和管理您的项目。项目设置包含品牌资料、类别和追踪地区；AI 回答引擎连接包含各引擎的 API 密钥和模型选择；平台设置用于调整平台外观；账户设置用于管理您的登录资料。修改所需内容后，请点击该部分的保存按钮。",
+  "Competitor file": "竞争对手文件",
+  "Upload an Excel file of competitors only, up to 99 per category. You can skip this and add them later on the Competitors page; ranks become meaningful once competitors are added.": "上传仅包含竞争对手的 Excel 文件，每个类别最多 99 个。您也可以跳过，稍后在「竞争对手」页面添加；添加竞争对手后排名才有参考意义。",
+  "Upload completed file": "上传填写好的文件",
+});
+
 const originalText = new WeakMap<Text, { original: string; translated: string }>();
 const originalAttributes = new WeakMap<Element, Map<string, { original: string; translated: string }>>();
 
@@ -2014,7 +2045,7 @@ function translateString(value: string) {
     const category = zh[categoryMetric[1]] ?? categoryMetric[1];
     translated = category + (categoryMetric[2] === "Score" ? " 每日可见度得分" : " 每日可见度排名");
   } else {
-    const showAll = key.match(/^Show all ([\d,]+) (pages|websites|entries|prompts)$/i);
+    const showAll = key.match(/^Show all ([\d,]+) (pages|websites|entries|prompts|competitors)$/i);
     const showing = key.match(/^Showing ([\d,]+) to ([\d,]+) of ([\d,]+) (pages|websites|entries|prompts)$/i);
     const showingSimple = key.match(/^Showing ([\d,]+) of ([\d,]+) (pages|websites|entries|prompts)$/i);
     const selectedCount = key.match(/^(\d+) of (\d+) selected$/i);
@@ -2028,12 +2059,16 @@ function translateString(value: string) {
     const addedPrompts = key.match(/^(\d+) prompts? added to the library\.$/);
     const slotWarning = key.match(/^Only (\d+) slots? left\. Untick (\d+)\.$/);
     const addSelected = key.match(/^Add selected \((\d+)\)$/);
+    const competitorRows = key.match(/^One row for each competitor in each category\. Showing (\d+) of (\d+)\.$/);
+    const competitorsSelected = key.match(/^(\d+) competitors? selected$/);
+    const listChanged = key.match(/^The competitor list changed on (.+)\. Past results have not been recalculated yet\.$/);
+    const validatedCompetitors = key.match(/^Validated (\d+) competitor rows across (\d+) categories\.$/);
     const setupFailure = key.match(/^Project setup failed and the incomplete project was removed: (.+)$/);
     const queuedStatus = key.match(/^Queued on (.+)\. It will start with the next scheduled run\.$/);
     const runningStatus = key.match(/^Recalculating since (.+)…$/);
     const completedStatus = key.match(/^Up to date\. Last recalculated on (.+?)( \((\d+) competitors, (\d+) category-days\))?\.$/);
     const failedStatus = key.match(/^Last recalculation failed: (.+)\. Use Recalculate now to retry\.$/);
-    if (showAll) translated = "显示全部 " + showAll[1] + " " + ({pages:"个页面",websites:"个网站",entries:"条记录",prompts:"条提示词"} as Record<string,string>)[showAll[2].toLowerCase()];
+    if (showAll) translated = "显示全部 " + showAll[1] + " " + ({pages:"个页面",websites:"个网站",entries:"条记录",prompts:"条提示词",competitors:"个竞争对手"} as Record<string,string>)[showAll[2].toLowerCase()];
     else if (showing) translated = "正在显示 " + showing[1] + " 至 " + showing[2] + " 条，共 " + showing[3] + " " + ({pages:"个页面",websites:"个网站",entries:"条记录",prompts:"条提示词"} as Record<string,string>)[showing[4].toLowerCase()];
     else if (showingSimple) translated = "正在显示 " + showingSimple[1] + " / " + showingSimple[2] + " " + ({pages:"个页面",websites:"个网站",entries:"条记录",prompts:"条提示词"} as Record<string,string>)[showingSimple[3].toLowerCase()];
     else if (selectedCount) translated = "已选择 " + selectedCount[1] + " / " + selectedCount[2] + " 项";
@@ -2047,6 +2082,10 @@ function translateString(value: string) {
     else if (addedPrompts) translated = "已将 " + addedPrompts[1] + " 条提示词添加到提示词库。";
     else if (slotWarning) translated = "仅剩 " + slotWarning[1] + " 个名额。请取消勾选 " + slotWarning[2] + " 条提示词。";
     else if (addSelected) translated = "添加所选（" + addSelected[1] + "）";
+    else if (competitorRows) translated = "每个类别中的每个竞争对手占一行。当前显示 " + competitorRows[1] + " / " + competitorRows[2] + " 条。";
+    else if (competitorsSelected) translated = "已选择 " + competitorsSelected[1] + " 个竞争对手";
+    else if (listChanged) translated = "竞争对手名单已于 " + listChanged[1] + " 更改。历史结果尚未重新计算。";
+    else if (validatedCompetitors) translated = "已验证 " + validatedCompetitors[1] + " 条竞争对手记录，涵盖 " + validatedCompetitors[2] + " 个类别。";
     else if (setupFailure) translated = "项目设置失败，未完成的项目已被移除：" + setupFailure[1];
     else if (queuedStatus) translated = "排队时间：" + queuedStatus[1] + "。将在下一次计划运行时开始。";
     else if (runningStatus) translated = "开始重新计算时间：" + runningStatus[1] + "……";
