@@ -274,7 +274,7 @@ export default function ResponsesPage() {
                       </span>
                       <span className="mt-1 block text-xs text-[var(--muted-foreground)]">
                         {group.responses.length} engine response{group.responses.length === 1 ? "" : "s"} across {byDate.size} date{byDate.size === 1 ? "" : "s"}
-                        {group.mentionStatus !== "unknown" ? " · " + group.mentionedEngineCount + "/" + group.availableEngineCount + " engines mentioned the tracked brand" : ""}
+                        {group.mentionStatus !== "unknown" ? " · " + group.mentionedEngineCount + "/" + group.availableEngineCount + " engines mentioned the company" : ""}
                       </span>
                     </span>
                     <span className="shrink-0 text-xs text-[var(--muted-foreground)]">{isOpen ? "Collapse prompt" : "Expand prompt"}</span>
