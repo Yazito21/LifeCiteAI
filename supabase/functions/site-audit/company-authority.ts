@@ -87,7 +87,7 @@ export async function lookupWikidata(company: string, deps: Deps = {}): Promise<
 
 const plus = (text: string) => encodeURIComponent(text).replace(/%20/g, "+");
 
-/** Search links for platforms that cannot be checked automatically (as company_scanner.py builds them). */
+/** Search links for platforms that cannot be checked automatically (as the geo-seo-claude scanner builds them). */
 export function manualCheckLinks(company: string): { platform: string; url: string }[] {
   const q = plus(company);
   return [
