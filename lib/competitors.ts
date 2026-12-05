@@ -1,5 +1,6 @@
 import * as XLSX from "xlsx";
 import { normaliseBrandKey, normaliseWebsite } from "./brand-registry.ts";
+import { namesAlmostIdentical } from "./own-brand-names.ts";
 
 export const MAX_COMPETITORS_PER_CATEGORY = 99;
 
@@ -73,7 +74,12 @@ export function competitorProblem(row: CompetitorInput, categories: string[], ow
   if (!categories.includes(row.category)) return `category "${row.category}" is not one of this project's categories.`;
   if (!row.websites.length) return "needs a website.";
   if (row.websites.some((site) => !site.includes(".") || /\s/.test(site))) return "has a website that is not a web address.";
-  if ([own.name, ...own.terms].some((term) => normaliseBrandKey(term) === key)) return `"${row.brand}" is your own brand, so it cannot be a competitor.`;
+  const ownNames = [own.name, ...own.terms];
+  if (ownNames.some((term) => normaliseBrandKey(term) === key)) return `"${row.brand}" is your own brand, so it cannot be a competitor.`;
+  for (const value of [row.brand, ...row.aliases]) {
+    const match = ownNames.find((term) => namesAlmostIdentical(value, term));
+    if (match) return `"${value}" is almost the same as your own brand name "${match}", so a competitor cannot use it.`;
+  }
   const ownDomains = new Set(cleanWebsites(own.domains));
   if (row.websites.some((site) => ownDomains.has(site))) return "lists one of your brand domains as its website.";
   return null;
