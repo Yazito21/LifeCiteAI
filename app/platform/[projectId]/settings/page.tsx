@@ -128,7 +128,7 @@ export default function SettingsPage(){
               </div>
             </div>
             <div className="border-t border-[var(--line)] p-5 sm:p-6">
-              <div className="mb-4"><h3 className="text-sm font-semibold">AI Visibility Configuration</h3><p className="mt-1 text-xs text-[var(--muted-foreground)]">Manage your company's domains, mention terms and categories used to track visibility.</p></div>
+              <div className="mb-4"><h3 className="text-sm font-semibold">AI Visibility Configuration</h3><p className="mt-1 text-xs text-[var(--muted-foreground)]">Manage the company's domains, mention terms and categories used to track visibility.</p></div>
               <div className="grid gap-5 lg:grid-cols-2">
                 <label className="block text-sm font-semibold">Company domains <span className="font-normal text-[var(--muted-foreground)]">(one per line)</span><textarea disabled={!canEdit} rows={4} value={brand.brand_domains} onChange={e=>setBrand({...brand,brand_domains:e.target.value})} className="mt-2 w-full platform-input disabled:bg-[var(--paper)]"/></label>
                 <label className="block text-sm font-semibold">Company mention terms <span className="font-normal text-[var(--muted-foreground)]">(one per line)</span><textarea disabled={!canEdit} rows={4} value={brand.brand_terms} onChange={e=>setBrand({...brand,brand_terms:e.target.value})} className="mt-2 w-full platform-input disabled:bg-[var(--paper)]"/></label>

@@ -311,7 +311,7 @@ export default function DashboardPage() {
         <section>
           <p className="page-eyebrow">Project Overview</p>
           <h2 className="page-title mt-1">Dashboard</h2>
-          <p className="page-description mt-2">This is your home base for seeing how often AI answer engines mention your company. Use the period buttons to choose how far back to look, then scan the cards for each category's latest rank and score. Scroll down for daily trend charts and the most cited pages. Use Run Tracking to collect fresh results, Export Raw Data to download the answers, and Refresh to reload the numbers.</p>
+          <p className="page-description mt-2">This is your home base for seeing how often AI answer engines mention the company. Use the period buttons to choose how far back to look, then scan the cards for each category's latest rank and score. Scroll down for daily trend charts and the most cited pages. Use Run Tracking to collect fresh results, Export Raw Data to download the answers, and Refresh to reload the numbers.</p>
         </section>
 
 
@@ -413,7 +413,7 @@ export default function DashboardPage() {
         <section className="space-y-4">
           <div><p className="page-eyebrow">Performance</p><h3 className="mt-1 text-xl font-semibold tracking-tight">Daily Trends</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">These charts follow each category day by day, with the score on the left and the rank on the right. Hover over a dot to see its exact value. If a date has no dot, nothing was tracked that day.</p></div>
           <div className="space-y-5">
-            {cardCategories.map((category) => <div key={category} className="grid min-w-0 gap-5 xl:grid-cols-2"><MetricChart data={chart(category, "visibility_score")} title={category + " Daily Visibility Score"} description="Shows how often your company appeared in AI answers for this category. Higher is better. Read it left to right, with the dates along the bottom and the percentage up the side." format="percent" dateRange={chartDateRange} tone={category === "Overall" ? "overall" : "default"} /><MetricChart data={chart(category, "visibility_rank")} title={category + " Daily Visibility Rank"} description="Shows where your company placed against competitors each day. Rank 1 sits at the top and is the best, so a line moving up means you are climbing." invert dateRange={chartDateRange} tone={category === "Overall" ? "overall" : "default"} /></div>)}
+            {cardCategories.map((category) => <div key={category} className="grid min-w-0 gap-5 xl:grid-cols-2"><MetricChart data={chart(category, "visibility_score")} title={category + " Daily Visibility Score"} description="Shows how often the company appeared in AI answers for this category. Higher is better. Read it left to right, with the dates along the bottom and the percentage up the side." format="percent" dateRange={chartDateRange} tone={category === "Overall" ? "overall" : "default"} /><MetricChart data={chart(category, "visibility_rank")} title={category + " Daily Visibility Rank"} description="Shows where the company placed against competitors each day. Rank 1 sits at the top and is the best, so a line moving up means you are climbing." invert dateRange={chartDateRange} tone={category === "Overall" ? "overall" : "default"} /></div>)}
           </div>
         </section>
 

@@ -179,7 +179,7 @@ export function PromptAssistantPanel({ projectId, categories, existingCount, onC
             </div>
             <p className="mt-2 text-xs leading-5 text-[#66736c]">{mode === "discovery"
               ? "Questions buyers ask before they pick a company. These show whether AI recommends the company on its own."
-              : "Company prompts name your company and raise the score; use them to check how AI describes you."}</p>
+              : "Company prompts name the company and raise the score; use them to check how AI describes you."}</p>
           </div>
         </section>
 

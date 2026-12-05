@@ -283,8 +283,8 @@ export async function buildCitationsReport(input: CitationsReportInput) {
   overview.table(
     [{ header: "Measure", type: "text" }, { header: "Value", type: "int" }],
     [
-      ["Your company's pages cited", input.brandPages.length],
-      ["Your company's citation occurrences", sum(input.brandPages)],
+      ["The company's pages cited", input.brandPages.length],
+      ["The company's citation occurrences", sum(input.brandPages)],
       ["All pages cited", input.allPages.length],
       ["All citation occurrences", sum(input.allPages)],
     ],
@@ -301,7 +301,7 @@ export async function buildCitationsReport(input: CitationsReportInput) {
     if (!rows.length) sheet.note("No citations recorded for these filters.");
     report.freeze(sheet, t.headerRow);
   };
-  pageSheet("Your Company's Pages", "Your Company's Pages", input.brandPages);
+  pageSheet("The Company's Pages", "The Company's Pages", input.brandPages);
   pageSheet("All Cited Pages", "All Cited Pages", input.allPages);
 
   return { buffer: await report.toBuffer(), filename: "lifewood-citations-" + safeFileName(input.projectName) + "-" + input.start + "-to-" + input.end + ".xlsx" };
@@ -359,7 +359,7 @@ export async function buildLeaderboardReport(input: LeaderboardReportInput) {
       { header: "Rank", type: "rank", align: "center" }, { header: "Company Name", type: "text" }, { header: "Website", type: "link" }, { header: "Visibility Score", type: "pct" },
       { header: "Citation Occurrences", type: "int" }, { header: "Previous Rank", type: "rank" }, { header: "Rank Change", type: "int" }, { header: "Previous Visibility Score", type: "pct" }, { header: "Previous Citation Occurrences", type: "int" },
     ],
-    input.rows.map((r, i) => [r.rank, r.brand_name + (r.isTracked ? " (your company)" : ""), r.website ? (links ? { text: r.website, hyperlink: r.website } : r.website) : null, r.visibility_score, r.citations,
+    input.rows.map((r, i) => [r.rank, r.brand_name + (r.isTracked ? " (the company)" : ""), r.website ? (links ? { text: r.website, hyperlink: r.website } : r.website) : null, r.visibility_score, r.citations,
       r.previousRank, changes[i] === null ? (hasPrev ? "New" : null) : changes[i], r.previousVisibility, r.previousCitations]),
     { autoFilter: true, emphasizeRow: (_row, i) => input.rows[i].isTracked },
   );

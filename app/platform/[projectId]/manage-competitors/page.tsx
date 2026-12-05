@@ -157,7 +157,7 @@ export default function ManageCompetitorsPage() {
       if (saveError) throw new Error(saveError.message + " Nothing was uploaded.");
       const result = data as { added: number; updated: number; unchanged: number };
       setNotice(`Upload complete: ${result.added} added, ${result.updated} updated, ${result.unchanged} already up to date.` +
-        (parsed.skippedOwn ? " Rows for your company were skipped." : "") + (result.added || result.updated ? RECALCULATE : ""));
+        (parsed.skippedOwn ? " Rows for the company were skipped." : "") + (result.added || result.updated ? RECALCULATE : ""));
       await reload();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
@@ -169,7 +169,7 @@ export default function ManageCompetitorsPage() {
 
   return <ProjectShell><div className="ops-page">
     <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-      <div><p className="page-eyebrow">Competitors</p><h2 className="page-title mt-1">Competitor library</h2><p className="page-description mt-2">These are the companies your company is compared against in each category. Search or filter to find a competitor, and tick the boxes to pick several at once. If you have edit access, you can add, edit, remove or bulk upload competitors, up to 99 in each category.</p></div>
+      <div><p className="page-eyebrow">Competitors</p><h2 className="page-title mt-1">Competitor library</h2><p className="page-description mt-2">These are the companies the company is compared against in each category. Search or filter to find a competitor, and tick the boxes to pick several at once. If you have edit access, you can add, edit, remove or bulk upload competitors, up to 99 in each category.</p></div>
       {canEdit && <div className="flex flex-wrap gap-2">
         <button onClick={() => downloadCompetitorTemplate(categories)} disabled={!categories.length} className="inline-flex items-center gap-2 platform-btn px-4 py-3 text-sm font-semibold disabled:opacity-40"><Download size={16}/> Template</button>
         <button onClick={() => downloadCompetitors(categories, listed)} disabled={!listed.length} className="inline-flex items-center gap-2 platform-btn px-4 py-3 text-sm font-semibold disabled:opacity-40"><Save size={16}/> Export</button>

@@ -286,7 +286,7 @@ export default function ReportsPage() {
     if (!start || !end || start < MIN_TRACKING_DATE) { setError("Choose a valid reporting month."); return; }
     setLoading(true); setError(""); setNotice(""); setActiveId(null);
     try {
-      // Resolve the effective start date from the first day this tracked brand
+      // Resolve the effective start date from the first day this tracked company
       // has an Overall visibility observation in the selected calendar month.
       const { data: projectTracking, error: trackingProjectError } = await supabase
         .from("projects").select("tracking_market").eq("id", projectId).single();

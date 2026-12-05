@@ -42,7 +42,7 @@ export function CompetitorsStep({ draft, update, onPending }: EntryStepProps) {
       if (parsed.problems.length) { setError(summarise(parsed.problems)); return; }
       const result = addCompetitors(draft, parsed.rows);
       update((current) => ({ ...current, competitors: addCompetitors(current, parsed.rows).competitors }));
-      setNotice(`Upload complete: ${result.added} added, ${result.updated} updated.` + (parsed.skippedOwn ? " Rows for your company were skipped." : ""));
+      setNotice(`Upload complete: ${result.added} added, ${result.updated} updated.` + (parsed.skippedOwn ? " Rows for the company were skipped." : ""));
     } catch {
       setError("Unable to read this file. Use the Excel template.");
     }

@@ -160,7 +160,7 @@ export default function CitationsPage() {
     <div className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-0 flex-1">
     <p className="page-eyebrow">Citations</p>
     <h2 className="page-title mt-1">Citation intelligence</h2>
-    <p className="page-description mt-2">See which web pages AI answer engines point to when they answer your tracked prompts. Choose a period with the buttons, then browse the tables below, which list pages from your company and every cited page. Each table has a search box, and you can expand it to see every row.</p>
+    <p className="page-description mt-2">See which web pages AI answer engines point to when they answer your tracked prompts. Choose a period with the buttons, then browse the tables below, which list pages from the company and every cited page. Each table has a search box, and you can expand it to see every row.</p>
     </div>
     <DownloadReportButton disabled={loading} build={async () => {
       const { buildCitationsReport } = await import("@/lib/page-reports");
@@ -174,8 +174,8 @@ export default function CitationsPage() {
     </div>
     {error && <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
     <div className="mt-6 space-y-5">{loading ? <div className="h-80 animate-pulse platform-card" /> : <>
-      <CitationTable title="Your Company's Pages" description="Pages from your own website that AI engines cited. Click any row for prompt and timeline details." data={brandPages} onSelect={setSelectedCitation} />
-      <CitationTable title="All Cited Pages" description="Every page the AI engines linked to as a source, whether it belongs to your company or not. Click any row for prompt and timeline details." data={allPages} onSelect={setSelectedCitation} />
+      <CitationTable title="The Company's Pages" description="Pages from your own website that AI engines cited. Click any row for prompt and timeline details." data={brandPages} onSelect={setSelectedCitation} />
+      <CitationTable title="All Cited Pages" description="Every page the AI engines linked to as a source, whether it belongs to the company or not. Click any row for prompt and timeline details." data={allPages} onSelect={setSelectedCitation} />
     </>}</div>
   </div>{selectedCitation&&<CitationDetailModal row={selectedCitation} projectId={projectId} start={start} end={end} category={category} llms={llms} trackingLocation={trackingMarket} onClose={()=>setSelectedCitation(null)}/>}</ProjectShell>;
 }

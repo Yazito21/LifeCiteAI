@@ -200,7 +200,7 @@ export default function PromptsPage() {
 
   return <ProjectShell><div className="ops-page">
     <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-      <div><p className="page-eyebrow">Prompts</p><h2 className="page-title mt-1">Prompt library</h2><p className="page-description mt-2">These are the questions we ask the AI answer engines every day to see whether your company shows up. Search or filter to find a prompt, and tick the boxes to pick several at once. If you have edit access, you can add new prompts, edit existing ones or delete the ones you picked, up to a total of 50, with at least 5 prompts for every category.</p></div>
+      <div><p className="page-eyebrow">Prompts</p><h2 className="page-title mt-1">Prompt library</h2><p className="page-description mt-2">These are the questions we ask the AI answer engines every day to see whether the company shows up. Search or filter to find a prompt, and tick the boxes to pick several at once. If you have edit access, you can add new prompts, edit existing ones or delete the ones you picked, up to a total of 50, with at least 5 prompts for every category.</p></div>
       {canEdit && <div className="flex flex-wrap gap-2">
         <button onClick={() => downloadPromptTemplate(categories, prompts.length)} className="inline-flex items-center gap-2 platform-btn px-4 py-3 text-sm font-semibold"><Download size={16}/> Template</button>
         <label className={"inline-flex items-center gap-2 platform-btn px-4 py-3 text-sm font-semibold " + (busy ? "pointer-events-none opacity-50" : "cursor-pointer")}><Upload size={16}/> Bulk upload<input type="file" accept=".xlsx,.xls,.csv" className="hidden" disabled={busy} onChange={upload}/></label>

@@ -81,7 +81,7 @@ export default function ResponsesPage() {
   const containsTrackedBrand = useCallback((row: ResponseRow) => {
     const answer = responseText(row);
     if (!answer.trim()) return false;
-    // Each answer is checked against the brand name it was collected under.
+    // Each answer is checked against the company name it was collected under.
     const name = row.brand_name_snapshot || trackedBrandName;
     let test = mentionTests.get(name);
     if (!test) mentionTests.set(name, test = brandMentionTest([name, ...brandMatchTerms]));
