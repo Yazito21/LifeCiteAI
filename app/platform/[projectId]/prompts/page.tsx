@@ -2,17 +2,15 @@
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { Download, Pencil, Plus, Search, Sparkles, Trash2, Upload, X } from "lucide-react";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
-import * as XLSX from "xlsx";
 import { ProjectShell, UserRole } from "@/components/project-shell";
 import { PromptAssistantPanel } from "@/components/prompt-assistant-panel";
 import { PROMPT_LIMIT } from "@/lib/prompt-assistant";
+import { downloadPromptTemplate, MIN_PROMPTS_PER_CATEGORY, parsePromptRows, PROMPT_LANGUAGES as languages, readPromptSheet } from "@/lib/prompt-library";
 import { supabase } from "@/lib/supabase";
 
 type Prompt = { id: string; prompt_number: number; prompt: string; category: string; language: string; active: boolean };
 type LatestMetric = { metric_date: string; visibility_rank: number | null; share_of_voice_rank: number | null; average_position_rank: number | null };
 const MAX_PROMPTS = PROMPT_LIMIT;
-const MIN_PROMPTS_PER_CATEGORY = 5;
-const languages = ["English", "Malay", "Chinese", "Japanese", "Korean", "Thai", "Indonesian", "Arabic", "Other"];
 
 export default function PromptsPage() {
   const { projectId } = useParams<{ projectId: string }>();
@@ -172,65 +170,22 @@ export default function PromptsPage() {
     setBusy(false);
   }
 
-  const EXAMPLE_PROMPT = "Example prompt";
-
-  function template() {
-    const workbook = XLSX.utils.book_new();
-    const sheet = XLSX.utils.json_to_sheet([{ Prompt: EXAMPLE_PROMPT, Category: categories[0] || "Example category", Language: "English" }]);
-    sheet["!cols"] = [{ wch: 70 }, { wch: 40 }, { wch: 14 }];
-    XLSX.utils.book_append_sheet(workbook, sheet, "Prompts");
-    const instructions = XLSX.utils.aoa_to_sheet([
-      ["How to fill in the Prompts sheet"],
-      [`A project can hold up to ${MAX_PROMPTS} prompts in total, with at least ${MIN_PROMPTS_PER_CATEGORY} prompts for every category.`],
-      [`This project currently has ${prompts.length} prompts, so you can upload up to ${Math.max(0, MAX_PROMPTS - prompts.length)} more.`],
-      ["Replace or delete the example row. A row whose prompt is \"" + EXAMPLE_PROMPT + "\" is rejected."],
-      ["Every row needs a Prompt, a Category and a Language."],
-      [],
-      ["Valid categories (type them exactly as shown)"],
-      ...categories.map((category) => [category]),
-      [],
-      ["Valid languages"],
-      ...languages.map((language) => [language]),
-    ]);
-    instructions["!cols"] = [{ wch: 110 }];
-    XLSX.utils.book_append_sheet(workbook, instructions, "Instructions");
-    XLSX.writeFile(workbook, "lifewood-prompts-template.xlsx");
-  }
-
   async function upload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file || !canEdit) return;
     setBusy(true); setError(""); setNotice("");
     try {
-      const workbook = XLSX.read(await file.arrayBuffer(), { type: "array" });
-      const sheet = workbook.Sheets["Prompts"] ?? workbook.Sheets[workbook.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet);
+      const rows = readPromptSheet(await file.arrayBuffer());
       if (!rows.length) throw new Error("The file has no prompts to upload. Fill in the Prompts sheet from the template.");
       const free = MAX_PROMPTS - prompts.length;
       if (rows.length > free) throw new Error(`The project has ${prompts.length} of ${MAX_PROMPTS} prompts, so ${free} more fit, but this file has ${rows.length} rows.`);
       const numbers = freeNumbers(rows.length);
-      const categoryByKey = new Map(categories.map((category) => [category.trim().toLocaleLowerCase(), category]));
-      const languageByKey = new Map(languages.map((language) => [language.toLocaleLowerCase(), language]));
-      const problems: string[] = [];
-      const payload = rows.map((row, index) => {
-        const line = index + 2;
-        const prompt = String(row.Prompt ?? row.prompt ?? "").trim();
-        const categoryText = String(row.Category ?? row.category ?? row.Topic ?? row.topic ?? "").trim();
-        const languageText = String(row.Language ?? row.language ?? "").trim();
-        if (!prompt || !categoryText || !languageText) { problems.push(`Row ${line}: needs a Prompt, Category and Language.`); return null; }
-        if (prompt === EXAMPLE_PROMPT) { problems.push(`Row ${line}: this is the template's example row; replace or delete it.`); return null; }
-        const category = categoryByKey.get(categoryText.toLocaleLowerCase());
-        const language = languageByKey.get(languageText.toLocaleLowerCase());
-        if (!category) problems.push(`Row ${line}: category "${categoryText}" is not one of this project's categories.`);
-        if (!language) problems.push(`Row ${line}: language "${languageText}" is not supported.`);
-        if (!category || !language) return null;
-        return { project_id: projectId, prompt_number: numbers[index], prompt, category, language };
-      });
-      if (problems.length) {
-        const shown = problems.slice(0, 8).join(" ");
-        throw new Error(shown + (problems.length > 8 ? ` And ${problems.length - 8} more. Nothing was uploaded.` : " Nothing was uploaded."));
+      const parsed = parsePromptRows(rows, categories);
+      if (parsed.problems.length) {
+        const shown = parsed.problems.slice(0, 8).join(" ");
+        throw new Error(shown + (parsed.problems.length > 8 ? ` And ${parsed.problems.length - 8} more. Nothing was uploaded.` : " Nothing was uploaded."));
       }
-      const payload_ = payload as Array<NonNullable<(typeof payload)[number]>>;
+      const payload_ = parsed.rows.map((row, index) => ({ project_id: projectId, prompt_number: numbers[index], ...row }));
       const { error: uploadError } = await supabase.from("prompts").insert(payload_);
       if (uploadError) throw uploadError;
       setNotice(`${payload_.length} prompts uploaded successfully.`);
@@ -247,7 +202,7 @@ export default function PromptsPage() {
     <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
       <div><p className="page-eyebrow">Prompts</p><h2 className="page-title mt-1">Prompt library</h2><p className="page-description mt-2">These are the questions we ask the AI answer engines every day to see whether your brand shows up. Search or filter to find a prompt, and tick the boxes to pick several at once. If you have edit access, you can add new prompts, edit existing ones or delete the ones you picked, up to a total of 50, with at least 5 prompts for every category.</p></div>
       {canEdit && <div className="flex flex-wrap gap-2">
-        <button onClick={template} className="inline-flex items-center gap-2 platform-btn px-4 py-3 text-sm font-semibold"><Download size={16}/> Template</button>
+        <button onClick={() => downloadPromptTemplate(categories, prompts.length)} className="inline-flex items-center gap-2 platform-btn px-4 py-3 text-sm font-semibold"><Download size={16}/> Template</button>
         <label className={"inline-flex items-center gap-2 platform-btn px-4 py-3 text-sm font-semibold " + (busy ? "pointer-events-none opacity-50" : "cursor-pointer")}><Upload size={16}/> Bulk upload<input type="file" accept=".xlsx,.xls,.csv" className="hidden" disabled={busy} onChange={upload}/></label>
         <button disabled={prompts.length >= MAX_PROMPTS || busy || !categories.length} onClick={() => setAssistantOpen(true)} className="inline-flex items-center gap-2 rounded-xl border border-[#0d5b3a] px-4 py-3 text-sm font-semibold text-[var(--green)] disabled:opacity-40"><Sparkles size={16}/> AI prompt assistant</button>
         <button disabled={prompts.length >= MAX_PROMPTS || busy} onClick={openAdd} className="inline-flex items-center gap-2 platform-btn platform-btn-primary disabled:opacity-40"><Plus size={16}/> Add prompt</button>
