@@ -2026,6 +2026,63 @@ Object.assign(zh, {
   "Upload completed file": "上传填写好的文件",
 });
 
+Object.assign(zh, {
+  "Project setup": "项目设置向导",
+  "Start over": "重新开始",
+  "Setup steps": "设置步骤",
+  "Categories": "类别",
+  "Final setup": "最后设置",
+  "Continue": "继续",
+  "Skip for now": "暂时跳过",
+  "Creating…": "正在创建…",
+  "Project created": "项目已创建",
+  "Opening the project…": "正在打开项目…",
+  "Open Settings": "打开设置",
+  "Your progress is kept in this browser until the project is created.": "在项目创建之前，您的填写进度会保存在此浏览器中。",
+  "Your account cannot create projects. Ask an administrator.": "您的账户无法创建项目，请联系管理员。",
+  "You have typed an entry that is not added yet. Leave this step and discard it?": "您有尚未添加的内容。离开此步骤并放弃它？",
+  "Your brand": "您的品牌",
+  "Tell us what to look for in AI answers. Brands that work in several language markets often have more than one name and website.": "告诉我们要在 AI 回答中查找什么。面向多个语言市场的品牌通常拥有多个名称和网站。",
+  "The main name tracked for AI visibility.": "用于追踪 AI 可见度的主要名称。",
+  "Main website": "主网站",
+  "Used to track citations of your own pages.": "用于追踪您自有页面的引用情况。",
+  "Other names for the brand, including names in other languages. A mention of any of them counts.": "品牌的其他名称，包括其他语言的名称。提及任一名称都会计入。",
+  "For example, sites for other markets. Citations of these also count as your own.": "例如面向其他市场的网站。对这些网站的引用同样计为您的引用。",
+  "Service and product categories": "服务与产品类别",
+  "Visibility is measured and ranked separately in each category. Add between 1 and 5.": "每个类别单独衡量可见度并排名。请添加 1 至 5 个类别。",
+  "e.g. Medical billing software": "例如：医疗账单软件",
+  "Add category": "添加类别",
+  "The brands yours is compared against in each category. Ranks only mean something once competitors are listed, but you can also skip this and add them later.": "各类别中与您品牌进行比较的品牌。只有列出竞争对手后排名才有意义，您也可以暂时跳过，稍后添加。",
+  "Adding many? Fill in the Excel template and upload it.": "需要批量添加？请填写 Excel 模板后上传。",
+  "Template": "模板",
+  "Bulk upload": "批量上传",
+  "Competitor name": "竞争对手名称",
+  "Cancel edit": "取消编辑",
+  "Add competitor": "添加竞争对手",
+  "No competitors added yet": "尚未添加竞争对手",
+  "Unable to read this file. Use the Excel template.": "无法读取此文件，请使用 Excel 模板。",
+  "Tracking prompts": "追踪提示词",
+  "The questions asked to the AI answer engines to see whether your brand shows up. Add at least 5 for each category, up to 50 in total.": "向 AI 回答引擎提出的问题，用于查看您的品牌是否出现。每个类别至少 5 条，总计最多 50 条。",
+  "Prompt": "提示词",
+  "Add prompt": "添加提示词",
+  "Press Enter to add.": "按回车键添加。",
+  "Type a prompt first.": "请先输入提示词。",
+  "Prompt added.": "提示词已添加。",
+  "Tracking location": "追踪地区",
+  "Choose one country, or Global, for this brand's AI visibility tracking.": "为此品牌的 AI 可见度追踪选择一个国家或全球。",
+  "Search countries…": "搜索国家……",
+  "No countries match your search.": "没有符合搜索条件的国家。",
+  "AI answer engines": "AI 回答引擎",
+  "Tracking currently runs on ChatGPT only and needs its API key. You can also add the key later in Settings.": "目前仅使用 ChatGPT 进行追踪，需要其 API 密钥。您也可以稍后在设置中添加。",
+  "Other engines (not used in tracking yet)": "其他引擎（暂未用于追踪）",
+  "API keys are sent only when you create the project and are never saved in this browser.": "API 密钥仅在创建项目时发送，绝不会保存在此浏览器中。",
+  "Model": "模型",
+  "API key": "API 密钥",
+  "Review": "确认信息",
+  "Check the details, then create the project. Everything can be changed later.": "核对信息后创建项目。所有内容之后都可以修改。",
+  "Websites": "网站",
+});
+
 const originalText = new WeakMap<Text, { original: string; translated: string }>();
 const originalAttributes = new WeakMap<Element, Map<string, { original: string; translated: string }>>();
 
@@ -2067,6 +2124,11 @@ function translateString(value: string) {
     const queuedStatus = key.match(/^Queued on (.+)\. It will start with the next scheduled run\.$/);
     const runningStatus = key.match(/^Recalculating since (.+)…$/);
     const completedStatus = key.match(/^Up to date\. Last recalculated on (.+?)( \((\d+) competitors, (\d+) category-days\))?\.$/);
+    const setupStep = key.match(/^Step (\d+) of (\d+)$/);
+    const selectedPlace = key.match(/^Selected: (.+)$/);
+    const promptTotal = key.match(/^Total (\d+) \/ (\d+)$/);
+    const promptsUploaded = key.match(/^(\d+) prompts uploaded successfully\.$/);
+    const competitorUpload = key.match(/^Upload complete: (\d+) added, (\d+) updated\.( Rows for your own brand were skipped\.)?$/);
     const failedStatus = key.match(/^Last recalculation failed: (.+)\. Use Recalculate now to retry\.$/);
     if (showAll) translated = "显示全部 " + showAll[1] + " " + ({pages:"个页面",websites:"个网站",entries:"条记录",prompts:"条提示词",competitors:"个竞争对手"} as Record<string,string>)[showAll[2].toLowerCase()];
     else if (showing) translated = "正在显示 " + showing[1] + " 至 " + showing[2] + " 条，共 " + showing[3] + " " + ({pages:"个页面",websites:"个网站",entries:"条记录",prompts:"条提示词"} as Record<string,string>)[showing[4].toLowerCase()];
@@ -2090,6 +2152,11 @@ function translateString(value: string) {
     else if (queuedStatus) translated = "排队时间：" + queuedStatus[1] + "。将在下一次计划运行时开始。";
     else if (runningStatus) translated = "开始重新计算时间：" + runningStatus[1] + "……";
     else if (completedStatus) translated = "数据已是最新。上次重新计算时间：" + completedStatus[1] + (completedStatus[3] ? "（" + completedStatus[3] + " 个竞争对手，" + completedStatus[4] + " 个类别-日期）" : "") + "。";
+    else if (setupStep) translated = "第 " + setupStep[1] + " 步，共 " + setupStep[2] + " 步";
+    else if (selectedPlace) translated = "已选择：" + (zh[selectedPlace[1]] ?? selectedPlace[1]);
+    else if (promptTotal) translated = "总计 " + promptTotal[1] + " / " + promptTotal[2];
+    else if (promptsUploaded) translated = "已成功上传 " + promptsUploaded[1] + " 条提示词。";
+    else if (competitorUpload) translated = "上传完成：新增 " + competitorUpload[1] + " 个，更新 " + competitorUpload[2] + " 个。" + (competitorUpload[3] ? "已跳过您自有品牌的行。" : "");
     else if (failedStatus) translated = "上次重新计算失败：" + failedStatus[1] + "。请点击「立即重新计算」重试。";
   }
   return translated === key ? value : value.replace(key, translated);

@@ -2,11 +2,10 @@
 import { useEffect, useState } from "react";
 import { Check, Loader2, RefreshCw, RotateCw, Sparkles, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { PROMPT_LANGUAGES as languages } from "@/lib/prompt-library";
 import { assistantErrorMessage, notShown, remainingSlots, PROMPT_LIMIT, type BrandProfile, type Suggestion, type SuggestionMode } from "@/lib/prompt-assistant";
 
 type SuggestionResponse = { prompt: string; category: string; language: string; mode: SuggestionMode };
-
-const languages = ["English", "Malay", "Chinese", "Japanese", "Korean", "Thai", "Indonesian", "Arabic", "Other"];
 
 async function invokeAssistant<T>(body: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.functions.invoke("prompt-assistant", { body });

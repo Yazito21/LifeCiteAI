@@ -109,6 +109,7 @@ body {
 button, input, select, textarea { font: inherit; }
 a { text-decoration: none; color: inherit; }
 h1,h2,h3,h4,h5,h6 { text-transform: capitalize; }
+h3.normal-case { text-transform: none; }
 
 .page-heading { @apply space-y-1; }
 .page-eyebrow {
