@@ -98,11 +98,11 @@ export default function ReportsPage() {
     <Link href={`/platform/${projectId}/reports`} className="platform-btn mb-4"><ArrowLeft size={16} /> Back to report types</Link>
     <p className="page-eyebrow">Company deliverables</p>
     <h2 className="page-title mt-1">Technical Audit Report</h2>
-    <p className="page-description mt-2">Ready-to-share AI visibility, GEO and SEO audit reports. Each report combines this project&apos;s tracking data with a fresh audit of the company&apos;s website and its top competitors. Reports are saved here, can be edited before sharing, and download as a PDF.</p>
+    <p className="page-description mt-2">Generate AI visibility, GEO and SEO audit reports for sharing. Each report combines the project’s tracking results with a new audit of the company website and selected competitors. Reports are saved here, can be edited before sharing and can be downloaded as PDFs.</p>
 
     {canGenerate && <section className="mt-8 platform-card p-6">
       <h3 className="text-lg font-semibold">Generate a report</h3>
-      <p className="mt-1 text-sm text-[var(--muted-foreground)]">Takes about one to two minutes. You can leave this page; the report keeps generating.</p>
+      <p className="mt-1 text-sm text-[var(--muted-foreground)]">Report generation usually takes one to two minutes. You can leave this page while the report is being prepared.</p>
       <div className="mt-5 flex flex-wrap items-end gap-4">
         <div>
           <span className="ops-filter-label">Period</span>

@@ -20,7 +20,7 @@ export function CategoriesStep({ draft, update }: StepProps) {
     update((current) => removeCategory(current, category.id));
   }
 
-  return <StepCard title="Service and product categories" description="Visibility is measured and ranked separately in each category. Add between 1 and 5.">
+  return <StepCard title="Service and product categories" description="Visibility scores and rankings are calculated separately for each category. Add between 1 and 5 categories.">
     <ol className="space-y-3">
       {draft.categories.map((category, index) => <li key={category.id} className="flex items-center gap-3">
         <span className="w-5 shrink-0 text-sm font-semibold text-[var(--muted-foreground)]">{index + 1}</span>

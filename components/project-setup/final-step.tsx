@@ -45,7 +45,7 @@ export function FinalStep({ draft, update, keys, setKeys }: Props) {
   ];
 
   return <div className="space-y-6">
-    <StepCard title="Tracking location" description="Choose one country, or Global, for this company's AI visibility tracking.">
+    <StepCard title="Tracking location" description="Select one country or choose Global as the location for AI visibility tracking.">
       <p className="text-sm font-semibold">{`Selected: ${trackingLocationLabel(draft.location)}`}</p>
       <label className="flex items-center gap-2 platform-input"><Search size={16} className="text-[var(--muted-foreground)]" aria-hidden="true"/>
         <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search countries…" aria-label="Search countries" className="w-full bg-transparent text-sm outline-none"/>
@@ -59,16 +59,16 @@ export function FinalStep({ draft, update, keys, setKeys }: Props) {
       </div>
     </StepCard>
 
-    <StepCard title="AI answer engines" description="Tracking currently runs on ChatGPT only and needs its API key. You can also add the key later in Settings.">
+    <StepCard title="AI answer engines" description="Tracking is currently available through ChatGPT and requires a ChatGPT API key. You can add the key now or configure it later in Settings.">
       {engine(providers[0])}
       <details className="rounded-xl border border-[var(--line)] p-4">
-        <summary className="cursor-pointer text-sm font-semibold">Other engines (not used in tracking yet)</summary>
+        <summary className="cursor-pointer text-sm font-semibold">These answer engines are listed for reference but are not yet available for tracking.</summary>
         <div className="mt-4 space-y-4">{providers.slice(1).map(engine)}</div>
       </details>
-      <span className={hint}>API keys are sent only when you create the project and are never saved in this browser.</span>
+      <span className={hint}>API keys are used during project creation and are not stored in this browser.</span>
     </StepCard>
 
-    <StepCard title="Review" description="Check the details, then create the project. Everything can be changed later.">
+    <StepCard title="Review" description="Review the project details before creating it. You can update these settings later.">
       <dl className="divide-y divide-[var(--line)]">
         {summary.map(([label, value, own]) => <div key={label} className="grid gap-1 py-2.5 text-sm sm:grid-cols-[170px_1fr]">
           <dt className="font-semibold text-[var(--muted-foreground)]">{label}</dt><dd className="break-words" data-no-translate={own || undefined}>{value}</dd>

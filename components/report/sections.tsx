@@ -60,7 +60,7 @@ function NotAudited({ audit }: { audit: Audit }) {
 }
 
 function NoTracking() {
-  return <div className="report-notice">No tracking runs in this period. Run tracking from the Dashboard, then generate a new report.</div>;
+  return <div className="report-notice">No tracking runs were recorded for this period. Run tracking from the Dashboard, then generate a new report.</div>;
 }
 
 const competitorCheck = (audit: Audit, row: BenchmarkRow): CompetitorCheck | undefined => audit.competitors.find((c) => c.name === row.name);
@@ -252,7 +252,7 @@ export function SeoAuditPage({ view }: { view: ReportView }) {
           <td>{p.h1Count}</td><td>{p.wordCount.toLocaleString("en-GB")}</td><td>{p.hasSchema ? "Yes" : "No"}</td><td>{p.status}</td>
         </tr>)}</tbody>
       </table>
-      {pages.some((p) => (p.titleWidth ?? 0) > p.titleLength || (p.metaDescriptionWidth ?? 0) > p.metaDescriptionLength) && <p className="report-span-2">Chinese, Japanese and Korean characters count as two in the title and meta description length checks.</p>}
+      {pages.some((p) => (p.titleWidth ?? 0) > p.titleLength || (p.metaDescriptionWidth ?? 0) > p.metaDescriptionLength) && <p className="report-span-2">Chinese, Japanese and Korean characters are counted as two characters when checking title and meta description lengths.</p>}
     </div>}
   </ReportPage>;
 }
@@ -316,18 +316,18 @@ export function MethodologyPage({ view }: { view: ReportView }) {
     <div className="report-method">
       <div>
         <h3 className="report-h3">AI visibility</h3>
-        <p>{s.promptCount} tracked prompts were asked on {s.engines.length ? s.engines.join(", ") : "the tracked AI engines"} between {fmtDate(s.period.start)} and {fmtDate(s.period.end)} ({trackingLocationLabel(s.location)}). Visibility score is the share of AI answers that mention the company. Rank compares the company with its registered competitors on the same prompts. Share of voice in the benchmark is each company&apos;s visibility as a share of the compared companies&apos; total.</p>
+        <p>The tracked prompts were submitted to {s.engines.length ? s.engines.join(", ") : "the selected AI answer engines"} between {fmtDate(s.period.start)} and {fmtDate(s.period.end)} ({trackingLocationLabel(s.location)}). Visibility score is the proportion of valid AI responses that mention the company. Rank compares the company with its registered competitors using the same prompts. In this benchmark, share of voice is calculated as the company’s visibility score divided by the combined visibility scores of the companies being compared.</p>
         <h3 className="report-h3">GEO Score</h3>
-        <p>Weighted average of six categories: AI citability 25%, company authority 20%, content E-E-A-T 20%, technical GEO 15%, schema 10%, platform visibility 10%. Categories that could not be measured are left out and the remaining weights are scaled up.</p>
+        <p>The GEO Score is a weighted average of six areas: AI citability (25%), company authority (20%), content E-E-A-T (20%), technical GEO (15%), schema and structured data (10%), and platform visibility (10%). Areas that cannot be measured are excluded, and the remaining weights are adjusted proportionally.</p>
       </div>
       <div>
         <h3 className="report-h3">SEO Health</h3>
-        <p>40 points for site-wide checks (HTTPS, robots.txt, sitemap, canonical, viewport, content readable without JavaScript) and 60 points for page checks across the homepage and up to 10 key pages.</p>
+        <p>SEO Health assigns 40 points to site-wide checks (HTTPS, robots.txt, sitemap, canonical URL, viewport and content that can be read without JavaScript) and 60 points to page-level checks across the homepage and up to 10 key pages.</p>
         <h3 className="report-h3">Verified vs manual</h3>
-        <p>Crawler access, llms.txt, structured data, page checks, citability and Wikipedia/Wikidata are checked automatically. Domain authority is entered manually. Presence on these platforms should be checked by hand: {audit.site.manualCheckLinks.map((l) => l.platform).join(", ")}.</p>
+        <p>Crawler access, llms.txt, structured data, page checks, citability and Wikipedia/Wikidata presence are checked automatically. Domain authority is entered manually. The following platform presences must be verified separately: {audit.site.manualCheckLinks.map((l) => l.platform).join(", ")}.</p>
         {(audit.notices.length > 0 || audit.budgetSkipped.length > 0) && <div className="report-notice">
           {audit.notices.map((n) => <p key={n}>{n}</p>)}
-          {audit.budgetSkipped.length > 0 && <p>Skipped to stay within the time limit: {audit.budgetSkipped.join(", ")}.</p>}
+          {audit.budgetSkipped.length > 0 && <p>The following checks were skipped to keep the audit within the time limit: {audit.budgetSkipped.join(", ")}.</p>}
         </div>}
       </div>
     </div>

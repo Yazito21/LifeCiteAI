@@ -65,7 +65,7 @@ export function CompetitorRecomputeStatus({ projectId, canRequest, version }: { 
         <div>
           <h3 className="text-lg font-semibold">Historical competitor statistics</h3>
           <p className="mt-1 text-[var(--muted-foreground)]">
-            Changing the list does not recalculate past results. When you have finished editing, press Recalculate now to update visibility, rank and citation statistics for every tracked day.
+            Changing the competitor list does not automatically update historical results. After completing your edits, select Recalculate now to refresh visibility, rank and citation statistics for all tracked dates.
           </p>
         </div>
         {canRequest && (

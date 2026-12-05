@@ -143,7 +143,7 @@ export default function PromptsPage() {
 
   async function addPrompt(keepOpen = false) {
     if (!canEdit || !form.prompt.trim() || !form.category) return;
-    if (prompts.length >= MAX_PROMPTS) { setError("The project already has " + MAX_PROMPTS + " prompts."); return; }
+    if (prompts.length >= MAX_PROMPTS) { setError("The project currently has " + MAX_PROMPTS + " prompts."); return; }
     setBusy(true); setError(""); setNotice("");
     const insertError = await insertPrompts([{ prompt: form.prompt.trim(), category: form.category, language: form.language }])
       .then(() => null, (err: Error) => err);
@@ -200,7 +200,7 @@ export default function PromptsPage() {
 
   return <ProjectShell><div className="ops-page">
     <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-      <div><p className="page-eyebrow">Prompts</p><h2 className="page-title mt-1">Prompt library</h2><p className="page-description mt-2">These are the questions we ask the AI answer engines every day to see whether the company shows up. Search or filter to find a prompt, and tick the boxes to pick several at once. If you have edit access, you can add new prompts, edit existing ones or delete the ones you picked, up to a total of 50, with at least 5 prompts for every category.</p></div>
+      <div><p className="page-eyebrow">Prompts</p><h2 className="page-title mt-1">Prompt library</h2><p className="page-description mt-2">These are the questions sent to AI answer engines during tracking. Search or filter the list, then select one or more prompts to manage them in bulk. Users with editing permissions can add, edit or delete prompts. Each project can contain up to 50 prompts, with at least 5 prompts in every category.</p></div>
       {canEdit && <div className="flex flex-wrap gap-2">
         <button onClick={() => downloadPromptTemplate(categories, prompts.length)} className="inline-flex items-center gap-2 platform-btn px-4 py-3 text-sm font-semibold"><Download size={16}/> Template</button>
         <label className={"inline-flex items-center gap-2 platform-btn px-4 py-3 text-sm font-semibold " + (busy ? "pointer-events-none opacity-50" : "cursor-pointer")}><Upload size={16}/> Bulk upload<input type="file" accept=".xlsx,.xls,.csv" className="hidden" disabled={busy} onChange={upload}/></label>
@@ -213,13 +213,13 @@ export default function PromptsPage() {
     {error && <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
     {notice && <div role="status" className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</div>}
 
-    {underfilledCategories.length > 0 && <div role="status" className="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">Tracking needs at least {MIN_PROMPTS_PER_CATEGORY} prompts for every category. Still needed: {underfilledCategories.map((item) => item.category + " (" + item.count + "/" + MIN_PROMPTS_PER_CATEGORY + ")").join(", ")}.</div>}
+    {underfilledCategories.length > 0 && <div role="status" className="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">At least {MIN_PROMPTS_PER_CATEGORY} prompts are required for each category. Additional prompts needed: {underfilledCategories.map((item) => item.category + " (" + item.count + "/" + MIN_PROMPTS_PER_CATEGORY + ")").join(", ")}.</div>}
 
     <section className="mt-6 platform-card p-5">
       <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div>
           <h3 className="text-lg font-semibold">All prompts <span className="ml-2 rounded-full bg-[var(--soft)] px-2.5 py-1 text-sm font-semibold text-[var(--green)]">{prompts.length} / {MAX_PROMPTS}</span></h3>
-          <p className="mt-1 text-sm text-[#66736c]">The full list of prompts used in tracking. {filtered.length} matching {filtered.length === 1 ? "prompt" : "prompts"}{canEdit ? " · Select prompts to delete them in bulk." : ""}</p>
+          <p className="mt-1 text-sm text-[#66736c]">The complete set of prompts used for tracking. {filtered.length} matching {filtered.length === 1 ? "prompt" : "prompts"}{canEdit ? " · Select prompts to delete them in bulk." : ""}</p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
           <label className="flex items-center gap-2 rounded-xl border border-[var(--line)] bg-white px-3 py-2.5 focus-within:border-[var(--green)]">
@@ -267,7 +267,7 @@ export default function PromptsPage() {
             })}
             {!visible.length && <tr><td colSpan={canEdit ? 10 : 7} className="px-3 py-10 text-center text-sm text-[#66736c]">
               {!prompts.length && canEdit
-                ? <div className="mx-auto max-w-md"><Sparkles size={22} className="mx-auto text-[var(--green)]"/><p className="mt-2 font-semibold text-[#173b2a]">No prompts yet</p><p className="mt-1">Let the AI read the company&apos;s website and suggest prompts you can review before tracking starts.</p><button onClick={() => setAssistantOpen(true)} disabled={!categories.length} className="mt-4 inline-flex items-center gap-2 platform-btn platform-btn-primary disabled:opacity-40"><Sparkles size={16}/> Suggest prompts with AI</button></div>
+                ? <div className="mx-auto max-w-md"><Sparkles size={22} className="mx-auto text-[var(--green)]"/><p className="mt-2 font-semibold text-[#173b2a]">No prompts yet</p><p className="mt-1">Use the AI assistant to analyse the company website and suggest prompts. You can review the suggestions before adding them to the library.</p><button onClick={() => setAssistantOpen(true)} disabled={!categories.length} className="mt-4 inline-flex items-center gap-2 platform-btn platform-btn-primary disabled:opacity-40"><Sparkles size={16}/> Suggest prompts with AI</button></div>
                 : "No prompts found."}
             </td></tr>}
           </tbody>
@@ -277,7 +277,7 @@ export default function PromptsPage() {
         <p className="text-sm text-[#66736c]">Showing {visible.length} of {filtered.length} prompts</p>
         <button type="button" onClick={() => setExpanded((value) => !value)} className="ops-filter-btn">{expanded ? "Show first 10" : "Show all " + filtered.length + " prompts"}</button>
       </div>}
-      <p className="mt-3 text-xs text-[#66736c]">Rank metrics are the latest available values for each prompt’s category; the tracking system currently calculates these metrics at category level.</p>
+      <p className="mt-3 text-xs text-[#66736c]">The rank metrics shown here are the latest available values for each prompt’s category. The tracking system currently calculates these metrics at category level, not for individual prompts.</p>
     </section>
 
     {open && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-5" role="presentation">
