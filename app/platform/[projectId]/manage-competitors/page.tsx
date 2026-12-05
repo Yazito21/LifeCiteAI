@@ -7,13 +7,13 @@ import { CompetitorRecomputeStatus } from "@/components/competitor-recompute-sta
 import {
   cleanWebsites, competitorProblem, downloadCompetitorTemplate, downloadCompetitors, loadCompetitors,
   MAX_COMPETITORS_PER_CATEGORY, overLimit, parseCompetitorRows, readCompetitorSheet, splitList,
-  type Competitor, type CompetitorInput, type OwnBrand,
+  type Competitor, type CompetitorInput, type OwnCompany,
 } from "@/lib/competitors";
-import { normaliseBrandKey } from "@/lib/brand-registry";
+import { normaliseCompanyKey } from "@/lib/company-registry";
 import { supabase } from "@/lib/supabase";
 
-const emptyForm = { brand: "", category: "", website: "", otherWebsites: "", aliases: "" };
-const rowId = (row: Competitor) => row.brandId + "|" + row.category;
+const emptyForm = { company: "", category: "", website: "", otherWebsites: "", aliases: "" };
+const rowId = (row: Competitor) => row.companyId + "|" + row.category;
 const plural = (count: number) => count + (count === 1 ? " competitor" : " competitors");
 const RECALCULATE = " Press Recalculate now when you want past results updated.";
 
@@ -21,7 +21,7 @@ export default function ManageCompetitorsPage() {
   const { projectId } = useParams<{ projectId: string }>();
   const [rows, setRows] = useState<Competitor[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
-  const [own, setOwn] = useState<OwnBrand>({ name: "", domains: [], terms: [] });
+  const [own, setOwn] = useState<OwnCompany>({ name: "", domains: [], terms: [] });
   const [role, setRole] = useState<UserRole>("viewer");
   const [loaded, setLoaded] = useState(false);
   const [version, setVersion] = useState(0);
@@ -42,14 +42,14 @@ export default function ManageCompetitorsPage() {
     if (!user) return;
     try {
       const [{ data: project, error: projectError }, { data: profile }, { data: member }, competitors] = await Promise.all([
-        supabase.from("projects").select("brand_name,brand_domains,brand_terms,categories").eq("id", projectId).single(),
+        supabase.from("projects").select("company_name,company_domains,company_terms,categories").eq("id", projectId).single(),
         supabase.from("profiles").select("role").eq("id", user.id).single(),
         supabase.from("project_members").select("role").eq("project_id", projectId).eq("user_id", user.id).maybeSingle(),
         loadCompetitors(supabase, projectId),
       ]);
       if (projectError) throw new Error(projectError.message);
       setCategories(project?.categories ?? []);
-      setOwn({ name: project?.brand_name ?? "", domains: project?.brand_domains ?? [], terms: project?.brand_terms ?? [] });
+      setOwn({ name: project?.company_name ?? "", domains: project?.company_domains ?? [], terms: project?.company_terms ?? [] });
       setRole(profile?.role === "superadmin" ? "superadmin" : member?.role ?? profile?.role ?? "viewer");
       setRows(competitors);
       setLoaded(true);
@@ -70,7 +70,7 @@ export default function ManageCompetitorsPage() {
     const term = search.trim().toLocaleLowerCase();
     return listed.filter((row) =>
       (categoryFilter === "All" || row.category === categoryFilter) &&
-      (!term || [row.brand, row.category, ...row.aliases, ...row.websites].some((value) => value.toLocaleLowerCase().includes(term)))
+      (!term || [row.company, row.category, ...row.aliases, ...row.websites].some((value) => value.toLocaleLowerCase().includes(term)))
     );
   }, [listed, search, categoryFilter]);
   const visible = expanded ? filtered : filtered.slice(0, 10);
@@ -92,13 +92,13 @@ export default function ManageCompetitorsPage() {
   }
   function openEdit(row: Competitor) {
     setEditing(row);
-    setForm({ brand: row.brand, category: row.category, website: row.websites[0] ?? "", otherWebsites: row.websites.slice(1).join("\n"), aliases: row.aliases.join("\n") });
+    setForm({ company: row.company, category: row.category, website: row.websites[0] ?? "", otherWebsites: row.websites.slice(1).join("\n"), aliases: row.aliases.join("\n") });
     setError(""); setNotice(""); setOpen(true);
   }
   function closeDialog() { setOpen(false); setEditing(null); setError(""); }
 
   const draft = (): CompetitorInput => ({
-    category: form.category, brand: form.brand.trim(), aliases: splitList(form.aliases),
+    category: form.category, company: form.company.trim(), aliases: splitList(form.aliases),
     websites: cleanWebsites([form.website, ...splitList(form.otherWebsites)]),
   });
 
@@ -108,17 +108,17 @@ export default function ManageCompetitorsPage() {
     const problem = competitorProblem(next, categories, own);
     if (problem) { setError("This competitor " + problem); return; }
     if (!form.website.trim()) { setError("This competitor needs a website."); return; }
-    const sameEntry = (row: Competitor) => row.category === next.category && normaliseBrandKey(row.brand) === normaliseBrandKey(next.brand);
-    if (listed.some((row) => sameEntry(row) && (!editing || rowId(row) !== rowId(editing)))) { setError(next.brand + " is already listed under " + next.category + "."); return; }
+    const sameEntry = (row: Competitor) => row.category === next.category && normaliseCompanyKey(row.company) === normaliseCompanyKey(next.company);
+    if (listed.some((row) => sameEntry(row) && (!editing || rowId(row) !== rowId(editing)))) { setError(next.company + " is already listed under " + next.category + "."); return; }
     const others = editing ? listed.filter((row) => rowId(row) !== rowId(editing)) : listed;
     if (overLimit(others, [next]).length) { setError(next.category + " already has " + MAX_COMPETITORS_PER_CATEGORY + " competitors."); return; }
     setBusy(true); setError(""); setNotice("");
     const { error: saveError } = editing
-      ? await supabase.rpc("update_competitor", { p_project_id: projectId, p_brand_id: editing.brandId, p_old_category: editing.category, p_category: next.category, p_name: next.brand, p_aliases: next.aliases, p_websites: next.websites })
+      ? await supabase.rpc("update_competitor", { p_project_id: projectId, p_company_id: editing.companyId, p_old_category: editing.category, p_category: next.category, p_name: next.company, p_aliases: next.aliases, p_websites: next.websites })
       : await supabase.rpc("save_competitors", { p_project_id: projectId, p_rows: [next] });
     if (saveError) setError(saveError.message);
     else {
-      setNotice(next.brand + (editing ? " updated." : " added.") + RECALCULATE);
+      setNotice(next.company + (editing ? " updated." : " added.") + RECALCULATE);
       if (keepOpen) setForm({ ...emptyForm, category: next.category });
       else { setOpen(false); setEditing(null); }
       setSelectedIds([]);
@@ -130,7 +130,7 @@ export default function ManageCompetitorsPage() {
   async function confirmDelete() {
     if (!canEdit || !deleteIds.length) return;
     setBusy(true); setError(""); setNotice("");
-    const items = listed.filter((row) => deleteIds.includes(rowId(row))).map((row) => ({ brand_id: row.brandId, category: row.category }));
+    const items = listed.filter((row) => deleteIds.includes(rowId(row))).map((row) => ({ company_id: row.companyId, category: row.category }));
     const { error: removeError } = await supabase.rpc("remove_competitors", { p_project_id: projectId, p_items: items });
     if (removeError) setError(removeError.message);
     else {
@@ -157,7 +157,7 @@ export default function ManageCompetitorsPage() {
       if (saveError) throw new Error(saveError.message + " Nothing was uploaded.");
       const result = data as { added: number; updated: number; unchanged: number };
       setNotice(`Upload complete: ${result.added} added, ${result.updated} updated, ${result.unchanged} already up to date.` +
-        (parsed.skippedOwn ? " Rows for your own brand were skipped." : "") + (result.added || result.updated ? RECALCULATE : ""));
+        (parsed.skippedOwn ? " Rows for the company were skipped." : "") + (result.added || result.updated ? RECALCULATE : ""));
       await reload();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
@@ -169,7 +169,7 @@ export default function ManageCompetitorsPage() {
 
   return <ProjectShell><div className="ops-page">
     <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-      <div><p className="page-eyebrow">Competitors</p><h2 className="page-title mt-1">Competitor library</h2><p className="page-description mt-2">These are the brands your own brand is compared against in each category. Search or filter to find a competitor, and tick the boxes to pick several at once. If you have edit access, you can add, edit, remove or bulk upload competitors, up to 99 in each category.</p></div>
+      <div><p className="page-eyebrow">Competitors</p><h2 className="page-title mt-1">Competitor library</h2><p className="page-description mt-2">These are the companies the company is compared against in each category. Search or filter to find a competitor, and tick the boxes to pick several at once. If you have edit access, you can add, edit, remove or bulk upload competitors, up to 99 in each category.</p></div>
       {canEdit && <div className="flex flex-wrap gap-2">
         <button onClick={() => downloadCompetitorTemplate(categories)} disabled={!categories.length} className="inline-flex items-center gap-2 platform-btn px-4 py-3 text-sm font-semibold disabled:opacity-40"><Download size={16}/> Template</button>
         <button onClick={() => downloadCompetitors(categories, listed)} disabled={!listed.length} className="inline-flex items-center gap-2 platform-btn px-4 py-3 text-sm font-semibold disabled:opacity-40"><Save size={16}/> Export</button>
@@ -216,21 +216,21 @@ export default function ManageCompetitorsPage() {
         <table className="platform-table min-w-[1100px]">
           <thead><tr className="border-b border-[var(--line)] text-xs uppercase tracking-[.12em] text-[var(--muted-foreground)]">
             {canEdit && <th className="w-10 px-3 py-3"><input type="checkbox" checked={allFilteredSelected} onChange={toggleAllFiltered} aria-label="Select all filtered competitors" className="h-4 w-4 accent-[#0d5b3a]"/></th>}
-            <th className="px-3 py-3">#</th><th className="px-3 py-3">Brand</th><th className="px-3 py-3">Category</th><th className="px-3 py-3">Website</th><th className="px-3 py-3">Other Websites</th><th className="px-3 py-3">Aliases</th>
+            <th className="px-3 py-3">#</th><th className="px-3 py-3">Company</th><th className="px-3 py-3">Category</th><th className="px-3 py-3">Website</th><th className="px-3 py-3">Other Websites</th><th className="px-3 py-3">Aliases</th>
             {canEdit && <th className="px-3 py-3">Edit</th>}
             {canEdit && <th className="px-3 py-3">Remove</th>}
           </tr></thead>
           <tbody>
             {visible.map((row, index) => <tr key={rowId(row)} className="border-b border-[var(--line)]">
-              {canEdit && <td className="px-3 py-3"><input type="checkbox" checked={selectedIds.includes(rowId(row))} onChange={() => toggle(rowId(row))} aria-label={"Select " + row.brand} className="h-4 w-4 accent-[#0d5b3a]"/></td>}
+              {canEdit && <td className="px-3 py-3"><input type="checkbox" checked={selectedIds.includes(rowId(row))} onChange={() => toggle(rowId(row))} aria-label={"Select " + row.company} className="h-4 w-4 accent-[#0d5b3a]"/></td>}
               <td className="px-3 py-3">{index + 1}</td>
-              <td className="max-w-[260px] whitespace-normal px-3 py-3 font-semibold" data-no-translate="true">{row.brand}</td>
+              <td className="max-w-[260px] whitespace-normal px-3 py-3 font-semibold" data-no-translate="true">{row.company}</td>
               <td className="px-3 py-3"><span className="rounded-full bg-[var(--soft)] px-2.5 py-1 text-xs font-semibold text-[var(--green)]" data-no-translate="true">{row.category}</span></td>
               <td className="px-3 py-3" data-no-translate="true">{row.websites[0] ?? "N/A"}</td>
               <td className="max-w-[240px] whitespace-normal break-words px-3 py-3" data-no-translate="true">{row.websites.slice(1).join(", ") || "—"}</td>
               <td className="max-w-[280px] whitespace-normal px-3 py-3" data-no-translate="true">{row.aliases.join(", ") || "—"}</td>
-              {canEdit && <td className="px-3 py-3"><button onClick={() => openEdit(row)} disabled={busy} aria-label={"Edit " + row.brand} className="rounded-lg p-2 text-[var(--green)] hover:bg-[var(--soft)] disabled:opacity-40"><Pencil size={16}/></button></td>}
-              {canEdit && <td className="px-3 py-3"><button onClick={() => setDeleteIds([rowId(row)])} disabled={busy} aria-label={"Remove " + row.brand} className="rounded-lg p-2 text-[var(--danger)] hover:bg-[var(--soft)] disabled:opacity-40"><Trash2 size={16}/></button></td>}
+              {canEdit && <td className="px-3 py-3"><button onClick={() => openEdit(row)} disabled={busy} aria-label={"Edit " + row.company} className="rounded-lg p-2 text-[var(--green)] hover:bg-[var(--soft)] disabled:opacity-40"><Pencil size={16}/></button></td>}
+              {canEdit && <td className="px-3 py-3"><button onClick={() => setDeleteIds([rowId(row)])} disabled={busy} aria-label={"Remove " + row.company} className="rounded-lg p-2 text-[var(--danger)] hover:bg-[var(--soft)] disabled:opacity-40"><Trash2 size={16}/></button></td>}
             </tr>)}
             {!visible.length && <tr><td colSpan={canEdit ? 9 : 6} className="px-3 py-10 text-center text-sm text-[var(--muted-foreground)]">
               {!loaded ? "Loading competitors…" : !listed.length ? "No competitors added yet" : "No competitors found"}
@@ -248,12 +248,12 @@ export default function ManageCompetitorsPage() {
         <div className="flex items-center justify-between"><h3 id="competitor-dialog-title" className="text-2xl font-semibold">{editing ? "Edit competitor" : "Add competitor"}</h3><button onClick={closeDialog} aria-label="Close competitor dialog"><X/></button></div>
         {editing && <p className="mt-2 text-sm text-[var(--muted-foreground)]">Changes to the name, websites and aliases apply in every category this competitor belongs to.</p>}
         {error && <div role="alert" className="mt-4 rounded-xl border platform-notice-error px-4 py-3 text-sm">{error}</div>}
-        <label className="mt-5 block text-sm font-semibold">Brand name<input value={form.brand} onChange={(event) => setForm({ ...form, brand: event.target.value })} className="mt-2 w-full platform-input"/></label>
+        <label className="mt-5 block text-sm font-semibold">Company name<input value={form.company} onChange={(event) => setForm({ ...form, company: event.target.value })} className="mt-2 w-full platform-input"/></label>
         <label className="mt-4 block text-sm font-semibold">Category<select value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })} className="mt-2 w-full platform-input">{categories.map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
         <label className="mt-4 block text-sm font-semibold">Website<input value={form.website} onChange={(event) => setForm({ ...form, website: event.target.value })} placeholder="e.g. example.com" className="mt-2 w-full platform-input"/></label>
         <label className="mt-4 block text-sm font-semibold">Other websites <span className="font-normal text-[var(--muted-foreground)]">(optional, one per line)</span><textarea rows={2} value={form.otherWebsites} onChange={(event) => setForm({ ...form, otherWebsites: event.target.value })} className="mt-2 w-full platform-input"/></label>
         <label className="mt-4 block text-sm font-semibold">Aliases <span className="font-normal text-[var(--muted-foreground)]">(optional, one per line)</span><textarea rows={3} value={form.aliases} onChange={(event) => setForm({ ...form, aliases: event.target.value })} className="mt-2 w-full platform-input"/></label>
-        <div className="mt-6 flex flex-wrap justify-end gap-2"><button onClick={closeDialog} className="platform-btn">Cancel</button>{editing ? <button disabled={busy || !form.brand.trim() || !form.website.trim()} onClick={() => void save()} className="platform-btn platform-btn-primary disabled:opacity-40">{busy ? "Saving…" : "Save changes"}</button> : <><button disabled={busy || !form.brand.trim() || !form.website.trim()} onClick={() => void save(true)} className="platform-btn disabled:opacity-40">Add &amp; next</button><button disabled={busy || !form.brand.trim() || !form.website.trim()} onClick={() => void save()} className="platform-btn platform-btn-primary disabled:opacity-40">Add competitor</button></>}</div>
+        <div className="mt-6 flex flex-wrap justify-end gap-2"><button onClick={closeDialog} className="platform-btn">Cancel</button>{editing ? <button disabled={busy || !form.company.trim() || !form.website.trim()} onClick={() => void save()} className="platform-btn platform-btn-primary disabled:opacity-40">{busy ? "Saving…" : "Save changes"}</button> : <><button disabled={busy || !form.company.trim() || !form.website.trim()} onClick={() => void save(true)} className="platform-btn disabled:opacity-40">Add &amp; next</button><button disabled={busy || !form.company.trim() || !form.website.trim()} onClick={() => void save()} className="platform-btn platform-btn-primary disabled:opacity-40">Add competitor</button></>}</div>
       </div>
     </div>}
 

@@ -1,12 +1,12 @@
 import { KEY_CRAWLERS } from "./crawlers.ts";
-import type { BrandAuthority } from "./brand-authority.ts";
+import type { CompanyAuthority } from "./company-authority.ts";
 import type { PageCitability } from "./citability.ts";
 import type { KnowledgeAssets } from "./knowledge-assets.ts";
 import type { SchemaResult } from "./schema.ts";
 import type { PageCheck, SiteChecks } from "./technical.ts";
 import type { EeatResult, LlmsTxtResult, RobotsResult } from "./types.ts";
 
-export type FindingKey = "citability" | "brand" | "eeat" | "technical" | "schema" | "platform" | "seo";
+export type FindingKey = "citability" | "company" | "eeat" | "technical" | "schema" | "platform" | "seo";
 export type Findings = Record<FindingKey, string[]>;
 
 export type FindingInput = {
@@ -16,7 +16,7 @@ export type FindingInput = {
   pages: PageCheck[];
   citability: PageCitability[];
   schema: SchemaResult;
-  brand: BrandAuthority;
+  company: CompanyAuthority;
   assets: KnowledgeAssets;
   eeat: EeatResult | null;
   byEngine: { engine: string; visibilityScore: number | null }[];
@@ -62,10 +62,10 @@ export function buildFindings(f: FindingInput): Findings {
     if (weak) citability.push(`${weak} of ${scored.length} pages have mostly vague passages with few facts or figures.`);
   }
 
-  const brand: string[] = [];
-  brand.push(f.brand.wikipedia.found ? "The brand has a Wikipedia article." : "No Wikipedia article was found for the brand.");
-  const profiles = Object.entries(f.brand.social).filter(([, url]) => url).map(([name]) => name);
-  brand.push(profiles.length ? `Social profiles linked from the site: ${list(profiles.map((p) => p === "x" ? "X" : p[0].toUpperCase() + p.slice(1)))}.` : "The site does not link to any social profiles.");
+  const company: string[] = [];
+  company.push(f.company.wikipedia.found ? "The company has a Wikipedia article." : "No Wikipedia article was found for the company.");
+  const profiles = Object.entries(f.company.social).filter(([, url]) => url).map(([name]) => name);
+  company.push(profiles.length ? `Social profiles linked from the site: ${list(profiles.map((p) => p === "x" ? "X" : p[0].toUpperCase() + p.slice(1)))}.` : "The site does not link to any social profiles.");
 
   const schema: string[] = [];
   if (!f.schema.blocks) schema.push("No structured data (JSON-LD) was found.");
@@ -95,5 +95,5 @@ export function buildFindings(f: FindingInput): Findings {
     if (top.length > 1) platform.push(`Lowest AI visibility on ${top.at(-1)!.engine}.`);
   }
 
-  return { technical, seo, citability, brand, schema, eeat, platform };
+  return { technical, seo, citability, company, schema, eeat, platform };
 }

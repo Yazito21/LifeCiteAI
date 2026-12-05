@@ -44,7 +44,7 @@ test("benchmark share of voice sums to 100", () => {
 });
 
 test("empty period snapshot", async () => {
-  const client = fakeClient({ projects: [{ brand_name: "Brand", brand_domains: ["brand.com"], brand_terms: [], categories: ["Cat A"], tracking_market: "MY" }] });
+  const client = fakeClient({ projects: [{ company_name: "Company", company_domains: ["company.com"], company_terms: [], categories: ["Cat A"], tracking_market: "MY" }] });
   const s = await gatherSnapshot(client, "p1", { label: "Last 7 Days", start: "2026-10-30", end: "2026-11-05" });
   strictEqual(s.version, 1);
   strictEqual(s.hasData, false);
@@ -53,12 +53,12 @@ test("empty period snapshot", async () => {
   strictEqual(s.competitors.length, 1);
   strictEqual(s.competitors[0].isTracked, true);
   deepStrictEqual(s.gaps, []);
-  strictEqual(s.brandSiteCited, false);
+  strictEqual(s.companySiteCited, false);
 });
 
 test("snapshot carries the data notes recorded for the period", async () => {
   const client = fakeClient({
-    projects: [{ brand_name: "Brand", brand_domains: [], brand_terms: [], categories: [], tracking_market: "MY" }],
+    projects: [{ company_name: "Company", company_domains: [], company_terms: [], categories: [], tracking_market: "MY" }],
     project_data_notes: [{ note: "First note." }, { note: "Second note." }],
   });
   const s = await gatherSnapshot(client, "p1", { label: "Last 7 Days", start: "2026-10-30", end: "2026-11-05" });
@@ -67,14 +67,14 @@ test("snapshot carries the data notes recorded for the period", async () => {
 
 test("snapshot reads overall, engines and citations", async () => {
   const client = fakeClient({
-    projects: [{ brand_name: "Brand", brand_domains: ["https://brand.com"], brand_terms: [], categories: ["Cat A"], tracking_market: "MY" }],
+    projects: [{ company_name: "Company", company_domains: ["https://company.com"], company_terms: [], categories: ["Cat A"], tracking_market: "MY" }],
     visibility_daily: [
       { metric_date: "2026-11-01", category: "Overall", llm_provider: "Overall", visibility_score: 40, visibility_rank: 3, rank_population_count: 10, rank_population_status: "verified" },
       { metric_date: "2026-11-02", category: "Overall", llm_provider: "Overall", visibility_score: 45, visibility_rank: 2, rank_population_count: 10, rank_population_status: "verified" },
     ],
     prompts: [{ id: 1 }, { id: 2 }],
   }, {
-    get_cumulative_citations: [{ url: "https://brand.com/a", page_name: null, brand_name: "Brand", frequency: 5 }, { url: "https://other.com/b", page_name: null, brand_name: null, frequency: 2 }],
+    get_cumulative_citations: [{ url: "https://company.com/a", page_name: null, company_name: "Company", frequency: 5 }, { url: "https://other.com/b", page_name: null, company_name: null, frequency: 2 }],
   });
   const s = await gatherSnapshot(client, "p1", { label: "Last 7 Days", start: "2026-10-30", end: "2026-11-05" });
   strictEqual(s.hasData, true);
@@ -83,12 +83,12 @@ test("snapshot reads overall, engines and citations", async () => {
   strictEqual(s.overall.rankText, "2/10");
   strictEqual(s.overall.scoreChange, 5);
   deepStrictEqual(s.trend.map((t) => t.score), [40, 45]);
-  strictEqual(s.brandSiteCited, true);
-  strictEqual(s.topCitedPages[0].isBrand, true);
+  strictEqual(s.companySiteCited, true);
+  strictEqual(s.topCitedPages[0].isCompany, true);
   strictEqual(s.promptCount, 2);
 });
 
-const project = [{ brand_name: "Brand", brand_domains: ["brand.com"], brand_terms: [], categories: ["Cat A"], tracking_market: "MY" }];
+const project = [{ company_name: "Company", company_domains: ["company.com"], company_terms: [], categories: ["Cat A"], tracking_market: "MY" }];
 const period = { label: "Last 7 Days", start: "2026-10-30", end: "2026-11-05" };
 
 test("gaps failure does not block the report", async () => {

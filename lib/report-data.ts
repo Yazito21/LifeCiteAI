@@ -1,7 +1,7 @@
 // Gathers the AI visibility snapshot for an audit report, using the same queries as the
 // Dashboard, Analytics, Citations and Leaderboards pages so the numbers match the app.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { hostFromUrl, loadLeaderboard, TRACKED_BRAND_KEY } from "./leaderboard.ts";
+import { hostFromUrl, loadLeaderboard, TRACKED_COMPANY_KEY } from "./leaderboard.ts";
 import { latestSnapshots, rankDisplay, type DailyMetric } from "./rank-snapshot.ts";
 import { reportingDateRange } from "./reporting-date.ts";
 import type { BenchmarkRow, ReportSnapshot } from "./report-types.ts";
@@ -23,7 +23,7 @@ export function periodFromChoice(choice: PeriodChoice, customStart = "", customE
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-/** Each brand's visibility as a share of the summed visibility of all compared brands (1 dp). */
+/** Each company's visibility as a share of the summed visibility of all compared companies (1 dp). */
 export function benchmarkShareOfVoice(scores: number[]): (number | null)[] {
   const total = scores.reduce((sum, s) => sum + Math.max(0, s), 0);
   return scores.map((s) => (total > 0 ? round1((100 * Math.max(0, s)) / total) : null));
@@ -59,16 +59,16 @@ async function periodDataNotes(client: SupabaseClient, projectId: string, period
 /** Everything the report needs from tracking data, for one project and period. */
 export async function gatherSnapshot(client: SupabaseClient, projectId: string, period: ReportPeriod): Promise<ReportSnapshot> {
   const { data: project, error: projectError } = await client.from("projects")
-    .select("brand_name,brand_domains,brand_terms,categories,tracking_market").eq("id", projectId).single();
+    .select("company_name,company_domains,company_terms,categories,tracking_market").eq("id", projectId).single();
   if (projectError) throw projectError;
-  const brandName: string = project?.brand_name ?? "";
-  const brandDomains: string[] = project?.brand_domains ?? [];
+  const companyName: string = project?.company_name ?? "";
+  const companyDomains: string[] = project?.company_domains ?? [];
   const categories: string[] = (project?.categories ?? []).filter((c: string) => c && c !== "Overall");
   const location: string = project?.tracking_market ?? "MY";
-  const brandHosts = brandDomains.map((d) => hostFromUrl(d)).filter((h): h is string => Boolean(h));
-  const isBrandUrl = (url: string) => {
+  const companyHosts = companyDomains.map((d) => hostFromUrl(d)).filter((h): h is string => Boolean(h));
+  const isCompanyUrl = (url: string) => {
     const host = hostFromUrl(url);
-    return Boolean(host && brandHosts.some((b) => host === b || host.endsWith("." + b)));
+    return Boolean(host && companyHosts.some((b) => host === b || host.endsWith("." + b)));
   };
 
   // Overall + per-category visibility (Dashboard query).
@@ -99,7 +99,7 @@ export async function gatherSnapshot(client: SupabaseClient, projectId: string, 
   const latestByEngine = engines.map((engine) => [...perEngine].reverse().find((row) => row.llm_provider === engine && row.category === "Overall" && num(row.visibility_score) !== null));
   const shares = latestByEngine.map((row) => num(row?.share_of_voice_score)).filter((v): v is number => v !== null);
 
-  // Daily share of voice is the average tracked-brand share across available LLM providers.
+  // Daily share of voice is the average tracked-company share across available LLM providers.
   const sharesByDate = new Map<string, number[]>();
   for (const row of perEngine) {
     if (row.category !== "Overall") continue;
@@ -115,9 +115,9 @@ export async function gatherSnapshot(client: SupabaseClient, projectId: string, 
 
   // Citations (Citations page RPCs).
   const citationArgs = { p_project_id: projectId, p_start_date: period.start, p_end_date: period.end, p_category: null, p_engines: [], p_tracking_location: location };
-  const [brandPages, allPages, gapsResult, promptCount, dataNotes] = await Promise.all([
-    pagedRpc<{ url: string; frequency: number }>(client, "get_cumulative_citations", { ...citationArgs, p_brand_related_only: true }),
-    pagedRpc<{ url: string; frequency: number }>(client, "get_cumulative_citations", { ...citationArgs, p_brand_related_only: false }, 1000),
+  const [companyPages, allPages, gapsResult, promptCount, dataNotes] = await Promise.all([
+    pagedRpc<{ url: string; frequency: number }>(client, "get_cumulative_citations", { ...citationArgs, p_company_related_only: true }),
+    pagedRpc<{ url: string; frequency: number }>(client, "get_cumulative_citations", { ...citationArgs, p_company_related_only: false }, 1000),
     client.rpc("get_report_prompt_gaps", { p_project_id: projectId, p_start_date: period.start, p_end_date: period.end, p_tracking_location: location, p_limit: TOP_N }),
     client.from("prompts").select("id", { count: "exact", head: true }).eq("project_id", projectId),
     periodDataNotes(client, projectId, period),
@@ -127,30 +127,30 @@ export async function gatherSnapshot(client: SupabaseClient, projectId: string, 
 
   // Competitor benchmark (Leaderboards logic, all engines, all categories).
   const leaderboard = engines.length
-    ? await loadLeaderboard(client, { projectId, category: "Overall", engines, start: period.start, end: period.end, location, brandName, brandDomains })
+    ? await loadLeaderboard(client, { projectId, category: "Overall", engines, start: period.start, end: period.end, location, companyName, companyDomains })
     : { rows: [], activeCompetitors: 0, totalCompetitors: 0 };
-  const trackedRow = leaderboard.rows.find((row) => row.key === TRACKED_BRAND_KEY);
-  const topCompetitors = leaderboard.rows.filter((row) => row.key !== TRACKED_BRAND_KEY).slice(0, MAX_COMPETITORS);
+  const trackedRow = leaderboard.rows.find((row) => row.key === TRACKED_COMPANY_KEY);
+  const topCompetitors = leaderboard.rows.filter((row) => row.key !== TRACKED_COMPANY_KEY).slice(0, MAX_COMPETITORS);
   const benchRows = trackedRow ? [trackedRow, ...topCompetitors] : [];
   const sov = benchmarkShareOfVoice(benchRows.map((row) => row.visibility_score));
   const competitors: BenchmarkRow[] = benchRows.length
     ? benchRows.map((row, i) => ({
-      name: row.brand_name,
+      name: row.company_name,
       website: row.website,
-      isTracked: row.key === TRACKED_BRAND_KEY,
+      isTracked: row.key === TRACKED_COMPANY_KEY,
       rank: leaderboard.activeCompetitors > 0 ? row.rank : null,
       visibilityScore: round1(row.visibility_score),
       shareOfVoice: sov[i],
       citations: row.citations,
     }))
     : [{
-      name: brandName, website: brandDomains[0] ? "https://" + (hostFromUrl(brandDomains[0]) ?? brandDomains[0]) : null, isTracked: true,
+      name: companyName, website: companyDomains[0] ? "https://" + (hostFromUrl(companyDomains[0]) ?? companyDomains[0]) : null, isTracked: true,
       rank: null, visibilityScore: null, shareOfVoice: null, citations: 0,
     }];
 
   return {
     version: 1,
-    brand: { name: brandName, website: brandDomains[0] ?? null, categories },
+    company: { name: companyName, website: companyDomains[0] ?? null, categories },
     period: { start: period.start, end: period.end, label: period.label },
     location,
     engines,
@@ -163,7 +163,7 @@ export async function gatherSnapshot(client: SupabaseClient, projectId: string, 
       population: overallSnap?.rank_population_status === "verified" ? overallSnap.rank_population_count : null,
       rankText: overallRank.text,
       shareOfVoice: shares.length ? round1(shares.reduce((a, b) => a + b, 0) / shares.length) : null,
-      brandCitations: brandPages.reduce((sum, row) => sum + (num(row.frequency) ?? 0), 0),
+      companyCitations: companyPages.reduce((sum, row) => sum + (num(row.frequency) ?? 0), 0),
     },
     trend: metrics.filter((row) => row.category === "Overall").map((row) => ({ date: row.metric_date, score: num(row.visibility_score) })),
     shareOfVoiceTrend,
@@ -175,8 +175,8 @@ export async function gatherSnapshot(client: SupabaseClient, projectId: string, 
     competitors,
     gaps: (gapRows as { prompt: string; category: string | null; competitors: string[] | null }[])
       .map((row) => ({ prompt: row.prompt, category: row.category, competitors: row.competitors ?? [] })),
-    topCitedPages: allPages.slice(0, TOP_N).map((row) => ({ url: row.url, frequency: num(row.frequency) ?? 0, isBrand: isBrandUrl(row.url) })),
-    brandSiteCited: brandPages.some((row) => isBrandUrl(row.url)),
+    topCitedPages: allPages.slice(0, TOP_N).map((row) => ({ url: row.url, frequency: num(row.frequency) ?? 0, isCompany: isCompanyUrl(row.url) })),
+    companySiteCited: companyPages.some((row) => isCompanyUrl(row.url)),
     dataNotes,
   };
 }

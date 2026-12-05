@@ -21,7 +21,7 @@ export type ExportSource = {
 };
 
 export type ExportMeta = {
-  brandName: string;
+  companyName: string;
   projectId: string;
   trackingLocation: string;
   startDate: string;
@@ -245,7 +245,7 @@ export function streamWorkbook(lib: ZipLib, source: ExportSource, meta: ExportMe
     await addSheet(5, ["Response_ID", "Prompt_No", "Captured_At", "Chunk_No", "Total_Chunks", "Raw_JSON_Chunk"], -1, (emit) => { for (const values of jsonChunkRows) emit(values); });
 
     const summary: unknown[][] = [
-      ["Project", meta.brandName], ["Project ID", meta.projectId], ["Tracking Location", meta.trackingLocation],
+      ["Project", meta.companyName], ["Project ID", meta.projectId], ["Tracking Location", meta.trackingLocation],
       ["Period Start (Malaysia Time)", meta.startDate], ["Period End (Malaysia Time)", meta.endDate],
       ["Exported At (UTC)", new Date().toISOString()], ["Total Raw Responses", total], ["Completed Responses", completed],
       ["Failed Responses", failed], ["Other Statuses", total - completed - failed], ["Distinct Prompts", distinctPrompts.size],

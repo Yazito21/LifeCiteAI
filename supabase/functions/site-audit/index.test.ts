@@ -4,17 +4,17 @@ import type { OpenRouterResult } from "../_shared/openrouter.ts";
 
 const words = (n: number) => Array.from({ length: n }, (_, i) => "word" + i).join(" ");
 
-const brandSite: Record<string, { body: string; type: string }> = {
-  "https://brand.com/": {
+const companySite: Record<string, { body: string; type: string }> = {
+  "https://company.com/": {
     type: "text/html",
-    body: `<html lang="en"><head><title>Brand data annotation services</title><meta name="viewport" content="width=device-width">
-      <link rel="canonical" href="https://brand.com/"><script type="application/ld+json">{"@type":"Organization","sameAs":["https://www.linkedin.com/company/brand"]}</script></head>
-      <body><h1>Brand</h1><h2>What is Brand?</h2><p>Brand is a data annotation company founded in 2004. ${words(80)}</p><a href="/about">About</a></body></html>`,
+    body: `<html lang="en"><head><title>Company data annotation services</title><meta name="viewport" content="width=device-width">
+      <link rel="canonical" href="https://company.com/"><script type="application/ld+json">{"@type":"Organization","sameAs":["https://www.linkedin.com/company/company"]}</script></head>
+      <body><h1>Company</h1><h2>What is Company?</h2><p>Company is a data annotation company founded in 2004. ${words(80)}</p><a href="/about">About</a></body></html>`,
   },
-  "https://brand.com/robots.txt": { type: "text/plain", body: "User-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nDisallow:\nSitemap: https://brand.com/sitemap.xml" },
-  "https://brand.com/sitemap.xml": { type: "application/xml", body: "<urlset><url><loc>https://brand.com/about</loc></url><url><loc>https://brand.com/blog/post-1</loc></url></urlset>" },
-  "https://brand.com/about": { type: "text/html", body: `<html><head><title>About Brand</title></head><body><h1>About</h1><p>${words(320)}</p></body></html>` },
-  "https://brand.com/blog/post-1": { type: "text/html", body: `<html><head><title>Post</title></head><body><h1>Post</h1><p>${words(200)}</p></body></html>` },
+  "https://company.com/robots.txt": { type: "text/plain", body: "User-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nDisallow:\nSitemap: https://company.com/sitemap.xml" },
+  "https://company.com/sitemap.xml": { type: "application/xml", body: "<urlset><url><loc>https://company.com/about</loc></url><url><loc>https://company.com/blog/post-1</loc></url></urlset>" },
+  "https://company.com/about": { type: "text/html", body: `<html><head><title>About Company</title></head><body><h1>About</h1><p>${words(320)}</p></body></html>` },
+  "https://company.com/blog/post-1": { type: "text/html", body: `<html><head><title>Post</title></head><body><h1>Post</h1><p>${words(200)}</p></body></html>` },
   "https://rival.com/": { type: "text/html", body: `<html><head><title>Rival</title><script type="application/ld+json">{"@type":"Organization"}</script></head><body><p>${words(300)}</p></body></html>` },
   "https://rival.com/llms.txt": { type: "text/plain", body: "# Rival\n> r\n## S\n- [x](https://rival.com/x)" },
 };
@@ -43,14 +43,14 @@ const narrativeJson = JSON.stringify({ executiveSummary: { position: ["Visible i
 function context(overrides: Partial<AuditContext["snapshot"]> = {}): AuditContext {
   return {
     reportId: "r1",
-    brandName: "Brand",
-    website: "https://brand.com",
+    companyName: "Company",
+    website: "https://company.com",
     snapshot: {
       version: 1,
       overall: { visibilityScore: 42.5 },
       byEngine: [{ engine: "chatgpt", visibilityScore: 40 }],
       competitors: [
-        { name: "Brand", website: "https://brand.com", isTracked: true },
+        { name: "Company", website: "https://company.com", isTracked: true },
         { name: "Rival", website: "https://rival.com", isTracked: false },
         { name: "Down", website: "https://down.com", isTracked: false },
         { name: "NoSite", website: null, isTracked: false },
@@ -66,7 +66,7 @@ function deps(options: { fetch?: typeof fetch; callAi?: AuditDeps["callAi"] } = 
   let calls = 0;
   const timeouts: number[] = [];
   const d: AuditDeps = {
-    fetch: options.fetch ?? fakeFetch(brandSite, ["https://down.com"]),
+    fetch: options.fetch ?? fakeFetch(companySite, ["https://down.com"]),
     callAi: options.callAi ?? ((messages, _maxTokens, timeoutMs) => {
       calls++;
       timeouts.push(timeoutMs);
@@ -101,7 +101,7 @@ Deno.test("happy path saves steps in order and completes", async () => {
 });
 
 Deno.test("audit with unreachable site still completes", async () => {
-  const { d, patches } = deps({ fetch: fakeFetch(brandSite, ["https://brand.com"]) });
+  const { d, patches } = deps({ fetch: fakeFetch(companySite, ["https://company.com"]) });
   await runAudit(context(), d);
   const last = patches.at(-1)!;
   assertEquals(last.status, "completed");
@@ -171,7 +171,7 @@ function handlerDeps(role: { profile?: string; member?: string; createdBy?: stri
   const h: HandlerDeps = {
     userIdForToken: (token) => Promise.resolve(token === "good" ? "u1" : null),
     roles: () => Promise.resolve({ profileRole: role.profile ?? null, memberRole: role.member ?? null }),
-    project: (id) => Promise.resolve(id === "p1" ? { id: "p1", brand_name: "Brand", brand_domains: ["brand.com"], created_by: role.createdBy ?? "someone-else" } : null),
+    project: (id) => Promise.resolve(id === "p1" ? { id: "p1", company_name: "Company", company_domains: ["company.com"], created_by: role.createdBy ?? "someone-else" } : null),
     expireStale: () => { expired = true; return Promise.resolve(); },
     insertReport: () => Promise.resolve(insert === "ok" || (insert === "stale" && expired) ? { id: "r1" } : { conflict: true }),
     startAudit: (ctx) => { started.push(ctx.reportId); },
@@ -255,7 +255,7 @@ Deno.test("AI calls get a timeout within the remaining budget", async () => {
 });
 
 Deno.test("unreachable site has no GEO score", async () => {
-  const { d, patches } = deps({ fetch: fakeFetch(brandSite, ["https://brand.com"]) });
+  const { d, patches } = deps({ fetch: fakeFetch(companySite, ["https://company.com"]) });
   await runAudit(context(), d);
   assertEquals(patches.at(-1)!.geo_score, null);
 });

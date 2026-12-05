@@ -20,7 +20,7 @@ function fakeClient(responses: Row[], options: { failAfter?: number; pageCap?: n
         or(filter: string) { afterId = /id\.gt\.([^)]+)\)/.exec(filter)![1]; return query; },
         limit(n: number) { limit = n; return query; },
         then(resolve: (value: unknown) => unknown) {
-          if (table === "projects") return resolve({ data: { brand_name: "Dr D Signature Clinic" }, error: null });
+          if (table === "projects") return resolve({ data: { company_name: "Dr D Signature Clinic" }, error: null });
           if (table === "prompts") return resolve({ data: [{ id: "p1", prompt_number: 1, prompt: "Best clinic?", category: "Overall", language: "English" }], error: null });
           if (head) return resolve({ data: null, error: null, count: options.count ?? responses.length });
           if (options.failAfter !== undefined && served >= options.failAfter) return resolve({ data: null, error: { message: "boom" } });

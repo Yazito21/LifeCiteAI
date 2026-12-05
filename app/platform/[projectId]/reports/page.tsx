@@ -26,8 +26,8 @@ type Content = {
 };
 const TYPES: { id: ReportType; name: string; description: string; ready: boolean }[] = [
   { id: "monthly", name: "Monthly Report", description: "AI visibility progress, citations, competitor benchmarking and next-month plans.", ready: true },
-  { id: "simple", name: "Simple Report", description: "A concise client-facing performance summary.", ready: false },
-  { id: "introductory", name: "Introductory Report", description: "An introduction to the brand's AI visibility baseline.", ready: false },
+  { id: "simple", name: "Simple Report", description: "A concise company-facing performance summary.", ready: false },
+  { id: "introductory", name: "Introductory Report", description: "An introduction to the company's AI visibility baseline.", ready: false },
   { id: "technical_audit", name: "Technical Audit Report", description: "Technical SEO, GEO and website audit findings.", ready: true },
   { id: "competitor_comparison", name: "Competitor Comparison Report", description: "A focused comparison against selected competitors.", ready: false },
 ];
@@ -101,7 +101,7 @@ export default function ReportsPage() {
   const [previewSignature, setPreviewSignature] = useState("");
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState("");
-  const [brandLogoUrl, setBrandLogoUrl] = useState("");
+  const [companyLogoUrl, setCompanyLogoUrl] = useState("");
   const [preparedByName, setPreparedByName] = useState("Platform User");
   const [collapsedSlides, setCollapsedSlides] = useState<Record<number, boolean>>({1:true,2:true,3:true,4:true,5:true,6:true,7:true,8:true,9:true,10:true});
   const preferredTemplatePath = "Client_Monthly_Report_Template_2026-11-12.pptx";
@@ -110,7 +110,7 @@ export default function ReportsPage() {
   const reportSignature = useMemo(() => snapshot ? JSON.stringify({ snapshot, content }) : "", [snapshot, content]);
   const previewIsCurrent = Boolean(previewBlob && previewSignature === reportSignature);
 
-  const categories = useMemo(() => snapshot?.brand.categories ?? [], [snapshot]);
+  const categories = useMemo(() => snapshot?.company.categories ?? [], [snapshot]);
   const slides = ["Cover", "Executive Summary", "Overall Visibility Score Progression", "Comparison with Competitors", "Citation Summary", "What Have Been Done", "What Needs To Be Done", "Recommended Action Plans", "Targets", "Thank You"];
 
 
@@ -119,13 +119,13 @@ export default function ReportsPage() {
     const [dataResult, projectResult, profileResult, memberResult] = await Promise.all([
       supabase.from("client_reports").select("id,report_type,period_start,period_end,status,created_at,snapshot,content")
         .eq("project_id", projectId).order("created_at", { ascending: false }).limit(30),
-      supabase.from("projects").select("created_by,brand_logo_url").eq("id", projectId).maybeSingle(),
+      supabase.from("projects").select("created_by,company_logo_url").eq("id", projectId).maybeSingle(),
       user ? supabase.from("profiles").select("role,full_name").eq("id", user.id).maybeSingle() : Promise.resolve({ data: null }),
       user ? supabase.from("project_members").select("role").eq("project_id", projectId).eq("user_id", user.id).maybeSingle() : Promise.resolve({ data: null }),
     ]);
     if (dataResult.error) setError(dataResult.error.message);
     else setSaved((dataResult.data ?? []) as ReportRow[]);
-    setBrandLogoUrl(projectResult.data?.brand_logo_url ?? "");
+    setCompanyLogoUrl(projectResult.data?.company_logo_url ?? "");
     setPreparedByName(profileResult.data?.full_name || user?.user_metadata?.display_name || user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Platform User");
     setCanEdit(Boolean(user && canEditProject(
       profileResult.data?.role,
@@ -200,7 +200,7 @@ export default function ReportsPage() {
     setPreviewError("");
     try {
       if (!templateDownloadUrl) throw new Error("The monthly PowerPoint template is not available in Supabase Storage. Check the client-report-templates bucket.");
-      const blob = await generateMonthlyReportPptx(templateDownloadUrl, sourceSnapshot, { ...sourceContent, preparedBy: preparedByName }, brandLogoUrl);
+      const blob = await generateMonthlyReportPptx(templateDownloadUrl, sourceSnapshot, { ...sourceContent, preparedBy: preparedByName }, companyLogoUrl);
       const { data: authData, error: authError } = await supabase.auth.getUser();
       if (authError) throw authError;
       if (!authData.user) throw new Error("Sign in again to generate a private PowerPoint preview.");
@@ -253,7 +253,7 @@ export default function ReportsPage() {
       const objectUrl = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = objectUrl;
-      anchor.download = (snapshot.brand.name || "Client").replace(/[^a-z0-9-_]+/gi, "-") + "-AI-Visibility-Report-" + snapshot.period.start + "-to-" + snapshot.period.end + ".pptx";
+      anchor.download = (snapshot.company.name || "Company").replace(/[^a-z0-9-_]+/gi, "-") + "-AI-Visibility-Report-" + snapshot.period.start + "-to-" + snapshot.period.end + ".pptx";
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
@@ -286,7 +286,7 @@ export default function ReportsPage() {
     if (!start || !end || start < MIN_TRACKING_DATE) { setError("Choose a valid reporting month."); return; }
     setLoading(true); setError(""); setNotice(""); setActiveId(null);
     try {
-      // Resolve the effective start date from the first day this tracked brand
+      // Resolve the effective start date from the first day this tracked company
       // has an Overall visibility observation in the selected calendar month.
       const { data: projectTracking, error: trackingProjectError } = await supabase
         .from("projects").select("tracking_market").eq("id", projectId).single();
@@ -317,20 +317,20 @@ export default function ReportsPage() {
       };
       const data = await gatherSnapshot(supabase, projectId, period);
       if (!data.hasData) throw new Error("No AI visibility tracking data was found for this period and tracking location.");
-      const next = emptyContent(data.brand.categories);
+      const next = emptyContent(data.company.categories);
       next.preparedBy = preparedByName;
       next.preparedOn = malaysiaDateString();
       next.projectName = "SEO/GEO project operations";
       next.competitorDetails = Object.fromEntries(data.competitors.map((row) => [row.name, { knowledgeAssets: "", knowledgeDescription: "", externalTotal: "", news: "", directories: "", websites: "", social: "" }]));
       const citationByCategory: Content["citationByCategory"] = {};
-      const { data: projectInfo, error: projectInfoError } = await supabase.from("projects").select("brand_domains,brand_logo_url").eq("id", projectId).single();
-      if (projectInfo?.brand_logo_url) setBrandLogoUrl(projectInfo.brand_logo_url);
+      const { data: projectInfo, error: projectInfoError } = await supabase.from("projects").select("company_domains,company_logo_url").eq("id", projectId).single();
+      if (projectInfo?.company_logo_url) setCompanyLogoUrl(projectInfo.company_logo_url);
       if (projectInfoError) throw projectInfoError;
-      const brandHosts = ((projectInfo?.brand_domains ?? []) as string[]).map((domain) => {
+      const companyHosts = ((projectInfo?.company_domains ?? []) as string[]).map((domain) => {
         try { return new URL(domain.includes("://") ? domain : "https://" + domain).hostname.toLowerCase().replace(/^www\./, ""); } catch { return ""; }
       }).filter(Boolean);
-      const args = { p_project_id: projectId, p_start_date: period.start, p_end_date: period.end, p_engines: [], p_brand_related_only: false, p_tracking_location: data.location };
-      const results = await Promise.all(data.brand.categories.map(async (category) => {
+      const args = { p_project_id: projectId, p_start_date: period.start, p_end_date: period.end, p_engines: [], p_company_related_only: false, p_tracking_location: data.location };
+      const results = await Promise.all(data.company.categories.map(async (category) => {
         const { data: rows, error: rpcError } = await supabase.rpc("get_cumulative_citations", { ...args, p_category: category });
         if (rpcError) throw rpcError;
         const allPages = (rows ?? []) as { url: string; frequency: number }[];
@@ -338,7 +338,7 @@ export default function ReportsPage() {
         const pages = allPages.filter((page) => {
           try {
             const host = new URL(page.url).hostname.toLowerCase().replace(/^www\./, "");
-            return brandHosts.some((brandHost) => host === brandHost || host.endsWith("." + brandHost));
+            return companyHosts.some((companyHost) => host === companyHost || host.endsWith("." + companyHost));
           } catch { return false; }
         });
         return [category, { citations: pages.reduce((sum, p) => sum + Number(p.frequency || 0), 0), totalCitations, pages }] as const;
@@ -427,7 +427,7 @@ export default function ReportsPage() {
   async function openSaved(row: ReportRow) {
     setError(""); setNotice("");
     setReportType(row.report_type); setSelectedMonth(row.period_start.slice(0, 7));
-    const restoredContent = { ...emptyContent(row.snapshot.brand.categories), ...row.content };
+    const restoredContent = { ...emptyContent(row.snapshot.company.categories), ...row.content };
     // Earlier drafts stored Community before Monitoring, while the original template
     // places Monitoring in card 5 and Community in card 6.
     if (restoredContent.initiatives[4]?.area === "Monitoring" && restoredContent.initiatives[5]?.area === "Community") {
@@ -456,11 +456,11 @@ export default function ReportsPage() {
 
   const editor = (slide: number) => {
     if (!snapshot) return <p className="text-sm text-[var(--muted-foreground)]">Generate or open a report before editing its slide content.</p>;
-    if (slide === 1) return <p className="text-sm text-[var(--muted-foreground)]">The cover slide is populated automatically using the logged-in editor’s name, the report date, the SEO/GEO project operations label and the tracked brand name.</p>;
+    if (slide === 1) return <p className="text-sm text-[var(--muted-foreground)]">The cover slide is populated automatically using the logged-in editor’s name, the report date, the SEO/GEO project operations label and the company name.</p>;
     if (slide === 2) return <div className="grid gap-4"><p className="text-xs text-[var(--muted-foreground)]">KPI values are populated from the tracking database. Knowledge asset counts require a future website-audit integration.</p><Field label="Improvements made during this period" value={content.summaryDone} onChange={v=>update("summaryDone",v)} multiline /><Field label="Where to focus next period" value={content.summaryFocus} onChange={v=>update("summaryFocus",v)} multiline /><Field label="Knowledge assets (count)" value={content.knowledgeAssets} onChange={v=>update("knowledgeAssets",v)} placeholder="Enter audited count" /></div>;
-    if (slide === 3) return <p className="text-sm text-[var(--muted-foreground)]">Visibility trend, latest overall score and category scores are populated from visibility_daily. Category cards adapt to this brand's configured categories ({categories.length}).</p>;
-    if (slide === 4) return <div className="grid gap-4">{snapshot.competitors.map(row => { const detail = content.competitorDetails[row.name] ?? { knowledgeAssets: "", knowledgeDescription: "", externalTotal: "", news: "", directories: "", websites: "", social: "" }; return <section key={row.name} className="rounded-xl border border-[var(--line)] p-3"><h4 className="mb-3 text-sm font-bold">{row.name}{row.isTracked ? " (tracked brand)" : ""}</h4><div className="grid gap-3 sm:grid-cols-2"><Field label="Knowledge assets (count)" value={detail.knowledgeAssets} onChange={v=>updateCompetitorDetail(row.name,"knowledgeAssets",v)} /><Field label="Knowledge assets description" value={detail.knowledgeDescription} onChange={v=>updateCompetitorDetail(row.name,"knowledgeDescription",v)} /><Field label="External presence total" value={detail.externalTotal} onChange={v=>updateCompetitorDetail(row.name,"externalTotal",v)} /><Field label="News" value={detail.news} onChange={v=>updateCompetitorDetail(row.name,"news",v)} /><Field label="Directories" value={detail.directories} onChange={v=>updateCompetitorDetail(row.name,"directories",v)} /><Field label="Websites" value={detail.websites} onChange={v=>updateCompetitorDetail(row.name,"websites",v)} /><Field label="Social media" value={detail.social} onChange={v=>updateCompetitorDetail(row.name,"social",v)} /></div></section>; })}<p className="text-xs text-[var(--muted-foreground)]">Only visibility, share of voice and citation totals are filled automatically. Knowledge assets and external presence, including their descriptions and breakdowns, are manual audit fields.</p></div>;
-    if (slide === 5) return <p className="text-sm text-[var(--muted-foreground)]">Citation counts and cited pages are loaded per category and filtered to the tracked brand domains. The preview displays up to seven of the most-cited brand pages.</p>;
+    if (slide === 3) return <p className="text-sm text-[var(--muted-foreground)]">Visibility trend, latest overall score and category scores are populated from visibility_daily. Category cards adapt to this company's configured categories ({categories.length}).</p>;
+    if (slide === 4) return <div className="grid gap-4">{snapshot.competitors.map(row => { const detail = content.competitorDetails[row.name] ?? { knowledgeAssets: "", knowledgeDescription: "", externalTotal: "", news: "", directories: "", websites: "", social: "" }; return <section key={row.name} className="rounded-xl border border-[var(--line)] p-3"><h4 className="mb-3 text-sm font-bold">{row.name}{row.isTracked ? " (company)" : ""}</h4><div className="grid gap-3 sm:grid-cols-2"><Field label="Knowledge assets (count)" value={detail.knowledgeAssets} onChange={v=>updateCompetitorDetail(row.name,"knowledgeAssets",v)} /><Field label="Knowledge assets description" value={detail.knowledgeDescription} onChange={v=>updateCompetitorDetail(row.name,"knowledgeDescription",v)} /><Field label="External presence total" value={detail.externalTotal} onChange={v=>updateCompetitorDetail(row.name,"externalTotal",v)} /><Field label="News" value={detail.news} onChange={v=>updateCompetitorDetail(row.name,"news",v)} /><Field label="Directories" value={detail.directories} onChange={v=>updateCompetitorDetail(row.name,"directories",v)} /><Field label="Websites" value={detail.websites} onChange={v=>updateCompetitorDetail(row.name,"websites",v)} /><Field label="Social media" value={detail.social} onChange={v=>updateCompetitorDetail(row.name,"social",v)} /></div></section>; })}<p className="text-xs text-[var(--muted-foreground)]">Only visibility, share of voice and citation totals are filled automatically. Knowledge assets and external presence, including their descriptions and breakdowns, are manual audit fields.</p></div>;
+    if (slide === 5) return <p className="text-sm text-[var(--muted-foreground)]">Citation counts and cited pages are loaded per category and filtered to the company domains. The preview displays up to seven of the most-cited company pages.</p>;
     if (slide === 6) return <div className="grid gap-4">{AREAS.map(a=><section key={a} className="rounded-xl border border-[var(--line)] p-3"><h4 className="mb-3 text-sm font-bold">{a}</h4>{(content.progress[a] ?? ["","",""]).map((v,i)=><div key={i} className="flex items-end gap-2"><div className="min-w-0 flex-1"><Field label={"Progress " + (i+1)} value={v} onChange={value=>updateProgress(a,i,value)} placeholder="Describe work completed" /></div><button type="button" className="platform-btn mb-0.5" disabled={(content.progress[a] ?? []).length<=1} onClick={()=>removeProgress(a,i)} aria-label={"Remove progress item "+(i+1)}>Remove</button></div>)}<button type="button" className="platform-btn mt-3" onClick={()=>addProgress(a)}><Plus size={14}/> Add item</button></section>)}</div>;
     if (slide === 7) return <div className="grid gap-3">{content.initiatives.map((v,i)=><section key={i} className="grid gap-3 rounded-xl border border-[var(--line)] p-3 sm:grid-cols-2"><Field label="Area" value={v.area} onChange={value=>updateInitiative(i,"area",value)} /><Field label="Initiative" value={v.title} onChange={value=>updateInitiative(i,"title",value)} /><div className="sm:col-span-2"><Field label="Description" value={v.description} onChange={value=>updateInitiative(i,"description",value)} multiline /></div></section>)}</div>;
     if (slide === 8) return <div className="grid gap-3">{content.actions.map((v,i)=><section key={i} className="rounded-xl border border-[var(--line)] p-3"><div className="mb-3 flex items-center justify-between gap-2"><b className="text-sm">{["Week 1","Week 2","Week 3","Week 4","Ongoing"][i]}</b></div><div className="grid gap-3 sm:grid-cols-2">{(["website","knowledge","branding","community","monitoring"] as const).map(k=><Field key={k} label={k[0].toUpperCase()+k.slice(1)} value={v[k]} onChange={value=>updateAction(i,k,value)} />)}</div></section>)}</div>;
@@ -470,7 +470,7 @@ export default function ReportsPage() {
 
   return <ProjectShell>
     <div className="ops-page">
-      <header className="page-heading"><p className="page-eyebrow">Client Deliverables</p><h1 className="page-title mt-1">Reports</h1><p className="page-description mt-2">Create client-ready reports from tracking data. Export PowerPoint to retain the supplied 10-slide template design, artwork and formatting.</p></header>
+      <header className="page-heading"><p className="page-eyebrow">Company Deliverables</p><h1 className="page-title mt-1">Reports</h1><p className="page-description mt-2">Create ready-to-share reports from tracking data. Export PowerPoint to retain the supplied 10-slide template design, artwork and formatting.</p></header>
       <section className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5"><div><h2 className="font-bold">Monthly report PowerPoint template</h2><p className="mt-1 text-xs text-[var(--muted-foreground)]">Canonical 10-slide template stored in platform storage.</p>{templateNotice && <p className="mt-2 text-xs text-amber-700">{templateNotice}</p>}</div><div className="flex flex-wrap items-center gap-2">{canManageTemplate && <><input ref={templateInputRef} type="file" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" className="hidden" onChange={uploadTemplate}/><button type="button" className="platform-btn" disabled={uploadingTemplate} onClick={()=>templateInputRef.current?.click()}>{uploadingTemplate?<Loader2 size={14} className="animate-spin"/>:<RefreshCw size={14}/>} Update template</button></>}{templateExists ? <a className="platform-btn platform-btn-primary" href={templateDownloadUrl} download="Client_Monthly_Report_Template.pptx"><Download size={14}/> Download template</a> : <button type="button" className="platform-btn platform-btn-primary" disabled title="The monthly report template is not available in platform storage"><Download size={14}/> Download template</button>}</div></section>
       <section className="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-base font-bold">Report type</h2><span className="text-xs text-[var(--muted-foreground)]">5 report formats</span></div>
@@ -480,7 +480,7 @@ export default function ReportsPage() {
       {error&&<div className="sample-error mt-4 rounded-xl p-3 text-sm">{error}</div>}{notice&&<div className="platform-notice-success mt-4 rounded-xl p-3 text-sm">{notice}</div>}
       {snapshot&&<section className="mt-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div><h2 className="text-lg font-bold">Monthly report editor</h2><p className="text-xs text-[var(--muted-foreground)]">{snapshot.brand.name} · {snapshot.period.start} to {snapshot.period.end} · {trackingLocationLabel(snapshot.location)}</p></div>
+          <div><h2 className="text-lg font-bold">Monthly report editor</h2><p className="text-xs text-[var(--muted-foreground)]">{snapshot.company.name} · {snapshot.period.start} to {snapshot.period.end} · {trackingLocationLabel(snapshot.location)}</p></div>
           <div className="flex flex-wrap gap-2">
             <button className="platform-btn" disabled={previewLoading || !templateExists} onClick={() => void refreshPowerPointPreview()}>{previewLoading?<Loader2 size={14} className="animate-spin"/>:<RefreshCw size={14}/>} Refresh PowerPoint preview</button>
             <button className="platform-btn" disabled={!previewOpenUrl} onClick={() => previewOpenUrl && window.open(previewOpenUrl, "_blank", "noopener,noreferrer")}><ExternalLink size={14}/> Open preview</button>
@@ -505,7 +505,7 @@ export default function ReportsPage() {
         </section>)}</div>
         
       </section>}
-      <section className="mt-8 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5"><div className="mb-4 flex items-center justify-between"><h2 className="font-bold">Saved Reports</h2><span className="text-xs text-[var(--muted-foreground)]">{saved.length} saved</span></div>{saved.length===0?<p className="text-sm text-[var(--muted-foreground)]">No saved client reports yet.</p>:<div className="overflow-x-auto"><table className="platform-table"><thead><tr><th>Created</th><th>Type</th><th>Period</th><th>Status</th><th /></tr></thead><tbody>{saved.map(r=><tr key={r.id}><td>{new Date(r.created_at).toLocaleDateString("en-MY")}</td><td>{TYPES.find(t=>t.id===r.report_type)?.name ?? r.report_type}</td><td>{r.period_start} – {r.period_end}</td><td><span className="monthly-ready">Draft</span></td><td className="text-right"><div className="flex justify-end gap-2"><button className="platform-btn" onClick={()=>openSaved(r)}>Open</button><button className="platform-btn" disabled={!canEdit || Boolean(deletingId)} title={!canEdit ? "Only project editors can delete drafts" : "Permanently delete this draft"} onClick={()=>void deleteDraft(r)}>{deletingId === r.id ? <Loader2 size={14} className="animate-spin"/> : <Trash2 size={14}/>} Delete</button></div></td></tr>)}</tbody></table></div>}</section>
+      <section className="mt-8 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5"><div className="mb-4 flex items-center justify-between"><h2 className="font-bold">Saved Reports</h2><span className="text-xs text-[var(--muted-foreground)]">{saved.length} saved</span></div>{saved.length===0?<p className="text-sm text-[var(--muted-foreground)]">No saved company reports yet.</p>:<div className="overflow-x-auto"><table className="platform-table"><thead><tr><th>Created</th><th>Type</th><th>Period</th><th>Status</th><th /></tr></thead><tbody>{saved.map(r=><tr key={r.id}><td>{new Date(r.created_at).toLocaleDateString("en-MY")}</td><td>{TYPES.find(t=>t.id===r.report_type)?.name ?? r.report_type}</td><td>{r.period_start} – {r.period_end}</td><td><span className="monthly-ready">Draft</span></td><td className="text-right"><div className="flex justify-end gap-2"><button className="platform-btn" onClick={()=>openSaved(r)}>Open</button><button className="platform-btn" disabled={!canEdit || Boolean(deletingId)} title={!canEdit ? "Only project editors can delete drafts" : "Permanently delete this draft"} onClick={()=>void deleteDraft(r)}>{deletingId === r.id ? <Loader2 size={14} className="animate-spin"/> : <Trash2 size={14}/>} Delete</button></div></td></tr>)}</tbody></table></div>}</section>
     </div>
   </ProjectShell>;
 }

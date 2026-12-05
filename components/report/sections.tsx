@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { BarChart, DonutChart, GroupedBarChart, LineChart, MUTED_MARK, ScoreGauge, SERIES, Sparkline, StackedBarChart, StatusGrid } from "./charts";
 import { Editable } from "./editable";
-import { ReportPage, type ReportBrand } from "./report-page";
+import { ReportPage, type ReportCompany } from "./report-page";
 import { fmtDate, fmtPercent, fmtScore, targetsFor, textFor, type TargetRow } from "@/lib/report-view";
 import { trackingLocationLabel } from "@/lib/tracking-locations";
 import type { Audit, AuditReportRow, BenchmarkRow, CompetitorCheck, Narrative, PillarKey, ReportEdits, ReportSnapshot } from "@/lib/report-types";
@@ -14,7 +14,7 @@ export type ReportView = {
   audit: Audit;
   narrative: Narrative | null;
   edits: ReportEdits;
-  brand: ReportBrand;
+  company: ReportCompany;
   canEdit: boolean;
   saveEdits: (next: ReportEdits) => void;
 };
@@ -29,7 +29,7 @@ const PILLARS: { key: PillarKey; title: string }[] = [
 ];
 const GEO_LABELS: { key: keyof Audit["scores"]; label: string; weight: number }[] = [
   { key: "citability", label: "AI citability", weight: 25 },
-  { key: "brand", label: "Brand authority", weight: 20 },
+  { key: "company", label: "Company authority", weight: 20 },
   { key: "eeat", label: "Content E-E-A-T", weight: 20 },
   { key: "technical", label: "Technical GEO", weight: 15 },
   { key: "schema", label: "Schema & structured data", weight: 10 },
@@ -68,13 +68,13 @@ const assetTotal = (assets: Record<string, number>) => Object.values(assets ?? {
 
 // ---------- 1. Cover ----------
 export function CoverPage({ view }: { view: ReportView }) {
-  const { snapshot, row, brand } = view;
-  return <ReportPage number={1} brand={brand} variant="cover">
+  const { snapshot, row, company } = view;
+  return <ReportPage number={1} company={company} variant="cover">
     <div className="report-cover">
-      <p className="report-eyebrow">{brand.name}</p>
+      <p className="report-eyebrow">{company.name}</p>
       <h1>AI Visibility &amp; GEO Audit Report</h1>
       <p className="report-cover-period">{fmtDate(snapshot.period.start)} – {fmtDate(snapshot.period.end)} · {trackingLocationLabel(snapshot.location)}</p>
-      <p className="report-cover-line">Generated on {fmtDate(row.created_at)} as part of the SEO/GEO project operations for {brand.name}.</p>
+      <p className="report-cover-line">Generated on {fmtDate(row.created_at)} as part of the SEO/GEO project operations for {company.name}.</p>
     </div>
   </ReportPage>;
 }
@@ -86,11 +86,11 @@ function Kpi({ label, value, note }: { label: string; value: string; note: React
 
 export function ExecutiveSummaryPage({ view }: { view: ReportView }) {
   const { snapshot: s, audit } = view;
-  return <ReportPage number={2} section="1.0" title="Executive Summary" brand={view.brand}>
+  return <ReportPage number={2} section="1.0" title="Executive Summary" company={view.company}>
     <div className="report-kpis">
       <Kpi label="Overall visibility score" value={fmtPercent(s.overall.visibilityScore)} note={<EditText view={view} path="kpiNotes.visibility" />} />
       <Kpi label="Overall rank" value={s.overall.rankText || "N/A"} note={<EditText view={view} path="kpiNotes.rank" />} />
-      <Kpi label="Website citations in AI" value={s.overall.brandCitations.toLocaleString("en-GB")} note={<EditText view={view} path="kpiNotes.citations" />} />
+      <Kpi label="Website citations in AI" value={s.overall.companyCitations.toLocaleString("en-GB")} note={<EditText view={view} path="kpiNotes.citations" />} />
       <Kpi label="Share of voice" value={fmtPercent(s.overall.shareOfVoice)} note={<EditText view={view} path="kpiNotes.shareOfVoice" />} />
     </div>
     <div className="report-two-col">
@@ -103,7 +103,7 @@ export function ExecutiveSummaryPage({ view }: { view: ReportView }) {
         {s.trend.length > 1 && <div className="report-sparkline-row"><span>Visibility over the period</span><Sparkline points={s.trend.map((t) => ({ date: t.date, value: t.score }))} /></div>}
       </div>
       <div>
-        <h3 className="report-h3">1.1 The brand&apos;s current position</h3>
+        <h3 className="report-h3">1.1 The company&apos;s current position</h3>
         <Bullets view={view} base="executiveSummary.position" />
       </div>
     </div>
@@ -121,10 +121,10 @@ export function CompetitorBenchmarkPage({ view }: { view: ReportView }) {
     else next[name] = value;
     view.saveEdits({ ...view.edits, manual: { ...(view.edits.manual ?? {}), domainAuthority: next } });
   };
-  const brandAllowed = KEY_CRAWLERS.filter((c) => audit.site.robots.crawlers[c] === "allowed").length;
+  const companyAllowed = KEY_CRAWLERS.filter((c) => audit.site.robots.crawlers[c] === "allowed").length;
   const cells = (fn: (row: BenchmarkRow) => React.ReactNode) => rows.map((row) => <td key={row.name} className={row.isTracked ? "is-tracked" : ""}>{fn(row)}</td>);
   const unavailable = (row: BenchmarkRow) => !row.isTracked && !competitorCheck(audit, row)?.reachable;
-  return <ReportPage number={3} section="2.0" title="Competitor Benchmark" brand={view.brand}>
+  return <ReportPage number={3} section="2.0" title="Competitor Benchmark" company={view.company}>
     {rows.length < 2 && <div className="report-notice">No competitor results for this period. Add competitors in Settings and run tracking to compare.</div>}
     <table className="report-table report-benchmark">
       <thead><tr><th />{rows.map((row) => <th key={row.name} className={row.isTracked ? "is-tracked" : ""}>{row.name}</th>)}</tr></thead>
@@ -137,7 +137,7 @@ export function CompetitorBenchmarkPage({ view }: { view: ReportView }) {
         <tr><th>2.6 Domain authority<small>entered manually</small></th>{cells((r) => <Editable path={r.name} value={da[r.name] ?? ""} edited={Boolean(da[r.name])} canEdit={view.canEdit} onSave={saveDa} multiline={false} />)}</tr>
         <tr className="report-subhead"><th colSpan={rows.length + 1}>GEO quick checks</th></tr>
         <tr><th>AI crawler access</th>{cells((r) => r.isTracked
-          ? (audit.site.reachable ? `${brandAllowed} of ${KEY_CRAWLERS.length} key crawlers` : "—")
+          ? (audit.site.reachable ? `${companyAllowed} of ${KEY_CRAWLERS.length} key crawlers` : "—")
           : unavailable(r) ? "Unavailable" : `${competitorCheck(audit, r)?.aiCrawlersAllowed} of ${competitorCheck(audit, r)?.aiCrawlersTotal} crawlers`)}</tr>
         <tr><th>llms.txt</th>{cells((r) => r.isTracked ? (audit.site.reachable ? (audit.site.llmsTxt.exists ? "Yes" : "No") : "—") : unavailable(r) ? "Unavailable" : (competitorCheck(audit, r)?.llmsTxt ? "Yes" : "No"))}</tr>
         <tr><th>Organization schema</th>{cells((r) => r.isTracked ? (audit.site.reachable ? (audit.site.schema.hasOrganization ? "Yes" : "No") : "—") : unavailable(r) ? "Unavailable" : (competitorCheck(audit, r)?.schemaTypes.some((t) => /Organization|Business|Corporation/.test(t)) ? "Yes" : "No"))}</tr>
@@ -152,7 +152,7 @@ export function CompetitorBenchmarkPage({ view }: { view: ReportView }) {
 export function CompetitorChartsPage({ view }: { view: ReportView }) {
   const { snapshot: s, audit } = view;
   const rows = s.competitors;
-  return <ReportPage number={4} section="2.1" title="Competitor Charts" brand={view.brand}>
+  return <ReportPage number={4} section="2.1" title="Competitor Charts" company={view.company}>
     <div className="report-chart-grid">
       <BarChart title="Visibility score" format="percent" items={rows.map((r) => ({ label: r.name, value: r.visibilityScore, highlight: r.isTracked }))} />
       <DonutChart title="Share of voice" items={rows.map((r) => ({ label: r.name, value: r.shareOfVoice ?? 0, highlight: r.isTracked }))} />
@@ -168,7 +168,7 @@ export function CompetitorChartsPage({ view }: { view: ReportView }) {
 // ---------- 5. AI visibility detail (charts) ----------
 export function AiVisibilityPage({ view }: { view: ReportView }) {
   const s = view.snapshot;
-  return <ReportPage number={5} section="3.0" title="AI Visibility in Detail" brand={view.brand}>
+  return <ReportPage number={5} section="3.0" title="AI Visibility in Detail" company={view.company}>
     {!s.hasData ? <NoTracking /> : <div className="report-ai-grid">
       <div className="report-span-2"><LineChart title="Overall visibility score by day" points={s.trend.map((t) => ({ date: t.date, value: t.score }))} /></div>
       <BarChart title="Visibility by AI engine" format="percent" items={s.byEngine.map((e) => ({ label: e.label, value: e.visibilityScore, highlight: true }))} />
@@ -180,21 +180,21 @@ export function AiVisibilityPage({ view }: { view: ReportView }) {
 // ---------- 6. Gaps and citations ----------
 export function GapsAndCitationsPage({ view }: { view: ReportView }) {
   const s = view.snapshot;
-  return <ReportPage number={6} section="3.1" title="Where Competitors Appear and What AI Cites" brand={view.brand}>
+  return <ReportPage number={6} section="3.1" title="Where Competitors Appear and What AI Cites" company={view.company}>
     {!s.hasData ? <NoTracking /> : <div className="report-two-col">
       <div>
-        <h3 className="report-h3">Prompts where competitors appear but {view.brand.name} does not</h3>
+        <h3 className="report-h3">Prompts where competitors appear but {view.company.name} does not</h3>
         {s.gaps.length ? <table className="report-table report-compact">
           <thead><tr><th>Prompt</th><th>Competitors named</th></tr></thead>
           <tbody>{s.gaps.slice(0, 10).map((g) => <tr key={g.prompt}><td>{g.prompt}</td><td>{g.competitors.join(", ")}</td></tr>)}</tbody>
-        </table> : <p className="report-muted">No gaps: whenever a competitor appeared, {view.brand.name} appeared too.</p>}
+        </table> : <p className="report-muted">No gaps: whenever a competitor appeared, {view.company.name} appeared too.</p>}
       </div>
       <div>
-        <p className={`report-callout ${s.brandSiteCited ? "is-good" : "is-poor"}`}>
-          {s.brandSiteCited ? `${view.brand.name}'s own website is cited in AI answers.` : `${view.brand.name}'s own website was not cited in AI answers in this period.`}
+        <p className={`report-callout ${s.companySiteCited ? "is-good" : "is-poor"}`}>
+          {s.companySiteCited ? `${view.company.name}'s own website is cited in AI answers.` : `${view.company.name}'s own website was not cited in AI answers in this period.`}
         </p>
         <h3 className="report-h3">Most cited pages</h3>
-        <ol className="report-list">{s.topCitedPages.slice(0, 6).map((p) => <li key={p.url}><span className={p.isBrand ? "is-brand" : ""}>{shortUrl(p.url)}</span><b>{p.frequency}</b></li>)}</ol>
+        <ol className="report-list">{s.topCitedPages.slice(0, 6).map((p) => <li key={p.url}><span className={p.isCompany ? "is-company" : ""}>{shortUrl(p.url)}</span><b>{p.frequency}</b></li>)}</ol>
       </div>
     </div>}
   </ReportPage>;
@@ -203,7 +203,7 @@ export function GapsAndCitationsPage({ view }: { view: ReportView }) {
 // ---------- 7. GEO audit ----------
 export function GeoAuditPage({ view }: { view: ReportView }) {
   const { audit } = view;
-  return <ReportPage number={7} section="4.0" title="GEO Audit" brand={view.brand}>
+  return <ReportPage number={7} section="4.0" title="GEO Audit" company={view.company}>
     {!audit.site.reachable && <NotAudited audit={audit} />}
     <div className="report-geo-grid">
       <div>
@@ -231,7 +231,7 @@ export function SeoAuditPage({ view }: { view: ReportView }) {
     ["HTTPS", checks.https], ["robots.txt", checks.robotsTxt], ["XML sitemap", checks.sitemap],
     ["Canonical tag (homepage)", checks.canonical], ["Mobile viewport", checks.viewport], ["Content readable without JavaScript", checks.serverRendered],
   ];
-  return <ReportPage number={8} section="5.0" title="SEO Audit" brand={view.brand}>
+  return <ReportPage number={8} section="5.0" title="SEO Audit" company={view.company}>
     {!audit.site.reachable ? <NotAudited audit={audit} /> : <div className="report-seo-grid">
       <div>
         <ScoreGauge label="SEO Health" score={audit.scores.seo} />
@@ -259,7 +259,7 @@ export function SeoAuditPage({ view }: { view: ReportView }) {
 
 // ---------- 9. Current position ----------
 export function CurrentPositionPage({ view }: { view: ReportView }) {
-  return <ReportPage number={9} section="6.0" title="The Brand's Current Position" brand={view.brand}>
+  return <ReportPage number={9} section="6.0" title="The Company's Current Position" company={view.company}>
     <div className="report-pillars">{PILLARS.map((p) => <div key={p.key} className="report-pillar">
       <h3>{p.title}</h3>
       <Bullets view={view} base={`pillars.${p.key}.position`} />
@@ -283,7 +283,7 @@ export function TargetsPage({ view }: { view: ReportView }) {
     const next = { ...row, ...patch };
     view.saveEdits({ ...view.edits, targets: [...others, { scope: row.scope, targetScore: next.targetScore, targetRank: next.targetRank }] });
   };
-  return <ReportPage number={10} section="7.0" title="Initial Targets" brand={view.brand}>
+  return <ReportPage number={10} section="7.0" title="Initial Targets" company={view.company}>
     <div className="report-two-col">
       <div>
         <table className="report-table">
@@ -308,7 +308,7 @@ export function TargetsPage({ view }: { view: ReportView }) {
 // ---------- 11. Methodology ----------
 export function MethodologyPage({ view }: { view: ReportView }) {
   const { snapshot: s, audit } = view;
-  return <ReportPage number={11} title="Methodology" brand={view.brand}>
+  return <ReportPage number={11} title="Methodology" company={view.company}>
     {(s.dataNotes?.length ?? 0) > 0 && <div className="report-notice">
       <h3 className="report-h3">About the figures in this period</h3>
       {s.dataNotes!.map((note) => <p key={note}>{note}</p>)}
@@ -316,9 +316,9 @@ export function MethodologyPage({ view }: { view: ReportView }) {
     <div className="report-method">
       <div>
         <h3 className="report-h3">AI visibility</h3>
-        <p>{s.promptCount} tracked prompts were asked on {s.engines.length ? s.engines.join(", ") : "the tracked AI engines"} between {fmtDate(s.period.start)} and {fmtDate(s.period.end)} ({trackingLocationLabel(s.location)}). Visibility score is the share of AI answers that mention the brand. Rank compares the brand with its registered competitors on the same prompts. Share of voice in the benchmark is each brand&apos;s visibility as a share of the compared brands&apos; total.</p>
+        <p>{s.promptCount} tracked prompts were asked on {s.engines.length ? s.engines.join(", ") : "the tracked AI engines"} between {fmtDate(s.period.start)} and {fmtDate(s.period.end)} ({trackingLocationLabel(s.location)}). Visibility score is the share of AI answers that mention the company. Rank compares the company with its registered competitors on the same prompts. Share of voice in the benchmark is each company&apos;s visibility as a share of the compared companies&apos; total.</p>
         <h3 className="report-h3">GEO Score</h3>
-        <p>Weighted average of six categories: AI citability 25%, brand authority 20%, content E-E-A-T 20%, technical GEO 15%, schema 10%, platform visibility 10%. Categories that could not be measured are left out and the remaining weights are scaled up.</p>
+        <p>Weighted average of six categories: AI citability 25%, company authority 20%, content E-E-A-T 20%, technical GEO 15%, schema 10%, platform visibility 10%. Categories that could not be measured are left out and the remaining weights are scaled up.</p>
       </div>
       <div>
         <h3 className="report-h3">SEO Health</h3>
@@ -336,8 +336,8 @@ export function MethodologyPage({ view }: { view: ReportView }) {
 
 // ---------- 12. Thank you ----------
 export function ThankYouPage({ view }: { view: ReportView }) {
-  return <ReportPage number={12} brand={view.brand} variant="closing">
-    <div className="report-closing"><h1>Thank you</h1><p>{view.brand.name} · AI Visibility &amp; GEO Audit Report</p></div>
+  return <ReportPage number={12} company={view.company} variant="closing">
+    <div className="report-closing"><h1>Thank you</h1><p>{view.company.name} · AI Visibility &amp; GEO Audit Report</p></div>
   </ReportPage>;
 }
 

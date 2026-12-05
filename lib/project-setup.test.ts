@@ -6,7 +6,7 @@ import * as XLSX from "xlsx";
 
 function draft(): SetupDraft {
   return {
-    ...emptyDraft(), brandName: "Acme", mainWebsite: "https://www.acme.com/about", otherWebsites: "acme.cn\nacme.com", aliases: "艾克美\nAcme Group\n",
+    ...emptyDraft(), companyName: "Acme", mainWebsite: "https://www.acme.com/about", otherWebsites: "acme.cn\nacme.com", aliases: "艾克美\nAcme Group\n",
     categories: [{ id: "a", name: "Skin" }, { id: "b", name: "Mind" }],
   };
 }
@@ -17,7 +17,7 @@ function complete() {
   return value;
 }
 
-test("the brand step needs a name and valid websites", () => {
+test("the company step needs a name and valid websites", () => {
   assert.equal(stepProblems(emptyDraft(), 0).length, 2);
   assert.deepEqual(stepProblems(draft(), 0), []);
   assert.match(stepProblems({ ...draft(), otherWebsites: "not a site" }, 0)[0], /not a web address/);
@@ -32,14 +32,14 @@ test("categories are limited to five, named and unique", () => {
   assert.match(stepProblems(named(""), 1)[0], /Name every category/);
 });
 
-test("competitors are optional, merged by name, and may not copy the tracked brand", () => {
+test("competitors are optional, merged by name, and may not copy the tracked company", () => {
   const value = draft();
   assert.deepEqual(stepProblems(value, 2), []);
-  value.competitors = addCompetitors(value, [{ category: "Skin", brand: "Rival", aliases: [], websites: ["rival.com"] }]).competitors;
-  const again = addCompetitors(value, [{ category: "Skin", brand: "rival", aliases: ["RV"], websites: ["rival.com"] }]);
+  value.competitors = addCompetitors(value, [{ category: "Skin", company: "Rival", aliases: [], websites: ["rival.com"] }]).competitors;
+  const again = addCompetitors(value, [{ category: "Skin", company: "rival", aliases: ["RV"], websites: ["rival.com"] }]);
   assert.deepEqual([again.added, again.updated, again.competitors.length], [0, 1, 1]);
-  value.competitors = addCompetitors(value, [{ category: "Mind", brand: "Acme Group", aliases: [], websites: ["x.com"] }]).competitors;
-  assert.match(stepProblems(value, 2)[0], /your own brand/);
+  value.competitors = addCompetitors(value, [{ category: "Mind", company: "Acme Group", aliases: [], websites: ["x.com"] }]).competitors;
+  assert.match(stepProblems(value, 2)[0], /the company/);
 });
 
 test("every category needs five prompts, with fifty at most and no repeats", () => {
@@ -72,7 +72,7 @@ test("a saved draft is restored, and its step never skips incomplete work", () =
   const restored = restoreDraft(JSON.stringify({ ...draft(), step: 4 }));
   assert.equal(restored?.step, 3);
   assert.equal(restoreDraft("{bad"), null);
-  assert.equal(restoreDraft(JSON.stringify({ brandName: 1 })), null);
+  assert.equal(restoreDraft(JSON.stringify({ companyName: 1 })), null);
 });
 
 test("the prompt template round-trips and rejects its example row", () => {

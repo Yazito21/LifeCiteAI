@@ -17,6 +17,6 @@ Deno.test("population changes with scoped eligible competitor set", () => {
   assertEquals(dayTwo, { rank: 3, populationCount: 5 });
 });
 
-Deno.test("returns unavailable for a scope without tracked-brand observations", () => {
+Deno.test("returns unavailable for a scope without tracked-company observations", () => {
   assertEquals(rankAgainstEligiblePopulation(null, [10, 2]), { rank: null, populationCount: 0 });
 });

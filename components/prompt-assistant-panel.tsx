@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Check, Loader2, RefreshCw, RotateCw, Sparkles, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { PROMPT_LANGUAGES as languages } from "@/lib/prompt-library";
-import { assistantErrorMessage, notShown, remainingSlots, PROMPT_LIMIT, type BrandProfile, type Suggestion, type SuggestionMode } from "@/lib/prompt-assistant";
+import { assistantErrorMessage, notShown, remainingSlots, PROMPT_LIMIT, type CompanyProfile, type Suggestion, type SuggestionMode } from "@/lib/prompt-assistant";
 
 type SuggestionResponse = { prompt: string; category: string; language: string; mode: SuggestionMode };
 
@@ -28,7 +28,7 @@ export function PromptAssistantPanel({ projectId, categories, existingCount, onC
   onClose: () => void;
   onSave: (rows: { prompt: string; category: string; language: string }[]) => Promise<void>;
 }) {
-  const [profile, setProfile] = useState<BrandProfile | null>(null);
+  const [profile, setProfile] = useState<CompanyProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(true);
   const [descriptionOnly, setDescriptionOnly] = useState(false);
   const [category, setCategory] = useState(categories[0] ?? "");
@@ -48,7 +48,7 @@ export function PromptAssistantPanel({ projectId, categories, existingCount, onC
   async function analyze() {
     setProfileLoading(true); setError("");
     try {
-      const result = await invokeAssistant<{ profile: BrandProfile; source: string }>({ action: "analyze", project_id: projectId });
+      const result = await invokeAssistant<{ profile: CompanyProfile; source: string }>({ action: "analyze", project_id: projectId });
       setProfile(result.profile);
       setDescriptionOnly(result.source === "description_only");
     } catch (err) {
@@ -61,9 +61,9 @@ export function PromptAssistantPanel({ projectId, categories, existingCount, onC
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data } = await supabase.from("projects").select("brand_profile").eq("id", projectId).maybeSingle();
+      const { data } = await supabase.from("projects").select("company_profile").eq("id", projectId).maybeSingle();
       if (cancelled) return;
-      if (data?.brand_profile) { setProfile(data.brand_profile as BrandProfile); setProfileLoading(false); }
+      if (data?.company_profile) { setProfile(data.company_profile as CompanyProfile); setProfileLoading(false); }
       else await analyze();
     })();
     return () => { cancelled = true; };
@@ -88,8 +88,8 @@ export function PromptAssistantPanel({ projectId, categories, existingCount, onC
       if (!incoming.length) setNotice("No new prompts this time. The AI only came up with prompts you already have. Try another category or type.");
       setSuggestions((current) => [...incoming.map(toSuggestion), ...current]);
       if (!profile) {
-        const { data } = await supabase.from("projects").select("brand_profile").eq("id", projectId).maybeSingle();
-        if (data?.brand_profile) setProfile(data.brand_profile as BrandProfile);
+        const { data } = await supabase.from("projects").select("company_profile").eq("id", projectId).maybeSingle();
+        if (data?.company_profile) setProfile(data.company_profile as CompanyProfile);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -138,7 +138,7 @@ export function PromptAssistantPanel({ projectId, categories, existingCount, onC
       <header className="flex items-start justify-between gap-4 border-b border-[var(--line)] px-6 py-5">
         <div>
           <p className="page-eyebrow flex items-center gap-1.5"><Sparkles size={13}/> AI prompt assistant</p>
-          <h3 id="prompt-assistant-title" className="mt-1 text-xl font-semibold">Suggest prompts for this brand</h3>
+          <h3 id="prompt-assistant-title" className="mt-1 text-xl font-semibold">Suggest prompts for this company</h3>
           <p className="mt-1 text-sm text-[#66736c]">Generate 5 at a time, edit them, and add only the ones you want to track.</p>
         </div>
         <button onClick={onClose} aria-label="Close AI prompt assistant" className="rounded-lg p-2 hover:bg-[var(--soft)]"><X size={20}/></button>
@@ -147,19 +147,19 @@ export function PromptAssistantPanel({ projectId, categories, existingCount, onC
       <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
         <section className="rounded-2xl border border-[var(--line)] bg-[var(--soft)] p-4">
           <div className="flex items-center justify-between gap-3">
-            <h4 className="text-sm font-semibold">What the AI knows about the brand</h4>
+            <h4 className="text-sm font-semibold">What the AI knows about the company</h4>
             <button onClick={() => void analyze()} disabled={profileLoading} className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--green)] disabled:opacity-50">
               <RefreshCw size={13} className={profileLoading ? "animate-spin" : ""}/> Refresh profile
             </button>
           </div>
           {profileLoading
-            ? <div className="mt-3 space-y-2" aria-label="Analysing the brand"><div className="h-3 w-full animate-pulse rounded bg-white"/><div className="h-3 w-4/5 animate-pulse rounded bg-white"/><p className="text-xs text-[#66736c]">Reading the website and summarising the brand…</p></div>
+            ? <div className="mt-3 space-y-2" aria-label="Analysing the company"><div className="h-3 w-full animate-pulse rounded bg-white"/><div className="h-3 w-4/5 animate-pulse rounded bg-white"/><p className="text-xs text-[#66736c]">Reading the website and summarising the company…</p></div>
             : profile
               ? <>
                   <p className="mt-2 text-sm leading-6">{profile.summary}</p>
                   {profile.offerings.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{profile.offerings.map((item) => <span key={item} className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-[var(--green)]">{item}</span>)}</div>}
                 </>
-              : <p className="mt-2 text-sm text-[#66736c]">No profile yet. Use Refresh profile to analyse the brand.</p>}
+              : <p className="mt-2 text-sm text-[#66736c]">No profile yet. Use Refresh profile to analyse the company.</p>}
           {descriptionOnly && !profileLoading && <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">Built from the project description only. The website couldn&apos;t be read.</p>}
         </section>
 
@@ -173,13 +173,13 @@ export function PromptAssistantPanel({ projectId, categories, existingCount, onC
           <div className="sm:col-span-2">
             <p className="text-sm font-semibold">Prompt type</p>
             <div role="radiogroup" aria-label="Prompt type" className="mt-2 inline-flex rounded-xl border border-[var(--line)] p-1">
-              {([["discovery", "Discovery"], ["brand", "Brand perception"]] as const).map(([value, label]) =>
+              {([["discovery", "Discovery"], ["company", "Company perception"]] as const).map(([value, label]) =>
                 <button key={value} role="radio" aria-checked={mode === value} onClick={() => setMode(value)}
                   className={"rounded-lg px-3 py-1.5 text-sm font-semibold " + (mode === value ? "bg-[var(--green)] text-white" : "text-[#66736c]")}>{label}</button>)}
             </div>
             <p className="mt-2 text-xs leading-5 text-[#66736c]">{mode === "discovery"
-              ? "Questions buyers ask before they pick a company. These show whether AI recommends the brand on its own."
-              : "Brand prompts name your brand and raise the score; use them to check how AI describes you."}</p>
+              ? "Questions buyers ask before they pick a company. These show whether AI recommends the company on its own."
+              : "Company prompts name the company and raise the score; use them to check how AI describes you."}</p>
           </div>
         </section>
 
@@ -204,7 +204,7 @@ export function PromptAssistantPanel({ projectId, categories, existingCount, onC
             <div className="mt-1 flex flex-wrap gap-1.5 pl-7 text-[11px] font-semibold">
               <span className="rounded-full bg-[var(--soft)] px-2 py-0.5 text-[var(--green)]">{item.category}</span>
               <span className="rounded-full bg-[var(--soft)] px-2 py-0.5 text-[#66736c]">{item.language}</span>
-              {item.mode === "brand" && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-800">Brand</span>}
+              {item.mode === "company" && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-800">Company</span>}
             </div>
           </li>)}
         </ul>}

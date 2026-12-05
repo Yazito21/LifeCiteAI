@@ -7,7 +7,7 @@ import { streamWorkbook, type PromptRow, type ResponseRow } from "./raw-export-x
 export const MAX_EXPORT_RESPONSES = 20000;
 const PAGE_SIZE = 200;
 const ATTEMPTS = 3;
-const COLUMNS = "id,project_id,prompt_id,llm_provider,captured_at,prompt_snapshot,raw_response,response_text,response_status,error_message,run_id,brand_name_snapshot,tracking_location";
+const COLUMNS = "id,project_id,prompt_id,llm_provider,captured_at,prompt_snapshot,raw_response,response_text,response_status,error_message,run_id,company_name_snapshot,tracking_location";
 
 export type RawExportRequest = {
   projectId: string;
@@ -31,9 +31,9 @@ async function withRetry(what: string, run: () => PromiseLike<QueryResult>) {
   throw new Error("Unable to export raw data (" + what + "): " + message);
 }
 
-export function rawExportFilename(brandName: string, startDate: string, endDate: string) {
-  const brand = brandName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "project";
-  return brand + "-raw-responses-" + startDate + "-to-" + endDate + ".xlsx";
+export function rawExportFilename(companyName: string, startDate: string, endDate: string) {
+  const company = companyName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "project";
+  return company + "-raw-responses-" + startDate + "-to-" + endDate + ".xlsx";
 }
 
 export async function buildRawExport(client: SupabaseClient, request: RawExportRequest) {
@@ -41,7 +41,7 @@ export async function buildRawExport(client: SupabaseClient, request: RawExportR
   const startIso = new Date(startDate + "T00:00:00+08:00").toISOString();
   const endExclusiveIso = new Date(new Date(endDate + "T00:00:00+08:00").getTime() + 86400000).toISOString();
 
-  const project = (await withRetry("project", () => client.from("projects").select("brand_name").eq("id", projectId).single())).data as { brand_name?: string };
+  const project = (await withRetry("project", () => client.from("projects").select("company_name").eq("id", projectId).single())).data as { company_name?: string };
   const total = (await withRetry("count", () => client.from("ai_responses")
     .select("id", { count: "exact", head: true })
     .eq("project_id", projectId).eq("tracking_location", trackingLocation)
@@ -85,13 +85,13 @@ export async function buildRawExport(client: SupabaseClient, request: RawExportR
   }
 
   const stream = streamWorkbook({ Zip, ZipDeflate, strToU8 }, { pages, prompts }, {
-    brandName: String(project.brand_name ?? "Project"), projectId, trackingLocation, startDate, endDate,
+    companyName: String(project.company_name ?? "Project"), projectId, trackingLocation, startDate, endDate,
   });
   // A failure anywhere rejects here, so an incomplete workbook is never saved.
   const bytes = await new Response(stream).arrayBuffer();
   return {
     blob: new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }),
-    filename: rawExportFilename(String(project.brand_name ?? "project"), startDate, endDate),
+    filename: rawExportFilename(String(project.company_name ?? "project"), startDate, endDate),
     total: done,
   };
 }

@@ -1,6 +1,6 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
-  brandScore, citabilityScore, eeatScore, GEO_WEIGHTS, geoScore, platformScore, rating, schemaScore, seoHealth, technicalScore,
+  companyScore, citabilityScore, eeatScore, GEO_WEIGHTS, geoScore, platformScore, rating, schemaScore, seoHealth, technicalScore,
 } from "./scoring.ts";
 import { parseRobots } from "./crawlers.ts";
 import { analyzeLlmsTxt } from "./llms-txt.ts";
@@ -19,19 +19,19 @@ Deno.test("weights sum to 100", () => {
 });
 
 Deno.test("geoScore all 100", () => {
-  assertEquals(geoScore({ citability: 100, brand: 100, eeat: 100, technical: 100, schema: 100, platform: 100 }), 100);
+  assertEquals(geoScore({ citability: 100, company: 100, eeat: 100, technical: 100, schema: 100, platform: 100 }), 100);
 });
 
 Deno.test("geoScore mixed", () => {
-  assertEquals(geoScore({ citability: 80, brand: 50, eeat: 60, technical: 90, schema: 40, platform: 30 }), 63);
+  assertEquals(geoScore({ citability: 80, company: 50, eeat: 60, technical: 90, schema: 40, platform: 30 }), 63);
 });
 
 Deno.test("renormalises when a category is missing", () => {
-  assertEquals(geoScore({ citability: 80, brand: 50, eeat: 60, technical: 90, schema: 40, platform: null }), 66);
+  assertEquals(geoScore({ citability: 80, company: 50, eeat: 60, technical: 90, schema: 40, platform: null }), 66);
 });
 
 Deno.test("geoScore all missing is null", () => {
-  assertEquals(geoScore({ citability: null, brand: null, eeat: null, technical: null, schema: null, platform: null }), null);
+  assertEquals(geoScore({ citability: null, company: null, eeat: null, technical: null, schema: null, platform: null }), null);
 });
 
 Deno.test("rating bands", () => {
@@ -64,12 +64,12 @@ Deno.test("schemaScore full", () => {
   assertEquals(schemaScore(extractSchema(html)), 100);
 });
 
-Deno.test("brandScore", () => {
+Deno.test("companyScore", () => {
   const none = { linkedin: null, youtube: null, x: null, facebook: null, instagram: null, tiktok: null, github: null };
-  assertEquals(brandScore({ wikipedia: { found: false, title: null, url: null }, wikidata: { found: false, id: null }, social: none }), 0);
+  assertEquals(companyScore({ wikipedia: { found: false, title: null, url: null }, wikidata: { found: false, id: null }, social: none }), 0);
   const all = { ...none, linkedin: "l", youtube: "y", x: "x", facebook: "f", instagram: "i" };
-  assertEquals(brandScore({ wikipedia: { found: true, title: "A", url: "u" }, wikidata: { found: true, id: "Q" }, social: all }), 100);
-  assertEquals(brandScore({ wikipedia: { found: false, title: null, url: null }, wikidata: { found: false, id: null }, social: { ...none, linkedin: "u" } }), 12);
+  assertEquals(companyScore({ wikipedia: { found: true, title: "A", url: "u" }, wikidata: { found: true, id: "Q" }, social: all }), 100);
+  assertEquals(companyScore({ wikipedia: { found: false, title: null, url: null }, wikidata: { found: false, id: null }, social: { ...none, linkedin: "u" } }), 12);
 });
 
 Deno.test("citability, eeat and platform scores", () => {
@@ -99,5 +99,5 @@ Deno.test("seoHealth half page checks", () => {
 });
 
 Deno.test("platform alone gives no GEO score", () => {
-  assertEquals(geoScore({ citability: null, brand: null, eeat: null, technical: null, schema: null, platform: 30 }), null);
+  assertEquals(geoScore({ citability: null, company: null, eeat: null, technical: null, schema: null, platform: 30 }), null);
 });

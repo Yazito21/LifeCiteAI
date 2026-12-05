@@ -272,9 +272,9 @@ const numericCount = (value: string | undefined) => {
   const parsed = Number(value.replace(/,/g, "").trim());
   return Number.isFinite(parsed) ? parsed : null;
 };
-const compareToCompetitor = (brandValue: number | null, competitorValue: number | null, competitorName: string) => {
-  if (brandValue === null || competitorValue === null) return "Comparison unavailable";
-  const delta = brandValue - competitorValue;
+const compareToCompetitor = (companyValue: number | null, competitorValue: number | null, competitorName: string) => {
+  if (companyValue === null || competitorValue === null) return "Comparison unavailable";
+  const delta = companyValue - competitorValue;
   return (delta > 0 ? "+" : "") + compactNumber(delta) + " vs " + competitorName + " (top competitor)";
 };
 
@@ -282,14 +282,14 @@ export async function generateMonthlyReportPptx(
   templateUrl: string,
   snapshot: ReportSnapshot,
   content: MonthlyReportContent,
-  brandLogoUrl?: string,
+  companyLogoUrl?: string,
 ) {
   const response = await fetch(templateUrl);
   if (!response.ok) throw new Error("The PowerPoint template could not be downloaded from platform storage.");
   const zip = await JSZip.loadAsync(await response.arrayBuffer());
-  if (brandLogoUrl) {
+  if (companyLogoUrl) {
     try {
-      const logoResponse = await fetch(brandLogoUrl, { cache: "no-store" });
+      const logoResponse = await fetch(companyLogoUrl, { cache: "no-store" });
       if (logoResponse.ok) {
         const source = await logoResponse.blob();
         const bitmap = await createImageBitmap(source);
@@ -306,9 +306,9 @@ export async function generateMonthlyReportPptx(
         }
         bitmap.close();
       }
-    } catch (error) { console.warn("Brand logo could not be embedded in the report:", error); }
+    } catch (error) { console.warn("Company logo could not be embedded in the report:", error); }
   }
-  const categories = snapshot.brand.categories;
+  const categories = snapshot.company.categories;
   const categoryScores = categories.map((name) => snapshot.byCategory.find((row) => row.category === name)?.visibilityScore ?? null);
   const trend = snapshot.trend;
   const labels = trend.map((row) => dateLabel(row.date));
@@ -322,9 +322,9 @@ export async function generateMonthlyReportPptx(
   };
 
   await editSlide(1, (xml) => {
-    xml = setShapeText(xml, "Text 1", snapshot.brand.name);
+    xml = setShapeText(xml, "Text 1", snapshot.company.name);
     xml = setShapeText(xml, "Text 3", periodLabel(snapshot) + " Report");
-    return setShapeText(xml, "Text 4", "Prepared by " + (content.preparedBy || "Platform User") + " on " + dateLabel(content.preparedOn || snapshot.period.end) + " as part of the SEO/GEO project operations for " + snapshot.brand.name + ".");
+    return setShapeText(xml, "Text 4", "Prepared by " + (content.preparedBy || "Platform User") + " on " + dateLabel(content.preparedOn || snapshot.period.end) + " as part of the SEO/GEO project operations for " + snapshot.company.name + ".");
   });
 
   const visibilityCompetitor = snapshot.competitors
@@ -356,7 +356,7 @@ export async function generateMonthlyReportPptx(
 
   await editSlide(3, (xml) => {
     xml = setShapeText(xml, "Text 6", "Daily Visibility Score, " + dateLabel(snapshot.period.start) + " to " + dateLabel(snapshot.period.end));
-    const chartCaption = "Visibility Score: the percentage of benchmark questions that mentions " + snapshot.brand.name + " in its answer. A higher score means AI recommends the brand more often.";
+    const chartCaption = "Visibility Score: the percentage of benchmark questions that mentions " + snapshot.company.name + " in its answer. A higher score means AI recommends the company more often.";
     xml = setShapeText(xml, "Chart Caption", chartCaption);
     xml = addDataNotes(xml, "Chart Caption", chartCaption, snapshot.dataNotes ?? []);
 
@@ -410,9 +410,9 @@ export async function generateMonthlyReportPptx(
   });
 
   await editSlide(4, (xml) => {
-    const brandRow = snapshot.competitors.find((c) => c.isTracked) ?? null;
+    const companyRow = snapshot.competitors.find((c) => c.isTracked) ?? null;
     const competitors = snapshot.competitors.filter((c) => !c.isTracked).slice(0, 3);
-    const headers = ["Category", snapshot.brand.name, ...competitors.map((c) => c.name)];
+    const headers = ["Category", snapshot.company.name, ...competitors.map((c) => c.name)];
     while (headers.length < 5) headers.push("Not tracked");
     const rows = [headers];
     const manual = (c: typeof competitors[number] | null) => c ? (content.competitorDetails?.[c.name] ?? { knowledgeAssets: "", knowledgeDescription: "", externalTotal: "", news: "", directories: "", websites: "", social: "" }) : null;
@@ -427,7 +427,7 @@ export async function generateMonthlyReportPptx(
       }],
     ];
     for (const [label, fn] of metrics) {
-      const row = [label, fn(brandRow, -1), ...competitors.map((c, i) => fn(c, i))];
+      const row = [label, fn(companyRow, -1), ...competitors.map((c, i) => fn(c, i))];
       while (row.length < 5) row.push("N/A");
       rows.push(row);
     }
@@ -440,26 +440,26 @@ export async function generateMonthlyReportPptx(
 
   await editSlide(5, (xml) => {
     const citationEntries = categories.map(category => [category, content.citationByCategory?.[category] ?? { citations: 0, totalCitations: 0, pages: [] }] as const);
-    const totalBrandCitations = citationEntries.reduce((sum, [, item]) => sum + Number(item.citations || 0), 0);
+    const totalCompanyCitations = citationEntries.reduce((sum, [, item]) => sum + Number(item.citations || 0), 0);
     const hasAllCitationTotals = citationEntries.every(([, item]) => typeof item.totalCitations === "number");
     const totalAllCitations = hasAllCitationTotals ? citationEntries.reduce((sum, [, item]) => sum + Number(item.totalCitations || 0), 0) : null;
     const everyPage = citationEntries.flatMap(([category, item]) => item.pages.map((page) => ({ ...page, category })));
     const allPages = [...everyPage].sort((a, b) => b.frequency - a.frequency).slice(0, 5);
     const distinctPages = new Set(everyPage.map(page => page.url)).size;
-    const brandWebsite = (() => { try { const website = snapshot.brand.website || ""; return new URL(website.includes("://") ? website : "https://" + website).hostname.toLowerCase().replace(/^www\./, "") || snapshot.brand.name; } catch { return snapshot.brand.name; } })();
-    xml = setShapeText(xml, "Text 6", fmt(totalBrandCitations));
-    xml = setShapeText(xml, "Text 7", "times AI platforms cited " + brandWebsite);
+    const companyWebsite = (() => { try { const website = snapshot.company.website || ""; return new URL(website.includes("://") ? website : "https://" + website).hostname.toLowerCase().replace(/^www\./, "") || snapshot.company.name; } catch { return snapshot.company.name; } })();
+    xml = setShapeText(xml, "Text 6", fmt(totalCompanyCitations));
+    xml = setShapeText(xml, "Text 7", "times AI platforms cited " + companyWebsite);
     xml = setShapeText(xml, "Text 8", dateLabel(snapshot.period.start) + " to " + dateLabel(snapshot.period.end));
-    const brandShareOfAllCitations = totalAllCitations !== null && totalAllCitations > 0 ? totalBrandCitations / totalAllCitations * 100 : null;
-    xml = setShapeText(xml, "Text 10", pct(brandShareOfAllCitations));
+    const companyShareOfAllCitations = totalAllCitations !== null && totalAllCitations > 0 ? totalCompanyCitations / totalAllCitations * 100 : null;
+    xml = setShapeText(xml, "Text 10", pct(companyShareOfAllCitations));
     xml = setShapeText(xml, "Text 11", "of all " + fmt(totalAllCitations) + " citations");
     xml = setShapeText(xml, "Text 12", citationComparison);
     const topCategory = [...citationEntries].sort((a,b)=>b[1].citations-a[1].citations)[0] ?? null;
-    const topCategoryShare = totalBrandCitations > 0 && topCategory ? topCategory[1].citations / totalBrandCitations * 100 : null;
+    const topCategoryShare = totalCompanyCitations > 0 && topCategory ? topCategory[1].citations / totalCompanyCitations * 100 : null;
     xml = setShapeText(xml, "Text 14", pct(topCategoryShare));
-    xml = setShapeText(xml, "Text 15", "of brand citations come from " + (topCategory?.[0] ?? "N/A") + " pages");
-    xml = setShapeText(xml, "Text 16", fmt(distinctPages) + " of the brand’s pages were cited at least once");
-    xml = setShapeText(xml, "Text 18", "Share of citations pointing to " + brandWebsite);
+    xml = setShapeText(xml, "Text 15", "of company citations come from " + (topCategory?.[0] ?? "N/A") + " pages");
+    xml = setShapeText(xml, "Text 16", fmt(distinctPages) + " of the company’s pages were cited at least once");
+    xml = setShapeText(xml, "Text 18", "Share of citations pointing to " + companyWebsite);
     xml = setShapeText(xml, "Text 19", citationEntries.map(([name, item]) => name + " " + fmt(item.citations) + "/" + fmt(item.totalCitations ?? null)).join(" · "));
     return setTable(xml, [["Page", "Category", "Citations"], ...Array.from({ length: 5 }, (_, i) => {
       const page = allPages[i];
@@ -623,7 +623,7 @@ export async function generateMonthlyReportPptx(
     await workbook.xlsx.load(await chart2WorkbookFile.async("arraybuffer"));
     const sheet = workbook.getWorksheet("Sheet1");
     if (sheet) {
-      sheet.getCell("B1").value = "Brand share";
+      sheet.getCell("B1").value = "Company share";
       for (let i = 0; i < Math.max(3, citationLabels.length); i++) {
         const row = i + 2;
         sheet.getCell("A" + row).value = citationLabels[i] ?? null;

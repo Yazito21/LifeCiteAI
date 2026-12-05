@@ -1,10 +1,10 @@
-import { normaliseBrandKey } from "./brand-registry.ts";
+import { normaliseCompanyKey } from "./company-registry.ts";
 
-// Decides whether a name is almost the same as one of the tracked brand's. Must agree with
+// Decides whether a name is almost the same as one of the tracked company's. Must agree with
 // public.names_almost_identical() in the database, which enforces the same rule.
 
 const lower = (value: string) => value.normalize("NFKC").trim().toLowerCase();
-const plainKey = (value: string) => normaliseBrandKey(value.normalize("NFKD").replace(/[̀-ͯ]/g, "").normalize("NFKC"));
+const plainKey = (value: string) => normaliseCompanyKey(value.normalize("NFKD").replace(/[̀-ͯ]/g, "").normalize("NFKC"));
 
 const webAddress = /^(https?:\/\/)?(www\.)?([^\s/]+?)\.(com|net|org|co|my|cn|hk|tw|sg|io|ai|biz|info)(\.(my|cn|hk|tw|sg|au|uk|jp))?\/?$/;
 const companyEnding = /[\s,.(]+(sendirian\s+berhad|sdn\.?\s*bhd|sdn|bhd|berhad|pte\.?\s*ltd|co\.?,?\s*ltd|ltd|limited|inc|incorporated|llc|llp|plc|corp|corporation|gmbh|company|co)[\s.)]*$/;

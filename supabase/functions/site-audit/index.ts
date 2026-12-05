@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { htmlToText } from "../_shared/html-text.ts";
 import { callOpenRouter, type ChatMessage, type OpenRouterResult } from "../_shared/openrouter.ts";
-import { findSocialProfiles, lookupWikidata, lookupWikipedia, manualCheckLinks } from "./brand-authority.ts";
+import { findSocialProfiles, lookupWikidata, lookupWikipedia, manualCheckLinks } from "./company-authority.ts";
 import { type PageCitability, scorePageCitability } from "./citability.ts";
 import { checkCompetitor, type CompetitorCheck } from "./competitors.ts";
 import { crawlSite } from "./crawl.ts";
@@ -12,7 +12,7 @@ import { analyzeLlmsTxt } from "./llms-txt.ts";
 import { allowedNumbers, eeatMessages, fallbackNarrative, type Narrative, narrativeMessages, parseEeat, parseNarrative } from "./narrative.ts";
 import { extractSchema, mergeSchema } from "./schema.ts";
 import {
-  brandScore, citabilityScore, eeatScore, geoScore, platformScore, schemaScore, seoHealth, technicalScore,
+  companyScore, citabilityScore, eeatScore, geoScore, platformScore, schemaScore, seoHealth, technicalScore,
 } from "./scoring.ts";
 import { checkPage, checkSiteWide, type PageCheck } from "./technical.ts";
 import type { EeatResult } from "./types.ts";
@@ -28,7 +28,7 @@ export type SnapshotLite = {
   [key: string]: unknown;
 };
 
-export type AuditContext = { reportId: string; brandName: string; website: string | null; snapshot: SnapshotLite };
+export type AuditContext = { reportId: string; companyName: string; website: string | null; snapshot: SnapshotLite };
 
 export type AuditDeps = {
   fetch: typeof fetch;
@@ -42,7 +42,7 @@ export type AuditDeps = {
 export type HandlerDeps = {
   userIdForToken: (token: string) => Promise<string | null>;
   roles: (userId: string, projectId: string) => Promise<{ profileRole: string | null; memberRole: string | null }>;
-  project: (projectId: string) => Promise<{ id: string; brand_name: string; brand_domains: string[] | null; created_by: string | null } | null>;
+  project: (projectId: string) => Promise<{ id: string; company_name: string; company_domains: string[] | null; created_by: string | null } | null>;
   /** Marks reports stuck in queued/running for over 10 minutes as failed, so they no longer block new reports. */
   expireStale: (projectId: string) => Promise<void>;
   insertReport: (row: Record<string, unknown>) => Promise<{ id: string } | { conflict: true } | { error: string }>;
@@ -133,9 +133,9 @@ export async function runAudit(ctx: AuditContext, deps: AuditDeps): Promise<void
     const citability: (PageCitability & { url: string })[] = htmlPages.map((page) => ({ url: page.url, ...scorePageCitability(page.html) }));
     const knowledgeAssets = countKnowledgeAssets(crawl.sitemapUrls);
     const [wikipedia, wikidata] = crawl.reachable
-      ? await Promise.all([lookupWikipedia(ctx.brandName, { fetch: deps.fetch }), lookupWikidata(ctx.brandName, { fetch: deps.fetch })])
+      ? await Promise.all([lookupWikipedia(ctx.companyName, { fetch: deps.fetch }), lookupWikidata(ctx.companyName, { fetch: deps.fetch })])
       : [{ found: false, title: null, url: null }, { found: false, id: null }];
-    const brandAuthority = { wikipedia, wikidata, social: findSocialProfiles(crawl.homepage?.html ?? "", schema.sameAs) };
+    const companyAuthority = { wikipedia, wikidata, social: findSocialProfiles(crawl.homepage?.html ?? "", schema.sameAs) };
 
     await deps.save({ step: "competitors" });
     let competitors: CompetitorCheck[] = [];
@@ -153,7 +153,7 @@ export async function runAudit(ctx: AuditContext, deps: AuditDeps): Promise<void
     if (pageTexts.length && remaining() < MIN_AI_WINDOW_MS) budgetSkipped.push("Content quality (E-E-A-T) scoring");
     else if (pageTexts.length) {
       try {
-        const result = await askJson(deps, remaining, "audit_eeat", eeatMessages(ctx.brandName, pageTexts), 700, parseEeat);
+        const result = await askJson(deps, remaining, "audit_eeat", eeatMessages(ctx.companyName, pageTexts), 700, parseEeat);
         eeat = result.value;
         aiCost += result.cost;
       } catch (error) {
@@ -164,7 +164,7 @@ export async function runAudit(ctx: AuditContext, deps: AuditDeps): Promise<void
 
     const scores = {
       citability: citabilityScore(citability.filter((p) => p.passages > 0)),
-      brand: crawl.reachable ? brandScore(brandAuthority) : null,
+      company: crawl.reachable ? companyScore(companyAuthority) : null,
       eeat: eeatScore(eeat),
       technical: crawl.reachable ? technicalScore(robots, llms, siteChecks) : null,
       schema: crawl.reachable ? schemaScore(schema) : null,
@@ -173,17 +173,17 @@ export async function runAudit(ctx: AuditContext, deps: AuditDeps): Promise<void
     const geo = geoScore(scores);
     const seo = crawl.reachable ? seoHealth(siteChecks, pageChecks) : null;
     const findings = buildFindings({
-      robots, llms, site: siteChecks, pages: pageChecks, citability, schema, brand: brandAuthority,
+      robots, llms, site: siteChecks, pages: pageChecks, citability, schema, company: companyAuthority,
       assets: knowledgeAssets, eeat, byEngine,
     });
     if (!crawl.reachable) {
-      for (const key of ["technical", "seo", "citability", "schema", "eeat", "brand"] as const) findings[key] = [];
+      for (const key of ["technical", "seo", "citability", "schema", "eeat", "company"] as const) findings[key] = [];
     }
 
     await deps.save({ step: "writing" });
     let narrative: Narrative;
     const input = {
-      brand: ctx.brandName,
+      company: ctx.companyName,
       facts: {
         aiVisibility: snapshot,
         website: crawl.reachable ? { origin: crawl.origin, pagesAudited: pageChecks.length } : { notAudited: crawl.error },
@@ -224,8 +224,8 @@ export async function runAudit(ctx: AuditContext, deps: AuditDeps): Promise<void
         citability,
         schema,
         knowledgeAssets,
-        brandAuthority,
-        manualCheckLinks: manualCheckLinks(ctx.brandName),
+        companyAuthority,
+        manualCheckLinks: manualCheckLinks(ctx.companyName),
         eeat,
       },
       scores: { ...scores, geo, seo },
@@ -310,7 +310,7 @@ export async function handleRequest(req: Request, deps: HandlerDeps): Promise<Re
     if ("conflict" in inserted) return json({ error: "REPORT_RUNNING", message: "A report is already being generated for this project." }, 409);
     if ("error" in inserted) return json({ error: "REPORT_CREATE_FAILED", message: "The report could not be started. Try again." }, 500);
 
-    deps.startAudit({ reportId: inserted.id, brandName: project.brand_name, website: project.brand_domains?.[0] ?? null, snapshot });
+    deps.startAudit({ reportId: inserted.id, companyName: project.company_name, website: project.company_domains?.[0] ?? null, snapshot });
     return json({ report_id: inserted.id });
   } catch (error) {
     console.error("SITE_AUDIT_REQUEST_FAILED", error);
@@ -358,7 +358,7 @@ function liveDeps(): HandlerDeps {
       return { profileRole: profile?.role ?? null, memberRole: member?.role ?? null };
     },
     project: async (projectId) => {
-      const { data } = await admin.from("projects").select("id,brand_name,brand_domains,created_by").eq("id", projectId).maybeSingle();
+      const { data } = await admin.from("projects").select("id,company_name,company_domains,created_by").eq("id", projectId).maybeSingle();
       return data ?? null;
     },
     expireStale: async (projectId) => {

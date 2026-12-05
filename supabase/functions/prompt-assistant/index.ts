@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { htmlToText } from "../_shared/html-text.ts";
-import { type BrandProfile, parseProfile, parseSuggestions } from "./llm-json.ts";
+import { type CompanyProfile, parseProfile, parseSuggestions } from "./llm-json.ts";
 import { callOpenRouter, type ChatMessage, type OpenRouterResult } from "../_shared/openrouter.ts";
 import { filterSuggestions, sanitizeExclude, type SuggestionMode } from "./prompt-dedupe.ts";
 import { fetchPublic } from "../_shared/safe-fetch.ts";
@@ -51,13 +51,13 @@ const WEBSITE_MAX_BYTES = 1_000_000;
 
 type Project = {
   id: string;
-  brand_name: string;
-  brand_description: string | null;
-  brand_domains: string[] | null;
-  brand_terms: string[] | null;
+  company_name: string;
+  company_description: string | null;
+  company_domains: string[] | null;
+  company_terms: string[] | null;
   categories: string[] | null;
   tracking_locations: string[] | null;
-  brand_profile: BrandProfile | null;
+  company_profile: CompanyProfile | null;
 };
 
 type Context = { admin: SupabaseClient; project: Project; userId: string };
@@ -97,7 +97,7 @@ async function fetchHomepageText(domain: string | undefined): Promise<string | n
 
 async function analyze(ctx: Context) {
   const { project } = ctx;
-  const homepage = await fetchHomepageText(project.brand_domains?.[0]);
+  const homepage = await fetchHomepageText(project.company_domains?.[0]);
   const source = homepage ? "website" : "description_only";
   const messages: ChatMessage[] = [
     {
@@ -109,9 +109,9 @@ async function analyze(ctx: Context) {
     {
       role: "user",
       content: [
-        `Brand: ${project.brand_name}`,
-        `Description: ${project.brand_description || "Not provided"}`,
-        `Website: ${project.brand_domains?.[0] || "Not provided"}`,
+        `Company: ${project.company_name}`,
+        `Description: ${project.company_description || "Not provided"}`,
+        `Website: ${project.company_domains?.[0] || "Not provided"}`,
         `Tracked categories: ${(project.categories ?? []).join(", ") || "Not provided"}`,
         `Market (ISO country code, GLOBAL = worldwide): ${location(project)}`,
         `Homepage text: ${homepage ?? "Website text unavailable"}`,
@@ -121,16 +121,16 @@ async function analyze(ctx: Context) {
   const profile = await askJson(ctx, "analyze", messages, 600, parseProfile);
   const updatedAt = new Date().toISOString();
   const { error } = await ctx.admin.from("projects")
-    .update({ brand_profile: profile, brand_profile_updated_at: updatedAt }).eq("id", project.id);
-  if (error) console.error("BRAND_PROFILE_SAVE_FAILED", error.message);
-  project.brand_profile = profile;
+    .update({ company_profile: profile, company_profile_updated_at: updatedAt }).eq("id", project.id);
+  if (error) console.error("COMPANY_PROFILE_SAVE_FAILED", error.message);
+  project.company_profile = profile;
   return { profile, source, updated_at: updatedAt };
 }
 
-function generationMessages(project: Project, profile: BrandProfile, category: string, mode: SuggestionMode, language: string, wanted: number, avoid: string[]): ChatMessage[] {
+function generationMessages(project: Project, profile: CompanyProfile, category: string, mode: SuggestionMode, language: string, wanted: number, avoid: string[]): ChatMessage[] {
   const modeRule = mode === "discovery"
-    ? `Never mention ${project.brand_name}, its website or any of its product names. Write the questions a buyer asks before they know which company to choose.`
-    : `Every question names ${project.brand_name} and asks how AI assistants see it (reputation, reviews, pricing, comparisons with alternatives).`;
+    ? `Never mention ${project.company_name}, its website or any of its product names. Write the questions a buyer asks before they know which company to choose.`
+    : `Every question names ${project.company_name} and asks how AI assistants see it (reputation, reviews, pricing, comparisons with alternatives).`;
   return [
     {
       role: "system",
@@ -158,11 +158,11 @@ async function generate(ctx: Context, body: Record<string, unknown>) {
   const language = String(body?.language ?? "English").trim() || "English";
   const count = Math.min(MAX_COUNT, Math.max(1, Math.trunc(Number(body?.count ?? MAX_COUNT)) || MAX_COUNT));
   if (!(project.categories ?? []).includes(category)) return json({ error: "INVALID_REQUEST", message: "Choose one of the project's categories." }, 400);
-  if (mode !== "discovery" && mode !== "brand") return json({ error: "INVALID_REQUEST", message: "Unknown prompt type." }, 400);
+  if (mode !== "discovery" && mode !== "company") return json({ error: "INVALID_REQUEST", message: "Unknown prompt type." }, 400);
 
   let profileSource: string | undefined;
-  if (!project.brand_profile) profileSource = (await analyze(ctx)).source;
-  const profile = project.brand_profile as BrandProfile;
+  if (!project.company_profile) profileSource = (await analyze(ctx)).source;
+  const profile = project.company_profile as CompanyProfile;
 
   const { data: existingRows, error: existingError } = await ctx.admin.from("prompts")
     .select("prompt,category").eq("project_id", project.id);
@@ -171,14 +171,14 @@ async function generate(ctx: Context, body: Record<string, unknown>) {
   const existing = [...(existingRows ?? []).map((row: { prompt: string }) => row.prompt), ...shown];
   const avoid = (existingRows ?? []).filter((row: { category: string }) => row.category === category)
     .map((row: { prompt: string }) => row.prompt).concat(shown).slice(-MAX_EXISTING_IN_PROMPT);
-  const brandTerms = [project.brand_name, ...(project.brand_terms ?? []), ...(project.brand_domains ?? [])];
+  const companyTerms = [project.company_name, ...(project.company_terms ?? []), ...(project.company_domains ?? [])];
 
   const kept: string[] = [];
   for (let round = 0; round < 2 && kept.length < count; round++) {
     const missing = count - kept.length;
     const candidates = await askJson(ctx, "generate",
       generationMessages(project, profile, category, mode, language, missing + EXTRA_CANDIDATES, [...avoid, ...kept]), 500, parseSuggestions);
-    kept.push(...filterSuggestions(candidates, [...existing, ...kept], { mode, brandTerms, limit: missing }));
+    kept.push(...filterSuggestions(candidates, [...existing, ...kept], { mode, companyTerms, limit: missing }));
   }
 
   return json({
@@ -214,7 +214,7 @@ Deno.serve(async (req) => {
       admin.from("profiles").select("role").eq("id", userId).maybeSingle(),
       admin.from("project_members").select("role").eq("project_id", projectId).eq("user_id", userId).maybeSingle(),
       admin.from("projects")
-        .select("id,brand_name,brand_description,brand_domains,brand_terms,categories,tracking_locations,brand_profile")
+        .select("id,company_name,company_description,company_domains,company_terms,categories,tracking_locations,company_profile")
         .eq("id", projectId).maybeSingle(),
     ]);
     const canEdit = ["superadmin", "admin"].includes(profile?.role) || ["superadmin", "admin"].includes(member?.role);

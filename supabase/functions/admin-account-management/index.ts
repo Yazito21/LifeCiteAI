@@ -33,16 +33,16 @@ Deno.serve(withSupabase({ auth: "user" }, async (req, ctx) => {
     }
 
     const { data: memberships, error: membershipError } = await admin
-      .from("project_members").select("project_id,user_id,role,projects(brand_name)");
+      .from("project_members").select("project_id,user_id,role,projects(company_name)");
     if (membershipError) return json({ error: membershipError.message }, 500);
     const allMemberships: any[] = memberships ?? [];
 
     let manageableProjectIds: string[];
     let projectOptions: Array<{ id: string; name: string }>;
     if (isSuperadmin) {
-      const { data: allProjects, error } = await admin.from("projects").select("id,brand_name").order("brand_name");
+      const { data: allProjects, error } = await admin.from("projects").select("id,company_name").order("company_name");
       if (error) return json({ error: error.message }, 500);
-      projectOptions = (allProjects ?? []).map((p: any) => ({ id: p.id, name: p.brand_name }));
+      projectOptions = (allProjects ?? []).map((p: any) => ({ id: p.id, name: p.company_name }));
       manageableProjectIds = projectOptions.map(p => p.id);
     } else {
       manageableProjectIds = [...new Set(allMemberships
@@ -50,7 +50,7 @@ Deno.serve(withSupabase({ auth: "user" }, async (req, ctx) => {
       projectOptions = manageableProjectIds.map(id => {
         const membership = allMemberships.find(m => m.project_id === id);
         const project = Array.isArray(membership?.projects) ? membership.projects[0] : membership?.projects;
-        return { id, name: project?.brand_name ?? "Project" };
+        return { id, name: project?.company_name ?? "Project" };
       }).sort((a,b) => a.name.localeCompare(b.name));
     }
     if (!manageableProjectIds.includes(projectId)) {
@@ -70,7 +70,7 @@ Deno.serve(withSupabase({ auth: "user" }, async (req, ctx) => {
         projects: allMemberships.filter(m => m.user_id === p.id &&
           (isSuperadmin || manageableProjectIds.includes(m.project_id))).map(m => {
             const project = Array.isArray(m.projects) ? m.projects[0] : m.projects;
-            return { id: m.project_id, name: project?.brand_name ?? "Project", role: m.role as Role };
+            return { id: m.project_id, name: project?.company_name ?? "Project", role: m.role as Role };
           }).sort((a: any,b: any) => a.name.localeCompare(b.name)),
       }));
       return json({ users: rows, projects: projectOptions, is_superadmin: isSuperadmin, manageable_project_ids: manageableProjectIds });

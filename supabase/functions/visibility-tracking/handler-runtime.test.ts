@@ -222,7 +222,7 @@ function createScriptedQueryClient(
       return builder;
     },
     rpc() {
-      throw new Error("RPC must not be called before brand configuration validation");
+      throw new Error("RPC must not be called before company configuration validation");
     },
   };
 }
@@ -261,7 +261,7 @@ Deno.test("persistent full-run request is rejected before prompt loading or run 
   assertEquals(events.some((event) => event.table === "prompts" && event.operation !== "select"), false);
 });
 
-Deno.test("persistent tracking rejects a missing tracked-brand registry row before creating a run", async () => {
+Deno.test("persistent tracking rejects a missing tracked-company registry row before creating a run", async () => {
   const values: Record<string, string> = {
     SUPABASE_URL: "https://project.supabase.co",
     SUPABASE_PUBLISHABLE_KEY: "public-key",
@@ -274,7 +274,7 @@ Deno.test("persistent tracking rejects a missing tracked-brand registry row befo
     project_members: { role: "admin" },
     projects: {
       id: "lifewood-project",
-      brand_name: "Lifewood",
+      company_name: "Lifewood",
       categories: ["General"],
       tracking_market: "MY",
       tracking_locations: ["MY"],
@@ -287,17 +287,17 @@ Deno.test("persistent tracking rejects a missing tracked-brand registry row befo
       language: "English",
       active: true,
     }],
-    category_brand_assignments: [{
+    category_company_assignments: [{
       project_id: "lifewood-project",
       category: "General",
-      brand_id: "tracked-brand-1",
-      role: "tracked_brand",
+      company_id: "tracked-company-1",
+      role: "tracked_company",
       aliases: ["Lifewood"],
       websites: ["lifewood.ai"],
       include_in_metrics: true,
     }],
-    // Deliberately missing the corresponding brand_registry row.
-    brand_registry: [],
+    // Deliberately missing the corresponding company_registry row.
+    company_registry: [],
   };
   const handler = createVisibilityTrackingHandler({
     getEnv: (name) => values[name],
@@ -322,7 +322,7 @@ Deno.test("persistent tracking rejects a missing tracked-brand registry row befo
   }));
 
   assertEquals(response.status, 409);
-  assertEquals((await response.json()).error, "TRACKED_BRAND_REGISTRY_INCOMPLETE");
+  assertEquals((await response.json()).error, "TRACKED_COMPANY_REGISTRY_INCOMPLETE");
   assertEquals(events.some((event) => event.table === "tracking_runs" && event.operation !== "select"), false);
   assertEquals(providerRequests, 0);
 });
@@ -426,24 +426,24 @@ Deno.test("provider failure finalizes an unpublished candidate and never calls p
   };
   const events: Array<{ kind: string; table?: string; operation?: string; payload?: unknown; name?: string; args?: Record<string, unknown> }> = [];
   let providerRequests = 0;
-  const trackedBrand = {
-    id: "brand-lifewood",
+  const trackedCompany = {
+    id: "company-lifewood",
     canonical_name: "Lifewood",
     normalized_key: "lifewood",
     aliases: ["Lifewood"],
     primary_website: "https://lifewood.ai",
     additional_websites: [],
-    is_tracked_brand: true,
+    is_tracked_company: true,
     is_active: true,
   };
   const competitor = {
-    id: "brand-competitor",
+    id: "company-competitor",
     canonical_name: "Example Data",
     normalized_key: "exampledata",
     aliases: ["Example Data"],
     primary_website: "https://exampledata.test",
     additional_websites: [],
-    is_tracked_brand: false,
+    is_tracked_company: false,
     is_active: true,
   };
   const fixtures: Record<string, unknown> = {
@@ -451,9 +451,9 @@ Deno.test("provider failure finalizes an unpublished candidate and never calls p
     project_members: { role: "admin" },
     projects: {
       id: "lifewood-project",
-      brand_name: "Lifewood",
-      brand_domains: ["lifewood.ai"],
-      brand_terms: ["Lifewood"],
+      company_name: "Lifewood",
+      company_domains: ["lifewood.ai"],
+      company_terms: ["Lifewood"],
       categories: ["General"],
       tracking_market: "MY",
       tracking_locations: ["MY"],
@@ -466,11 +466,11 @@ Deno.test("provider failure finalizes an unpublished candidate and never calls p
       language: "English",
       active: true,
     }],
-    category_brand_assignments: [
-      { project_id: "lifewood-project", category: "General", brand_id: trackedBrand.id, role: "tracked_brand", aliases: ["Lifewood"], websites: ["lifewood.ai"], include_in_metrics: true },
-      { project_id: "lifewood-project", category: "General", brand_id: competitor.id, role: "competitor", aliases: ["Example Data"], websites: ["exampledata.test"], include_in_metrics: true },
+    category_company_assignments: [
+      { project_id: "lifewood-project", category: "General", company_id: trackedCompany.id, role: "tracked_company", aliases: ["Lifewood"], websites: ["lifewood.ai"], include_in_metrics: true },
+      { project_id: "lifewood-project", category: "General", company_id: competitor.id, role: "competitor", aliases: ["Example Data"], websites: ["exampledata.test"], include_in_metrics: true },
     ],
-    brand_registry: [trackedBrand, competitor],
+    company_registry: [trackedCompany, competitor],
     llm_secrets: { ciphertext },
     tracking_run_stages: null,
     ai_responses: [],
@@ -534,24 +534,24 @@ async function runSuccessfulLifecycle(
   let providerRequests = 0;
   let extractionRequests = 0;
   const answerRequests: string[] = [];
-  const trackedBrand = {
-    id: "brand-lifewood",
+  const trackedCompany = {
+    id: "company-lifewood",
     canonical_name: "Lifewood",
     normalized_key: "lifewood",
     aliases: ["Lifewood"],
     primary_website: "https://lifewood.ai",
     additional_websites: [],
-    is_tracked_brand: true,
+    is_tracked_company: true,
     is_active: true,
   };
   const competitor = {
-    id: "brand-competitor",
+    id: "company-competitor",
     canonical_name: "Example Data",
     normalized_key: "exampledata",
     aliases: ["Example Data"],
     primary_website: "https://exampledata.test",
     additional_websites: [],
-    is_tracked_brand: false,
+    is_tracked_company: false,
     is_active: true,
   };
   const fixtures: Record<string, unknown> = {
@@ -559,9 +559,9 @@ async function runSuccessfulLifecycle(
     project_members: { role: "admin" },
     projects: {
       id: "lifewood-project",
-      brand_name: "Lifewood",
-      brand_domains: ["lifewood.ai"],
-      brand_terms: ["Lifewood"],
+      company_name: "Lifewood",
+      company_domains: ["lifewood.ai"],
+      company_terms: ["Lifewood"],
       categories: ["General"],
       tracking_market: "MY",
       tracking_locations: ["MY"],
@@ -574,11 +574,11 @@ async function runSuccessfulLifecycle(
       language: "English",
       active: true,
     }],
-    category_brand_assignments: [
-      { project_id: "lifewood-project", category: "General", brand_id: trackedBrand.id, role: "tracked_brand", aliases: ["Lifewood"], websites: ["lifewood.ai"], include_in_metrics: true },
-      { project_id: "lifewood-project", category: "General", brand_id: competitor.id, role: "competitor", aliases: ["Example Data"], websites: ["exampledata.test"], include_in_metrics: true },
+    category_company_assignments: [
+      { project_id: "lifewood-project", category: "General", company_id: trackedCompany.id, role: "tracked_company", aliases: ["Lifewood"], websites: ["lifewood.ai"], include_in_metrics: true },
+      { project_id: "lifewood-project", category: "General", company_id: competitor.id, role: "competitor", aliases: ["Example Data"], websites: ["exampledata.test"], include_in_metrics: true },
     ],
-    brand_registry: [trackedBrand, competitor],
+    company_registry: [trackedCompany, competitor],
     llm_secrets: { ciphertext },
     tracking_run_stages: null,
     ai_responses: [],
@@ -697,8 +697,8 @@ Deno.test("successful provider response stages all candidate data before confirm
   const requiredTables = [
     "citations",
     "citation_occurrences",
-    "response_brand_evidence",
-    "category_brand_observations",
+    "response_company_evidence",
+    "category_company_observations",
     "visibility_daily",
   ];
   for (const table of requiredTables) {
@@ -758,7 +758,7 @@ Deno.test("promotion RPC error leaves a completed candidate unpublished", async 
   assertEquals(result.events.some((event) => event.kind === "rpc" && event.name === "promote_tracking_run_candidate"), true);
   assertEquals(result.events.some((event) => event.kind === "table" && event.operation === "delete"), false);
   assertEquals(result.events.some((event) => event.kind === "table" &&
-    ["citations", "citation_occurrences", "response_brand_evidence", "category_brand_observations", "visibility_daily"].includes(String(event.table)) &&
+    ["citations", "citation_occurrences", "response_company_evidence", "category_company_observations", "visibility_daily"].includes(String(event.table)) &&
     event.operation === "delete"), false);
 });
 
@@ -798,14 +798,14 @@ Deno.test("entity extraction failure is reported but does not block publication"
 });
 
 
-Deno.test("the answering model is not told which brand is tracked", async () => {
+Deno.test("the answering model is not told which company is tracked", async () => {
   const result = await runSuccessfulLifecycle();
 
   assertEquals(result.answerRequests.length, 1);
   const request = JSON.parse(result.answerRequests[0]);
   const sent = JSON.stringify(request.input).toLowerCase();
   assertEquals(sent.includes("lifewood"), false);
-  assertEquals(sent.includes("tracked brand"), false);
+  assertEquals(sent.includes("tracked company"), false);
   const stored = (result.fixtures.ai_responses as Array<Record<string, unknown>>)[0];
   assertEquals((stored.project_snapshot as Record<string, unknown>).answer_prompt_version, "neutral-v2");
 });

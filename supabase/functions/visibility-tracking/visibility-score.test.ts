@@ -9,11 +9,11 @@ const contains = (aliases: string[]) => (row: { response_text?: unknown }) => {
   }, 0);
 };
 
-Deno.test("independent fixture calculation: same response denominator for tracked brand and competitor", () => {
+Deno.test("independent fixture calculation: same response denominator for tracked company and competitor", () => {
   const raw = [
     { response_id: "r1", prompt_id: "p1", status: "completed", response_text: "Dr D and Renewlife are mentioned." },
     { response_id: "r2", prompt_id: "p2", status: "completed", response_text: "Renewlife is mentioned twice: Renewlife." },
-    { response_id: "r3", prompt_id: "p3", status: "completed", response_text: "No brands here." },
+    { response_id: "r3", prompt_id: "p3", status: "completed", response_text: "No companies here." },
     { response_id: "r4", prompt_id: "p4", status: "failed", response_text: "Dr D" },
     { response_id: "r5", prompt_id: "p5", status: "completed", response_text: "" },
   ];
@@ -38,10 +38,10 @@ Deno.test("deduplicates response IDs and counts multiple aliases/mentions as one
 Deno.test("only successful nonempty responses form the denominator", () => {
   assertEquals(
     calculateEntityVisibility([
-      { response_id: "a", status: "completed", response_text: "Brand" },
-      { response_id: "b", status: "failed", response_text: "Brand" },
+      { response_id: "a", status: "completed", response_text: "Company" },
+      { response_id: "b", status: "failed", response_text: "Company" },
       { response_id: "c", status: "completed", response_text: " " },
-    ], contains(["brand"])),
+    ], contains(["company"])),
     { mention_count: 1, presence_count: 1, response_count: 1, visibility_score: 100 },
   );
 });

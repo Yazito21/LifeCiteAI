@@ -117,12 +117,12 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json();
     const projectId = String(body?.project_id ?? "").trim();
-    const confirmedBrandName = String(body?.confirmed_brand_name ?? "");
+    const confirmedCompanyName = String(body?.confirmed_company_name ?? "");
 
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(projectId)) {
       return json({ error: "INVALID_PROJECT_ID" }, 400);
     }
-    if (!confirmedBrandName.trim()) return json({ error: "BRAND_NAME_CONFIRMATION_REQUIRED" }, 400);
+    if (!confirmedCompanyName.trim()) return json({ error: "COMPANY_NAME_CONFIRMATION_REQUIRED" }, 400);
 
     const admin = createClient(supabaseUrl, serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false },
@@ -135,7 +135,7 @@ Deno.serve(async (req: Request) => {
     ] = await Promise.all([
       admin.from("profiles").select("role").eq("id", actorId).maybeSingle(),
       admin.from("project_members").select("role").eq("project_id", projectId).eq("user_id", actorId).maybeSingle(),
-      admin.from("projects").select("id,brand_name,created_by").eq("id", projectId).maybeSingle(),
+      admin.from("projects").select("id,company_name,created_by").eq("id", projectId).maybeSingle(),
     ]);
 
     if (profileError || memberError || projectError) {
@@ -154,7 +154,7 @@ Deno.serve(async (req: Request) => {
       || (profile?.role === "admin" && project.created_by === actorId);
     if (!authorized) return json({ error: "PROJECT_DELETE_NOT_AUTHORIZED" }, 403);
 
-    if (confirmedBrandName.trim() !== String(project.brand_name ?? "").trim()) {
+    if (confirmedCompanyName.trim() !== String(project.company_name ?? "").trim()) {
       return json({ error: "PROJECT_NAME_CONFIRMATION_MISMATCH" }, 400);
     }
 
@@ -173,7 +173,7 @@ Deno.serve(async (req: Request) => {
     const { data: deletion, error: deletionError } = await admin.rpc("delete_project_permanently", {
       p_project_id: projectId,
       p_actor_id: actorId,
-      p_confirmed_brand_name: confirmedBrandName.trim(),
+      p_confirmed_company_name: confirmedCompanyName.trim(),
     });
 
     if (deletionError) {
@@ -187,7 +187,7 @@ Deno.serve(async (req: Request) => {
     return json({
       deleted: true,
       project_id: projectId,
-      brand_name: project.brand_name,
+      company_name: project.company_name,
       storage_cleanup: "complete",
       database: deletion,
     });

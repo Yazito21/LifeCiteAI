@@ -1,7 +1,7 @@
-// Letters and digits of any language. Must agree with visibility-tracking/brand-key.ts and public.brand_key().
+// Letters and digits of any language. Must agree with visibility-tracking/company-key.ts and public.company_key().
 const notKeyCharacter = new RegExp("[^\\p{L}\\p{M}\\p{N}]+", "gu");
 
-export function normaliseBrandKey(value: string) {
+export function normaliseCompanyKey(value: string) {
   return value.normalize("NFKC").trim().toLowerCase().replace(/&/g, " and ").replace(notKeyCharacter, "");
 }
 

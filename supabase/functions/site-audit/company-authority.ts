@@ -16,7 +16,7 @@ export const SOCIAL_HOSTS = {
 export type SocialNetwork = keyof typeof SOCIAL_HOSTS;
 export type SocialProfiles = Record<SocialNetwork, string | null>;
 
-export type BrandAuthority = {
+export type CompanyAuthority = {
   wikipedia: { found: boolean; title: string | null; url: string | null };
   wikidata: { found: boolean; id: string | null };
   social: SocialProfiles;
@@ -59,13 +59,13 @@ async function getJson(url: string, deps: Deps): Promise<unknown> {
   }
 }
 
-/** A Wikipedia article whose title is the brand (or "Brand (qualifier)"). */
-export async function lookupWikipedia(brand: string, deps: Deps = {}): Promise<BrandAuthority["wikipedia"]> {
+/** A Wikipedia article whose title is the company (or "Company (qualifier)"). */
+export async function lookupWikipedia(company: string, deps: Deps = {}): Promise<CompanyAuthority["wikipedia"]> {
   const data = await getJson(
-    `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(brand)}&format=json&srlimit=3`,
+    `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(company)}&format=json&srlimit=3`,
     deps,
   ) as { query?: { search?: { title?: string }[] } } | null;
-  const wanted = brand.trim().toLowerCase();
+  const wanted = company.trim().toLowerCase();
   const hit = (data?.query?.search ?? []).find((result) => {
     const title = (result.title ?? "").toLowerCase();
     return title === wanted || title.startsWith(wanted + " (");
@@ -74,22 +74,22 @@ export async function lookupWikipedia(brand: string, deps: Deps = {}): Promise<B
   return { found: true, title: hit.title, url: "https://en.wikipedia.org/wiki/" + hit.title.replace(/ /g, "_") };
 }
 
-/** A Wikidata entity whose label is exactly the brand. */
-export async function lookupWikidata(brand: string, deps: Deps = {}): Promise<BrandAuthority["wikidata"]> {
+/** A Wikidata entity whose label is exactly the company. */
+export async function lookupWikidata(company: string, deps: Deps = {}): Promise<CompanyAuthority["wikidata"]> {
   const data = await getJson(
-    `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(brand)}&language=en&format=json&limit=3`,
+    `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(company)}&language=en&format=json&limit=3`,
     deps,
   ) as { search?: { id?: string; label?: string }[] } | null;
-  const wanted = brand.trim().toLowerCase();
+  const wanted = company.trim().toLowerCase();
   const hit = (data?.search ?? []).find((result) => (result.label ?? "").toLowerCase() === wanted);
   return hit?.id ? { found: true, id: hit.id } : { found: false, id: null };
 }
 
 const plus = (text: string) => encodeURIComponent(text).replace(/%20/g, "+");
 
-/** Search links for platforms that cannot be checked automatically (as brand_scanner.py builds them). */
-export function manualCheckLinks(brand: string): { platform: string; url: string }[] {
-  const q = plus(brand);
+/** Search links for platforms that cannot be checked automatically (as the geo-seo-claude scanner builds them). */
+export function manualCheckLinks(company: string): { platform: string; url: string }[] {
+  const q = plus(company);
   return [
     { platform: "Reddit", url: `https://www.reddit.com/search/?q=${q}` },
     { platform: "YouTube", url: `https://www.youtube.com/results?search_query=${q}` },

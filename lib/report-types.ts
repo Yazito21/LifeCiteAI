@@ -13,7 +13,7 @@ export type BenchmarkRow = {
 
 export type ReportSnapshot = {
   version: 1;
-  brand: { name: string; website: string | null; categories: string[] };
+  company: { name: string; website: string | null; categories: string[] };
   period: { start: string; end: string; label: string };
   location: string;
   engines: string[];
@@ -26,7 +26,7 @@ export type ReportSnapshot = {
     population: number | null;
     rankText: string;
     shareOfVoice: number | null;
-    brandCitations: number;
+    companyCitations: number;
   };
   trend: { date: string; score: number | null }[];
   shareOfVoiceTrend: { date: string; score: number | null }[];
@@ -34,8 +34,8 @@ export type ReportSnapshot = {
   byCategory: { category: string; visibilityScore: number | null; rank: number | null; rankText: string }[];
   competitors: BenchmarkRow[];
   gaps: { prompt: string; category: string | null; competitors: string[] }[];
-  topCitedPages: { url: string; frequency: number; isBrand: boolean }[];
-  brandSiteCited: boolean;
+  topCitedPages: { url: string; frequency: number; isCompany: boolean }[];
+  companySiteCited: boolean;
   /** Caveats about the tracked figures in this period, shown to report readers. */
   dataNotes?: string[];
 };
@@ -64,7 +64,7 @@ export type CompetitorCheck = {
   llmsTxt: boolean; schemaTypes: string[]; citability: number | null; knowledgeAssets: number | null;
 };
 
-export type GeoCategory = "citability" | "brand" | "eeat" | "technical" | "schema" | "platform";
+export type GeoCategory = "citability" | "company" | "eeat" | "technical" | "schema" | "platform";
 export type FindingKey = GeoCategory | "seo";
 
 export type Audit = {
@@ -79,7 +79,7 @@ export type Audit = {
     citability: { url: string; score: number; passages: number; best: { heading: string | null; text: string; score: number }[]; unmeasured?: number }[];
     schema: { blocks: number; invalidBlocks: number; types: string[]; sameAs: string[]; hasOrganization: boolean; hasWebSite: boolean; contentTypes: string[] };
     knowledgeAssets: Record<string, number>;
-    brandAuthority: {
+    companyAuthority: {
       wikipedia: { found: boolean; url: string | null };
       wikidata: { found: boolean; id: string | null };
       social: Record<string, string | null>;

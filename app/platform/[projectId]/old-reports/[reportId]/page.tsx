@@ -34,7 +34,7 @@ export default function ReportPage() {
   const { projectId, reportId } = useParams<{ projectId: string; reportId: string }>();
   const router = useRouter();
   const [row, setRow] = useState<AuditReportRow | null>(null);
-  const [brand, setBrand] = useState<{ name: string; logoUrl: string | null }>({ name: "", logoUrl: null });
+  const [company, setCompany] = useState<{ name: string; logoUrl: string | null }>({ name: "", logoUrl: null });
   const [canEdit, setCanEdit] = useState(false);
   const [error, setError] = useState("");
   const [saveError, setSaveError] = useState("");
@@ -53,12 +53,12 @@ export default function ReportPage() {
     void (async () => {
       const { data: { user } } = await supabase.auth.getUser();
       const [project, profile, member] = await Promise.all([
-        supabase.from("projects").select("brand_name,brand_logo_url,created_by").eq("id", projectId).maybeSingle(),
+        supabase.from("projects").select("company_name,company_logo_url,created_by").eq("id", projectId).maybeSingle(),
         user ? supabase.from("profiles").select("role").eq("id", user.id).maybeSingle() : Promise.resolve({ data: null }),
         user ? supabase.from("project_members").select("role").eq("project_id", projectId).eq("user_id", user.id).maybeSingle() : Promise.resolve({ data: null }),
       ]);
       if (!alive) return;
-      setBrand({ name: project.data?.brand_name ?? "", logoUrl: project.data?.brand_logo_url ?? null });
+      setCompany({ name: project.data?.company_name ?? "", logoUrl: project.data?.company_logo_url ?? null });
       setCanEdit(canEditProject(profile.data?.role, member.data?.role, project.data?.created_by === user?.id));
     })();
     return () => { alive = false; };
@@ -100,7 +100,7 @@ export default function ReportPage() {
   const ready = row && status === "completed" && row.visibility_snapshot && row.audit;
   const view: ReportView | null = ready ? {
     row, snapshot: row.visibility_snapshot!, audit: row.audit!, narrative: row.narrative, edits: row.edits ?? {},
-    brand: { name: brand.name || row.visibility_snapshot!.brand.name, logoUrl: brand.logoUrl }, canEdit, saveEdits,
+    company: { name: company.name || row.visibility_snapshot!.company.name, logoUrl: company.logoUrl }, canEdit, saveEdits,
   } : null;
 
   return <ProjectShell><div className="ops-page">
