@@ -4,7 +4,7 @@ import { Download, Pencil, Plus, Trash2, X } from "lucide-react";
 import { cleanWebsites, competitorProblem, downloadCompetitorTemplate, MAX_COMPETITORS_PER_CATEGORY, overLimit, parseCompetitorRows, readCompetitorSheet, splitList, type CompetitorInput } from "@/lib/competitors";
 import { normaliseCompanyKey } from "@/lib/company-registry";
 import { addCompetitors, categoryNames, competitorInputs, ownCompany, type SetupCompetitor } from "@/lib/project-setup";
-import { Notices, StepCard, summarise, UploadButton, type EntryStepProps } from "./shared";
+import { Field, Notices, optionalList, StepCard, summarise, UploadButton, type EntryStepProps } from "./shared";
 
 const emptyForm = { category: "", company: "", website: "", otherWebsites: "", aliases: "" };
 
@@ -70,21 +70,21 @@ export function CompetitorsStep({ draft, update, onPending }: EntryStepProps) {
     </div>
     <Notices error={error} notice={notice}/>
     <form onSubmit={save} className="grid gap-4 md:grid-cols-2">
-      <label className="block text-sm font-semibold">Category
+      <Field label="Category" className="md:col-span-2" hint="The category this competitor is compared in.">
         <select value={form.category} onChange={field("category")} className="platform-input mt-2">{names.map((name) => <option key={name} value={name} data-no-translate="true">{name}</option>)}</select>
-      </label>
-      <label className="block text-sm font-semibold">Competitor name
+      </Field>
+      <Field label="Competitor Name" hint="The primary competitor name used to identify mentions in AI answers.">
         <input value={form.company} onChange={field("company")} className="platform-input mt-2"/>
-      </label>
-      <label className="block text-sm font-semibold">Website
+      </Field>
+      <Field label="Website" hint="The main competitor website. It is used to identify citations that point to their own pages.">
         <input value={form.website} onChange={field("website")} placeholder="e.g. example.com" inputMode="url" className="platform-input mt-2"/>
-      </label>
-      <label className="block text-sm font-semibold">Other websites <span className="font-normal text-[var(--muted-foreground)]">(optional, one per line)</span>
-        <textarea rows={2} value={form.otherWebsites} onChange={field("otherWebsites")} className="platform-input mt-2 resize-y"/>
-      </label>
-      <label className="block text-sm font-semibold md:col-span-2">Aliases <span className="font-normal text-[var(--muted-foreground)]">(optional, one per line)</span>
+      </Field>
+      <Field label="Aliases" optional={optionalList} hint="Enter one alternative competitor name per line. Include names used in other languages or markets. Mentions of these names will also count as mentions of this competitor.">
         <textarea rows={2} value={form.aliases} onChange={field("aliases")} className="platform-input mt-2 resize-y"/>
-      </label>
+      </Field>
+      <Field label="Other Websites" optional={optionalList} hint="Add other competitor websites, such as websites for different markets. Citations from these domains will also be attributed to the competitor.">
+        <textarea rows={2} value={form.otherWebsites} onChange={field("otherWebsites")} className="platform-input mt-2 resize-y"/>
+      </Field>
       <div className="flex flex-wrap justify-end gap-2 md:col-span-2">
         {pending && <button type="button" onClick={() => { reset(); setError(""); }} className="platform-btn"><X size={15}/> {editing ? "Cancel edit" : "Clear"}</button>}
         <button className="platform-btn platform-btn-primary"><Plus size={15}/> {editing ? "Save changes" : "Add competitor"}</button>

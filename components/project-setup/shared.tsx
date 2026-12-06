@@ -12,6 +12,17 @@ export type EntryStepProps = StepProps & { onPending: (pending: boolean) => void
 
 export const hint = "mt-1 block text-xs font-normal leading-5 text-[var(--muted-foreground)]";
 
+/** A labelled field. Hints stretch to fill the row, so inputs side by side always line up. */
+export function Field({ label, optional, hint: help, className = "", children }: { label: string; optional?: string; hint?: string; className?: string; children: ReactNode }) {
+  return <label className={"flex flex-col text-sm font-semibold " + className}>
+    <span>{label}{optional && <> <span className="font-normal text-[var(--muted-foreground)]">{optional}</span></>}</span>
+    {help && <span className={hint + " flex-1"}>{help}</span>}
+    {children}
+  </label>;
+}
+
+export const optionalList = "(optional, one per line)";
+
 export function StepCard({ title, description, children }: { title: string; description: string; children: ReactNode }) {
   return <section className="platform-card">
     <div className="platform-card-header">
