@@ -111,7 +111,7 @@ export default function ProjectSetupPage() {
     writeStored(storageKey, null);
     setKeys({});
     setCreated({ id: projectId, failed });
-    if (!failed.length) router.push("/platform/" + projectId);
+    if (!failed.length) router.push("/project/" + projectId);
   }
 
   const props = { draft, update };
@@ -138,7 +138,7 @@ export default function ProjectSetupPage() {
         <h2 className="text-xl font-semibold">Project created</h2>
         {created.failed.length === 0 ? <p className="mt-2 text-sm text-[var(--muted-foreground)]">Opening the project…</p> : <>
           <p className="mt-2 text-sm">{`These could not be saved: ${created.failed.join(", ")}. Add them in Settings.`}</p>
-          <div className="mt-5 flex flex-wrap gap-2"><Link href={"/platform/" + created.id + "/settings"} className="platform-btn platform-btn-primary">Open Settings</Link><Link href={"/platform/" + created.id} className="platform-btn">Open project</Link></div>
+          <div className="mt-5 flex flex-wrap gap-2"><Link href={"/project/" + created.id + "/settings"} className="platform-btn platform-btn-primary">Open Settings</Link><Link href={"/project/" + created.id} className="platform-btn">Open project</Link></div>
         </>}
       </div>}
 

@@ -63,7 +63,7 @@ export default function AccountsPage() {
     } catch (e) {
       const text = e instanceof Error ? e.message : "Unable to load account management.";
       setError(text);
-      if (/not authorized|only project admins|account-management access/i.test(text)) router.replace(`/platform/${projectId}`);
+      if (/not authorized|only project admins|account-management access/i.test(text)) router.replace(`/project/${projectId}`);
     } finally { setLoading(false); }
   }, [invoke, projectId, router]);
 

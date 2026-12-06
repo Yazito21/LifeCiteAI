@@ -87,7 +87,7 @@ export default function ReportsPage() {
     try {
       const period = periodFromChoice(choice, customStart, customEnd);
       const reportId = await startReport(projectId, period, setBusy);
-      router.push(`/platform/${projectId}/old-reports/${reportId}`);
+      router.push(`/project/${projectId}/old-reports/${reportId}`);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "The report could not be started. Try again.");
       setBusy("");
@@ -95,7 +95,7 @@ export default function ReportsPage() {
   }
 
   return <ProjectShell><div className="ops-page">
-    <Link href={`/platform/${projectId}/reports`} className="platform-btn mb-4"><ArrowLeft size={16} /> Back to report types</Link>
+    <Link href={`/project/${projectId}/reports`} className="platform-btn mb-4"><ArrowLeft size={16} /> Back to report types</Link>
     <p className="page-eyebrow">Company deliverables</p>
     <h2 className="page-title mt-1">Technical Audit Report</h2>
     <p className="page-description mt-2">Generate AI visibility, GEO and SEO audit reports for sharing. Each report combines the project’s tracking results with a new audit of the company website and selected competitors. Reports are saved here, can be edited before sharing and can be downloaded as PDFs.</p>
@@ -144,7 +144,7 @@ export default function ReportsPage() {
                 ? <div className="flex flex-wrap gap-1.5"><ScoreChip label="AI visibility" score={report.ai_visibility_score} /><ScoreChip label="GEO" score={report.geo_score} /><ScoreChip label="SEO" score={report.seo_score} /></div>
                 : <span className="text-xs text-[var(--muted-foreground)]">—</span>}</td>
               <td className={status === "failed" ? "text-rose-700" : ""}>{statusText[status]}</td>
-              <td className="text-right"><Link href={`/platform/${projectId}/old-reports/${report.id}`} className="platform-btn">Open</Link></td>
+              <td className="text-right"><Link href={`/project/${projectId}/old-reports/${report.id}`} className="platform-btn">Open</Link></td>
             </tr>;
           })}</tbody>
         </table></div>}
