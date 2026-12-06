@@ -70,19 +70,19 @@ export function CompetitorsStep({ draft, update, onPending }: EntryStepProps) {
     </div>
     <Notices error={error} notice={notice}/>
     <form onSubmit={save} className="grid gap-4 md:grid-cols-2">
-      <Field label="Category" className="md:col-span-2">
+      <Field label="Category" className="md:col-span-2" hint="The category this competitor is compared in.">
         <select value={form.category} onChange={field("category")} className="platform-input mt-2">{names.map((name) => <option key={name} value={name} data-no-translate="true">{name}</option>)}</select>
       </Field>
-      <Field label="Competitor Name">
+      <Field label="Competitor Name" hint="The primary competitor name used to identify mentions in AI answers.">
         <input value={form.company} onChange={field("company")} className="platform-input mt-2"/>
       </Field>
-      <Field label="Website">
+      <Field label="Website" hint="The main competitor website. It is used to identify citations that point to their own pages.">
         <input value={form.website} onChange={field("website")} placeholder="e.g. example.com" inputMode="url" className="platform-input mt-2"/>
       </Field>
-      <Field label="Aliases" optional={optionalList}>
+      <Field label="Aliases" optional={optionalList} hint="Enter one alternative competitor name per line. Include names used in other languages or markets. Mentions of these names will also count as mentions of this competitor.">
         <textarea rows={2} value={form.aliases} onChange={field("aliases")} className="platform-input mt-2 resize-y"/>
       </Field>
-      <Field label="Other Websites" optional={optionalList}>
+      <Field label="Other Websites" optional={optionalList} hint="Add other competitor websites, such as websites for different markets. Citations from these domains will also be attributed to the competitor.">
         <textarea rows={2} value={form.otherWebsites} onChange={field("otherWebsites")} className="platform-input mt-2 resize-y"/>
       </Field>
       <div className="flex flex-wrap justify-end gap-2 md:col-span-2">
