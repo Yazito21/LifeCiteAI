@@ -87,7 +87,7 @@ export default function SettingsPage(){
       <header className="page-heading">
         <p className="page-eyebrow">System</p>
         <h1 className="page-title mt-1">Settings</h1>
-        <p className="page-description mt-2">Set up and look after your project here. Project Settings holds the company details, categories and tracking location, AI Answer Engine Connections holds the API keys and model selection for each engine, Platform Settings changes how the platform looks, and Account Settings is for your own login details. Change what you need, then press the save button in that section.</p>
+        <p className="page-description mt-2">Manage the project’s company details, tracking categories, location and AI answer engine connections. You can also customise the platform’s appearance and update your account details. Save your changes in the relevant section after making an update.</p>
       </header>
 
       <div className="mt-8 space-y-8 pb-8">
@@ -108,15 +108,15 @@ export default function SettingsPage(){
             <div><h2 className="text-xl font-semibold">Project Settings</h2><p className="mt-1 text-sm text-[var(--muted-foreground)]">Company information and branding for this project.</p></div>
           </div>
           <div className="platform-card overflow-hidden">
-            <div className="platform-card-header"><div className="flex items-start gap-3"><div className="platform-icon"><Settings2 size={17}/></div><div><h3 className="text-lg font-semibold">Project Details &amp; Branding</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Keep the company identity and visual branding together in one compact workspace.</p></div></div></div>
+            <div className="platform-card-header"><div className="flex items-start gap-3"><div className="platform-icon"><Settings2 size={17}/></div><div><h3 className="text-lg font-semibold">Project Details &amp; Branding</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Manage the company information and branding used throughout this project.</p></div></div></div>
             <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-2">
               <div className="space-y-5">
                 <label className="block text-sm font-semibold">Company Name<input disabled={!canEdit} value={company.company_name} onChange={e=>setCompany({...company,company_name:e.target.value})} className="mt-2 w-full platform-input disabled:bg-[var(--paper)]"/></label>
-                <label className="block text-sm font-semibold">Company Summary <span className="font-normal text-[var(--muted-foreground)]">(optional)</span><span className="mt-1 block text-xs font-normal text-[var(--muted-foreground)]">Describe the company and the services relevant to this workspace.</span><textarea disabled={!canEdit} rows={4} value={company.company_description} onChange={e=>setCompany({...company,company_description:e.target.value})} className="mt-2 w-full resize-y platform-input disabled:bg-[var(--paper)]"/></label>
+                <label className="block text-sm font-semibold">Company Summary <span className="font-normal text-[var(--muted-foreground)]">(optional)</span><span className="mt-1 block text-xs font-normal text-[var(--muted-foreground)]">Enter a short description of the company and the services relevant to this project.</span><textarea disabled={!canEdit} rows={4} value={company.company_description} onChange={e=>setCompany({...company,company_description:e.target.value})} className="mt-2 w-full resize-y platform-input disabled:bg-[var(--paper)]"/></label>
                 {canEdit&&<button disabled={busy} onClick={()=>void saveProjectDetails()} className="inline-flex items-center gap-2 platform-btn platform-btn-primary disabled:opacity-50"><Check size={15}/>Save Project Details</button>}
               </div>
               <div className="rounded-2xl border border-[var(--line)] bg-[var(--soft)] p-4 sm:p-5">
-                <div className="flex items-start justify-between gap-3"><div><h3 className="text-sm font-semibold">Company Logo</h3><p className="mt-1 text-xs text-[var(--muted-foreground)]">Shown across this project.</p></div><ImageIcon size={18} className="shrink-0 text-[var(--green)]"/></div>
+                <div className="flex items-start justify-between gap-3"><div><h3 className="text-sm font-semibold">Company Logo</h3><p className="mt-1 text-xs text-[var(--muted-foreground)]">The company logo is displayed throughout this project.</p></div><ImageIcon size={18} className="shrink-0 text-[var(--green)]"/></div>
                 <div className="mt-4 flex min-h-[160px] flex-col items-center justify-center rounded-xl border border-dashed border-[var(--green)] bg-[var(--paper)] p-5 text-center">
                   {company.company_logo_url?<img src={company.company_logo_url} alt="Company logo preview" onError={()=>setLogoPreviewError("The saved logo preview could not be loaded.")} onLoad={()=>setLogoPreviewError("")} className="max-h-20 max-w-full object-contain"/>:<Upload size={24} className="text-[var(--muted-foreground)]"/>}
                   <p className="mt-2 text-sm font-medium">{company.company_logo_url?"Logo uploaded":"Upload Logo"}</p>
@@ -128,12 +128,12 @@ export default function SettingsPage(){
               </div>
             </div>
             <div className="border-t border-[var(--line)] p-5 sm:p-6">
-              <div className="mb-4"><h3 className="text-sm font-semibold">AI Visibility Configuration</h3><p className="mt-1 text-xs text-[var(--muted-foreground)]">Manage the company's domains, mention terms and categories used to track visibility.</p></div>
+              <div className="mb-4"><h3 className="text-sm font-semibold">AI Visibility Configuration</h3><p className="mt-1 text-xs text-[var(--muted-foreground)]">Manage the company websites, terms used to identify its mentions and the categories included in visibility tracking.</p></div>
               <div className="grid gap-5 lg:grid-cols-2">
                 <label className="block text-sm font-semibold">Company domains <span className="font-normal text-[var(--muted-foreground)]">(one per line)</span><textarea disabled={!canEdit} rows={4} value={company.company_domains} onChange={e=>setCompany({...company,company_domains:e.target.value})} className="mt-2 w-full platform-input disabled:bg-[var(--paper)]"/></label>
                 <label className="block text-sm font-semibold">Company mention terms <span className="font-normal text-[var(--muted-foreground)]">(one per line)</span><textarea disabled={!canEdit} rows={4} value={company.company_terms} onChange={e=>setCompany({...company,company_terms:e.target.value})} className="mt-2 w-full platform-input disabled:bg-[var(--paper)]"/></label>
               </div>
-              <div className="mt-5"><div className="text-sm font-semibold">Tracking Categories</div><p className="mt-1 text-xs text-[var(--muted-foreground)]">Add or remove categories, then press Save Visibility Settings below.</p><div className="mt-2 flex flex-wrap gap-2">{categories.map(t=><span key={t} className="inline-flex items-center gap-1 rounded-full bg-[var(--soft)] px-3 py-1.5 text-xs font-semibold text-[var(--green)]">{t}{canEdit&&<button aria-label={"Remove "+t} onClick={()=>setCategories(v=>v.filter(x=>x!==t))}>×</button>}</span>)}</div>{canEdit&&<div className="mt-3 flex gap-2"><input value={newCategory} onChange={e=>setNewCategory(e.target.value)} placeholder="Add category" className="platform-input text-sm"/><button onClick={()=>{if(newCategory.trim()&&!categories.includes(newCategory.trim())){setCategories([...categories,newCategory.trim()]);setNewCategory("")}}} className="inline-flex items-center gap-2 platform-btn text-sm font-semibold"><Plus size={15}/>Add</button></div>}</div>
+              <div className="mt-5"><div className="text-sm font-semibold">Tracking Categories</div><p className="mt-1 text-xs text-[var(--muted-foreground)]">Add or remove categories, then select Save Visibility Settings to apply your changes.</p><div className="mt-2 flex flex-wrap gap-2">{categories.map(t=><span key={t} className="inline-flex items-center gap-1 rounded-full bg-[var(--soft)] px-3 py-1.5 text-xs font-semibold text-[var(--green)]">{t}{canEdit&&<button aria-label={"Remove "+t} onClick={()=>setCategories(v=>v.filter(x=>x!==t))}>×</button>}</span>)}</div>{canEdit&&<div className="mt-3 flex gap-2"><input value={newCategory} onChange={e=>setNewCategory(e.target.value)} placeholder="Add category" className="platform-input text-sm"/><button onClick={()=>{if(newCategory.trim()&&!categories.includes(newCategory.trim())){setCategories([...categories,newCategory.trim()]);setNewCategory("")}}} className="inline-flex items-center gap-2 platform-btn text-sm font-semibold"><Plus size={15}/>Add</button></div>}</div>
               {canEdit&&<button disabled={busy} onClick={()=>void saveCompany()} className="mt-5 inline-flex items-center gap-2 platform-btn platform-btn-primary disabled:opacity-50"><Save size={16}/>Save Visibility Settings</button>}
               {message&&<p className="mt-3 text-xs text-[var(--muted-foreground)]">{message}</p>}{error&&<p className="mt-3 text-xs text-red-600">{error}</p>}
             </div>
@@ -143,10 +143,10 @@ export default function SettingsPage(){
         <section>
           <div className="mb-4 flex items-end gap-3 border-b border-[var(--line)] pb-3">
             <div className="platform-icon"><MapPin size={17}/></div>
-            <div><h2 className="text-xl font-semibold">Tracking Location</h2><p className="mt-1 text-sm text-[var(--muted-foreground)]">Choose one country or Global for this company's AI visibility tracking.</p></div>
+            <div><h2 className="text-xl font-semibold">Tracking Location</h2><p className="mt-1 text-sm text-[var(--muted-foreground)]">Choose one country or select Global as the location for this company’s visibility tracking.</p></div>
           </div>
           <div className="platform-card p-5 sm:p-6">
-            <p className="mb-3 text-sm text-[var(--muted-foreground)]">Only one tracking location can be selected at a time. Countries are listed alphabetically.</p>
+            <p className="mb-3 text-sm text-[var(--muted-foreground)]">Only one tracking location can be active at a time. Countries are listed in alphabetical order.</p>
             <div className="max-h-80 overflow-y-auto rounded-xl border border-[var(--line)] p-2">
               <label className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold hover:bg-[var(--soft)]">
                 <input type="radio" name="tracking-location" className="accent-[var(--green)]" checked={trackingLocations[0]==="GLOBAL"} disabled={!canEdit} onChange={()=>setTrackingLocations(["GLOBAL"])}/>
@@ -167,14 +167,14 @@ export default function SettingsPage(){
             <div className="platform-icon"><Eye size={17}/></div>
             <div>
               <h2 className="text-xl font-semibold">AI Answer Engine Connections</h2>
-              <p className="mt-1 text-sm text-[var(--muted-foreground)]">Configure the providers used for daily visibility collection.</p>
+              <p className="mt-1 text-sm text-[var(--muted-foreground)]">Set up the AI answer engine providers used to collect visibility data.</p>
             </div>
           </div>
 
           <div className="platform-card overflow-hidden">
             <div className="platform-card-header">
               <h3 className="text-lg font-semibold">LLM API Keys</h3>
-              <p className="mt-1 text-sm text-[var(--muted-foreground)]">Keys are never displayed after entry. Only the last four characters are shown.</p>
+              <p className="mt-1 text-sm text-[var(--muted-foreground)]">API keys are hidden after they are saved. Only the last four characters are displayed.</p>
             </div>
             <div className="p-5 sm:p-6">
               <div className="grid gap-4 lg:grid-cols-2">
@@ -215,14 +215,14 @@ export default function SettingsPage(){
             <div className="platform-icon"><Settings2 size={17}/></div>
             <div>
               <h2 className="text-xl font-semibold">Platform Settings</h2>
-              <p className="mt-1 text-sm text-[var(--muted-foreground)]">Control how the platform looks and feels while you work.</p>
+              <p className="mt-1 text-sm text-[var(--muted-foreground)]">Choose how the platform is displayed while you work.</p>
             </div>
           </div>
 
           <div className="platform-card overflow-hidden">
             <div className="platform-card-header">
               <h3 className="text-lg font-semibold">Appearance &amp; Preferences</h3>
-              <p className="mt-1 text-sm text-[var(--muted-foreground)]">Display preferences apply only to your current account.</p>
+              <p className="mt-1 text-sm text-[var(--muted-foreground)]">These display preferences apply only to your account.</p>
             </div>
             <div className="p-5 sm:p-6">
               <div className="grid gap-5 md:grid-cols-3">
@@ -255,12 +255,12 @@ export default function SettingsPage(){
         <section>
           <div className="mb-4 flex items-end gap-3 border-b border-[var(--line)] pb-3"><div className="platform-icon"><UserRound size={17}/></div><div><h2 className="text-xl font-semibold">Account Settings</h2><p className="mt-1 text-sm text-[var(--muted-foreground)]">Your personal account details and sign-in credentials.</p></div></div>
           <div className="platform-card overflow-hidden">
-            <div className="platform-card-header"><div className="flex items-start gap-3"><div className="platform-icon"><UserRound size={17}/></div><div><h3 className="text-lg font-semibold">Account</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Update your name, email address and password.</p></div></div></div>
+            <div className="platform-card-header"><div className="flex items-start gap-3"><div className="platform-icon"><UserRound size={17}/></div><div><h3 className="text-lg font-semibold">Account</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Update your personal account details and sign-in information.</p></div></div></div>
             <div className="grid gap-5 p-5 sm:p-6 lg:grid-cols-2">
-              <div><label className="text-sm font-semibold" htmlFor="account-name">Name</label><p className="mt-1 text-xs text-[var(--muted-foreground)]">The name shown across your workspace.</p><input id="account-name" value={accountName} onChange={e=>setAccountName(e.target.value)} disabled={accountSaving} className="mt-2 w-full platform-input" placeholder="Your Name"/></div>
-              <div><label className="text-sm font-semibold" htmlFor="account-email">Email</label><p className="mt-1 text-xs text-[var(--muted-foreground)]">Changing your email may require confirmation.</p><div className="relative mt-2"><Mail size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]"/><input id="account-email" type="email" value={accountEmail} onChange={e=>setAccountEmail(e.target.value)} disabled={accountSaving} className="w-full platform-input pl-10" placeholder="you@company.com"/></div></div>
-              <div><label className="text-sm font-semibold" htmlFor="account-password">New Password</label><p className="mt-1 text-xs text-[var(--muted-foreground)]">Leave blank to keep your current password. Minimum 8 characters.</p><input id="account-password" type="password" minLength={8} value={password} onChange={e=>setPassword(e.target.value)} disabled={accountSaving} className="mt-2 w-full platform-input" placeholder="New Password"/></div>
-              <div><label className="text-sm font-semibold" htmlFor="account-password-confirm">Confirm New Password</label><p className="mt-1 text-xs text-[var(--muted-foreground)]">Re-enter the new password when changing it.</p><input id="account-password-confirm" type="password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} disabled={accountSaving} className="mt-2 w-full platform-input" placeholder="Confirm New Password"/></div>
+              <div><label className="text-sm font-semibold" htmlFor="account-name">Name</label><p className="mt-1 text-xs text-[var(--muted-foreground)]">The name displayed in your workspace.</p><input id="account-name" value={accountName} onChange={e=>setAccountName(e.target.value)} disabled={accountSaving} className="mt-2 w-full platform-input" placeholder="Your Name"/></div>
+              <div><label className="text-sm font-semibold" htmlFor="account-email">Email</label><p className="mt-1 text-xs text-[var(--muted-foreground)]">You may need to confirm the change when you update your email address.</p><div className="relative mt-2"><Mail size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]"/><input id="account-email" type="email" value={accountEmail} onChange={e=>setAccountEmail(e.target.value)} disabled={accountSaving} className="w-full platform-input pl-10" placeholder="you@company.com"/></div></div>
+              <div><label className="text-sm font-semibold" htmlFor="account-password">New Password</label><p className="mt-1 text-xs text-[var(--muted-foreground)]">Leave this field blank to keep your current password. New passwords must contain at least 8 characters.</p><input id="account-password" type="password" minLength={8} value={password} onChange={e=>setPassword(e.target.value)} disabled={accountSaving} className="mt-2 w-full platform-input" placeholder="New Password"/></div>
+              <div><label className="text-sm font-semibold" htmlFor="account-password-confirm">Confirm New Password</label><p className="mt-1 text-xs text-[var(--muted-foreground)]">Enter the new password again to confirm it.</p><input id="account-password-confirm" type="password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} disabled={accountSaving} className="mt-2 w-full platform-input" placeholder="Confirm New Password"/></div>
               <div className="flex flex-wrap items-center gap-3 lg:col-span-2"><button type="button" onClick={()=>void saveAccount()} disabled={accountSaving} className="inline-flex items-center gap-2 platform-btn platform-btn-primary"><Check size={15}/>{accountSaving?"Saving…":"Save Account Details"}</button>{accountMessage&&<span className="text-xs text-[var(--muted-foreground)]">{accountMessage}</span>}{accountError&&<span className="text-xs text-red-600">{accountError}</span>}</div>
             </div>
           </div>
@@ -272,13 +272,13 @@ export default function SettingsPage(){
         {canEdit&&<section>
           <div className="mb-4 flex items-end gap-3 border-b border-red-300 pb-3">
             <div className="platform-icon text-red-600"><Trash2 size={17}/></div>
-            <div><h2 className="text-xl font-semibold">Danger Zone</h2><p className="mt-1 text-sm text-[var(--muted-foreground)]">Permanently remove this project and all of its associated data.</p></div>
+            <div><h2 className="text-xl font-semibold">Danger Zone</h2><p className="mt-1 text-sm text-[var(--muted-foreground)]">Permanently delete this project and all data associated with it.</p></div>
           </div>
           <div className="rounded-2xl border border-red-300 bg-[var(--card)] p-5 sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <h3 className="font-semibold text-red-700">Delete Project</h3>
-                <p className="mt-1 max-w-2xl text-sm text-[var(--muted-foreground)]">Permanently deletes tracking history, AI responses, citations, reports, competitors, prompts, API key configurations, project members and project files. This action cannot be undone.</p>
+                <p className="mt-1 max-w-2xl text-sm text-[var(--muted-foreground)]">Deleting this project permanently removes its tracking history, AI responses, citations, reports, competitors, prompts, API key configurations, project members and stored files. This action cannot be undone.</p>
                 <p className="mt-2 text-sm font-semibold">Company: <span className="font-bold">{company.company_name||"…"}</span></p>
               </div>
               <button type="button" onClick={()=>{setDeleteConfirmation("");setDeleteError("");setDeleteDialogOpen(true);}} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-red-300 bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700">
@@ -296,7 +296,7 @@ export default function SettingsPage(){
               </div>
               <button type="button" onClick={()=>setDeleteDialogOpen(false)} disabled={deleteBusy} aria-label="Close" className="rounded-lg p-1.5 text-[var(--muted-foreground)] hover:bg-[var(--soft)] disabled:opacity-50"><X size={18}/></button>
             </div>
-            <p id="delete-project-description" className="mt-5 text-sm text-[var(--foreground)]">All project data will be permanently deleted, including visibility records, AI responses, citations, prompts, competitors, reports, API keys and stored project files. All project members will lose access.</p>
+            <p id="delete-project-description" className="mt-5 text-sm text-[var(--foreground)]">All data associated with this project will be permanently deleted, including visibility records, AI responses, citations, prompts, competitors, reports, API keys and stored files. Project members will also lose access.</p>
             <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3">
               <p className="text-xs font-semibold uppercase tracking-wide text-red-800">Company name</p>
               <p className="mt-1 break-words text-base font-bold text-red-900">{company.company_name}</p>

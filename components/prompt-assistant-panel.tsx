@@ -139,7 +139,7 @@ export function PromptAssistantPanel({ projectId, categories, existingCount, onC
         <div>
           <p className="page-eyebrow flex items-center gap-1.5"><Sparkles size={13}/> AI prompt assistant</p>
           <h3 id="prompt-assistant-title" className="mt-1 text-xl font-semibold">Suggest prompts for this company</h3>
-          <p className="mt-1 text-sm text-[#66736c]">Generate 5 at a time, edit them, and add only the ones you want to track.</p>
+          <p className="mt-1 text-sm text-[#66736c]">Generate five suggested prompts at a time. Review and edit the suggestions, then add only the prompts you want to track.</p>
         </div>
         <button onClick={onClose} aria-label="Close AI prompt assistant" className="rounded-lg p-2 hover:bg-[var(--soft)]"><X size={20}/></button>
       </header>
@@ -159,8 +159,8 @@ export function PromptAssistantPanel({ projectId, categories, existingCount, onC
                   <p className="mt-2 text-sm leading-6">{profile.summary}</p>
                   {profile.offerings.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{profile.offerings.map((item) => <span key={item} className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-[var(--green)]">{item}</span>)}</div>}
                 </>
-              : <p className="mt-2 text-sm text-[#66736c]">No profile yet. Use Refresh profile to analyse the company.</p>}
-          {descriptionOnly && !profileLoading && <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">Built from the project description only. The website couldn&apos;t be read.</p>}
+              : <p className="mt-2 text-sm text-[#66736c]">No company profile is available yet. Select Refresh profile to analyse the company.</p>}
+          {descriptionOnly && !profileLoading && <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">This profile is based on the company information in the project settings. The website could not be accessed for analysis.</p>}
         </section>
 
         <section className="grid gap-3 sm:grid-cols-2">
@@ -178,8 +178,8 @@ export function PromptAssistantPanel({ projectId, categories, existingCount, onC
                   className={"rounded-lg px-3 py-1.5 text-sm font-semibold " + (mode === value ? "bg-[var(--green)] text-white" : "text-[#66736c]")}>{label}</button>)}
             </div>
             <p className="mt-2 text-xs leading-5 text-[#66736c]">{mode === "discovery"
-              ? "Questions buyers ask before they pick a company. These show whether AI recommends the company on its own."
-              : "Company prompts name the company and raise the score; use them to check how AI describes you."}</p>
+              ? "These questions reflect common queries people may ask before choosing a provider. They help assess whether AI answer engines recommend the company without being prompted with its name."
+              : "These prompts mention the company by name. They are useful for checking how AI answer engines describe the company, but they may increase its visibility score."}</p>
           </div>
         </section>
 
@@ -187,7 +187,7 @@ export function PromptAssistantPanel({ projectId, categories, existingCount, onC
           className="inline-flex w-full items-center justify-center gap-2 platform-btn platform-btn-primary disabled:opacity-50">
           {generating ? <><Loader2 size={16} className="animate-spin"/> Generating…</> : <><Sparkles size={16}/> Generate 5 prompts</>}
         </button>
-        {slots === 0 && <p className="text-center text-xs text-[#66736c]">The project already has {PROMPT_LIMIT} prompts.</p>}
+        {slots === 0 && <p className="text-center text-xs text-[#66736c]">The project currently has {PROMPT_LIMIT} prompts.</p>}
 
         {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
         {notice && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</div>}
@@ -214,7 +214,7 @@ export function PromptAssistantPanel({ projectId, categories, existingCount, onC
         <div className="text-sm">
           <span className="font-semibold">{Math.min(PROMPT_LIMIT, existingCount + selected.length)} / {PROMPT_LIMIT}</span>
           <span className="text-[#66736c]"> prompts after adding</span>
-          {overLimit && <p className="text-xs text-red-700">Only {slots} slot{slots === 1 ? "" : "s"} left. Untick {selected.length - slots}.</p>}
+          {overLimit && <p className="text-xs text-red-700">Only {slots} prompt slot{slots === 1 ? "" : "s"} remain. Deselect {selected.length - slots} to make room.</p>}
         </div>
         <button onClick={() => void save()} disabled={saving || !selected.length || overLimit}
           className="inline-flex items-center gap-2 platform-btn platform-btn-primary disabled:opacity-40">

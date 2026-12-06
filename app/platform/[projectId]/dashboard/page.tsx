@@ -311,7 +311,7 @@ export default function DashboardPage() {
         <section>
           <p className="page-eyebrow">Project Overview</p>
           <h2 className="page-title mt-1">Dashboard</h2>
-          <p className="page-description mt-2">This is your home base for seeing how often AI answer engines mention the company. Use the period buttons to choose how far back to look, then scan the cards for each category's latest rank and score. Scroll down for daily trend charts and the most cited pages. Use Run Tracking to collect fresh results, Export Raw Data to download the answers, and Refresh to reload the numbers.</p>
+          <p className="page-description mt-2">This page brings together the main results of your AI visibility tracking. Select a reporting period to review the latest visibility score and rank for each category, along with daily trends and the pages most frequently cited from your website. Use Run Tracking to collect new results, Export Raw Data to download the collected answers, or Refresh to reload the displayed data.</p>
         </section>
 
 
@@ -329,7 +329,7 @@ export default function DashboardPage() {
               <div>
                 <p className="page-eyebrow">{isSuperadmin ? "Tracking / Superadmin rerun" : "Tracking"}</p>
                 <h3 id="category-picker-title" className="mt-1 text-xl font-semibold tracking-tight">Select categories to run</h3>
-                <p className="mt-2 text-sm text-[var(--muted-foreground)]">Categories are processed one at a time. The next category starts only after the current category completes successfully.</p>
+                <p className="mt-2 text-sm text-[var(--muted-foreground)]">Categories are processed sequentially. A category starts only after the previous category has completed successfully.</p>
               </div>
               <button type="button" onClick={() => setShowCategoryPicker(false)} className="platform-btn" aria-label="Close category picker">Close</button>
             </div>
@@ -357,7 +357,7 @@ export default function DashboardPage() {
         </div>}
 
         {resumableBatch && canRunTracking && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-          <div><p className="font-semibold">An interrupted tracking batch can be resumed.</p><p className="mt-1">Completed categories will be skipped and remaining categories continue in saved order.</p></div>
+          <div><p className="font-semibold">An interrupted tracking batch can be resumed.</p><p className="mt-1">Categories that have already completed will be skipped. The remaining categories will continue in their saved order.</p></div>
           <button type="button" className="platform-btn platform-btn-primary" disabled={tracking || exporting} onClick={() => {
             setSelectedCategories([]);
             setTracking(true);
@@ -374,20 +374,20 @@ export default function DashboardPage() {
         {error && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
         {!loading && metrics.length === 0 && <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
           <p className="font-semibold">No results are available for the selected period and tracking location.</p>
-          <p className="mt-1">Run tracking at the selected location to collect data for this reporting period.</p>
+          <p className="mt-1">Run tracking for the selected location to collect results for this reporting period.</p>
         </div>}
 
 
         <section className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <div><p className="page-eyebrow">Latest Performance</p><h3 className="mt-1 text-xl font-semibold tracking-tight">Visibility Rank</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Each card shows one category's most recent rank against competitors, its visibility score, and how both have changed since the start of the selected period. The previous rank and score are the values from the first tracked day in that period. Rank 1 is the best position, and an up arrow always means an improvement. The Overall card combines all categories.</p></div>
+            <div><p className="page-eyebrow">Latest Performance</p><h3 className="mt-1 text-xl font-semibold tracking-tight">Visibility Rank</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Each card shows the latest visibility rank and score for a category, together with the change since the first tracked day in the selected period. Rank 1 represents the highest position. An upward arrow indicates an improvement. The Overall card combines results across all categories.</p></div>
             <div className="flex flex-wrap gap-2">{canRunTracking && <button onClick={openCategoryPicker} disabled={tracking || exporting || categories.filter((category) => category !== "Overall").length === 0} className="platform-btn platform-btn-primary disabled:opacity-50">{tracking ? <RefreshCw size={14} className="animate-spin" /> : <Play size={14} />}{tracking ? "Tracking…" : "Run Tracking"}</button>}<button onClick={exportRawResponses} disabled={exporting || tracking || loading} className="platform-btn disabled:opacity-50">{exporting ? <RefreshCw size={14} className="animate-spin" /> : <Download size={14} />}{exporting ? "Preparing Excel…" : "Export Raw Data"}</button><DownloadReportButton disabled={loading || tracking || exporting} build={async () => {
               const { buildDashboardReport } = await import("@/lib/page-reports");
               return buildDashboardReport({ projectName, locationLabel: trackingLocationLabel(trackingLocation), period, start: dateStart(period, customStart, customEnd), end: period === "Custom" ? customEnd : malaysiaDateString(), categories: cardCategories, metrics, citationsByCategory });
             }} /><button onClick={() => void load()} disabled={tracking || exporting} className="platform-btn"><RefreshCw size={14} /> Refresh</button></div>
           </div>
           {trackingMessage && <div className="mb-3 rounded-xl border border-[var(--line)] bg-white px-4 py-3 text-sm text-[var(--green)]">{trackingMessage}</div>}
-          {!loading && cardCategories.some((category) => rankDisplay(latestByCategory.get(category)).note) && <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">Some ranks are shown without a verified population (older runs without verified lineage) or have no eligible competitor observations. The rank shown is the same value plotted in the charts below; no denominator is invented.</div>}
+          {!loading && cardCategories.some((category) => rankDisplay(latestByCategory.get(category)).note) && <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">Some ranks may not have a verified population because they come from older runs without verified tracking history, or because no eligible competitor observations are available. The displayed rank matches the value shown in the charts; a population is not inferred when it cannot be verified.</div>}
           {loading ? <div className="flex gap-4 overflow-hidden pb-1">{cardCategories.map((category) => <div key={category} className="h-40 min-w-[235px] flex-1 animate-pulse rounded-2xl bg-[var(--card)]" />)}</div> :
             <div className="flex gap-4 overflow-x-auto pb-2">
               {cardCategories.map((category) => {
@@ -411,14 +411,14 @@ export default function DashboardPage() {
         </section>
 
         <section className="space-y-4">
-          <div><p className="page-eyebrow">Performance</p><h3 className="mt-1 text-xl font-semibold tracking-tight">Daily Trends</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">These charts follow each category day by day, with the score on the left and the rank on the right. Hover over a dot to see its exact value. If a date has no dot, nothing was tracked that day.</p></div>
+          <div><p className="page-eyebrow">Performance</p><h3 className="mt-1 text-xl font-semibold tracking-tight">Daily Trends</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">The charts show each category’s daily visibility score and rank. The score appears on the left axis and rank on the right. Hover over a data point to see its exact value. A date without a point indicates that no tracking result was recorded.</p></div>
           <div className="space-y-5">
-            {cardCategories.map((category) => <div key={category} className="grid min-w-0 gap-5 xl:grid-cols-2"><MetricChart data={chart(category, "visibility_score")} title={category + " Daily Visibility Score"} description="Shows how often the company appeared in AI answers for this category. Higher is better. Read it left to right, with the dates along the bottom and the percentage up the side." format="percent" dateRange={chartDateRange} tone={category === "Overall" ? "overall" : "default"} /><MetricChart data={chart(category, "visibility_rank")} title={category + " Daily Visibility Rank"} description="Shows where the company placed against competitors each day. Rank 1 sits at the top and is the best, so a line moving up means you are climbing." invert dateRange={chartDateRange} tone={category === "Overall" ? "overall" : "default"} /></div>)}
+            {cardCategories.map((category) => <div key={category} className="grid min-w-0 gap-5 xl:grid-cols-2"><MetricChart data={chart(category, "visibility_score")} title={category + " Daily Visibility Score"} description="The charts show the company’s daily visibility score for each category. A higher score means the company appeared in a larger share of valid AI responses. Dates are shown along the horizontal axis and the score is shown as a percentage." format="percent" dateRange={chartDateRange} tone={category === "Overall" ? "overall" : "default"} /><MetricChart data={chart(category, "visibility_rank")} title={category + " Daily Visibility Rank"} description="The charts show the company’s daily position relative to competitors. Rank 1 is the highest position. The rank axis is arranged so that better positions appear higher on the chart." invert dateRange={chartDateRange} tone={category === "Overall" ? "overall" : "default"} /></div>)}
           </div>
         </section>
 
         <section className="space-y-5">
-          <div><p className="page-eyebrow">Citations</p><h3 className="mt-1 text-xl font-semibold tracking-tight">Top Cited Company Pages</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">These are the pages from your own website that AI engines linked to most often, listed by category for the selected period. Use this to see which of your pages the engines trust and use as sources.</p></div>
+          <div><p className="page-eyebrow">Citations</p><h3 className="mt-1 text-xl font-semibold tracking-tight">Top Cited Company Pages</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">These are pages from your website that AI answer engines cited most often during the selected period, grouped by category. Use this information to identify which pages are most frequently used as sources in AI-generated answers.</p></div>
           {cardCategories.filter((category) => category !== "Overall").map((category) => {
             const rows = citationsByCategory[category] ?? [];
             return <div key={category} className="platform-card p-5 sm:p-6">

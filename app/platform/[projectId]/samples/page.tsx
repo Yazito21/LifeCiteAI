@@ -218,7 +218,7 @@ export default function SamplesPage() {
         <header>
           <p className="page-eyebrow">Testing Lab</p>
           <h1 className="page-title mt-1">Samples</h1>
-          <p className="page-description mt-2">Try out prompts here before they touch your real numbers. Pick up to 25 prompts and an answer engine, run the test, then look through the answers, cited pages and competitor mentions that come back. These are temporary runs. Results live only in this page's current session, are never saved to the database, and are left out of the Dashboard and Analytics, so download the Excel workbook before you leave or refresh the page.</p>
+          <p className="page-description mt-2">Test prompts without changing your project’s tracking results. Select up to 25 prompts and an AI answer engine, run the test, then review the responses, cited pages and competitor mentions. Sample runs are temporary: they are not saved to the database and are excluded from the Dashboard and Analytics. Export the Excel workbook before leaving or refreshing this page if you need to keep the results.</p>
         </header>
 
         {error && <div role="alert" className="sample-error rounded-xl px-4 py-3 text-sm">{error}</div>}
@@ -227,7 +227,7 @@ export default function SamplesPage() {
           <div className="border-b border-[var(--border)] p-5 sm:p-6">
             <div className="flex items-center gap-3">
               <span className="platform-icon"><FlaskConical size={18}/></span>
-              <div><h2 className="text-lg font-semibold">Configure sample run</h2><p className="mt-1 text-sm text-[var(--muted-foreground)]">Pick the prompts you want to test and the answer engine to test them on, then start the run. You can search prompts or filter them by category.</p></div>
+              <div><h2 className="text-lg font-semibold">Configure sample run</h2><p className="mt-1 text-sm text-[var(--muted-foreground)]">Choose the prompts and AI answer engine for the test. You can search for prompts or filter them by category.</p></div>
             </div>
           </div>
           <div className="grid gap-6 p-5 sm:p-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(300px,.7fr)]">
@@ -259,7 +259,7 @@ export default function SamplesPage() {
             <div className="space-y-5">
               <div>
                 <h3 className="font-semibold">AI answer engines</h3>
-                <p className="mt-1 text-sm text-[var(--muted-foreground)]">ChatGPT is available in this release. Other engines will be enabled as their runners are implemented.</p>
+                <p className="mt-1 text-sm text-[var(--muted-foreground)]">ChatGPT is available in this release. Other AI answer engines will become available when their integrations are implemented.</p>
                 <div className="mt-3 space-y-2">
                   {engines.map((engine) => {
                     const checked = selectedEngines.includes(engine.id);
@@ -273,21 +273,21 @@ export default function SamplesPage() {
               <div className="rounded-xl bg-[var(--soft)] p-4">
                 <div className="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Prompt requests</div>
                 <div className="mt-1 text-3xl font-semibold">{selected.length * selectedEngines.length}</div>
-                <p className="mt-1 text-xs text-[var(--muted-foreground)]">Each prompt-engine combination makes one answer request. Entity extraction adds separate analysis requests, so total API usage and charges may be higher.</p>
+                <p className="mt-1 text-xs text-[var(--muted-foreground)]">Each prompt and AI answer engine combination generates one response request. Entity extraction may generate additional analysis requests, so actual API usage and charges can be higher.</p>
               </div>
               <button onClick={runSample} disabled={running || loadingPrompts || !selected.length || !selectedEngines.length} className="inline-flex w-full items-center justify-center gap-2 platform-btn platform-btn-primary disabled:opacity-50">
                 {running ? <RefreshCw size={16} className="animate-spin"/> : <Play size={16}/>}
                 {running ? "Running sample…" : payload ? "Run again (replace current results)" : "Run sample"}
               </button>
-              <p className="text-xs text-[var(--muted-foreground)]">Maximum 25 prompts per run. Running again replaces the previous temporary result set.</p>
+              <p className="text-xs text-[var(--muted-foreground)]">A run can include up to 25 prompts. Starting another run replaces the previous temporary results.</p>
             </div>
           </div>
         </section>
 
         {payload && <section className="space-y-5">
-          {payload.summary.analysis_failures > 0 && <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">{payload.summary.analysis_failures} successful response(s) could not be analysed completely. Raw responses are still available, but review the extraction status and evidence before relying on entity-derived findings.</div>}
+          {payload.summary.analysis_failures > 0 && <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">Some successful responses could not be fully analysed. The raw answers are still available, but check the extraction status and supporting evidence before relying on findings based on extracted entities.</div>}
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <div><p className="page-eyebrow">Run {runNumber} · Results</p><h2 className="mt-1 text-xl font-semibold">Sample visibility results</h2><p className="mt-1 text-sm text-[var(--muted-foreground)]">The headline numbers from this test run, generated just now. Nothing here is saved to your platform analytics.</p></div>
+            <div><p className="page-eyebrow">Run {runNumber} · Results</p><h2 className="mt-1 text-xl font-semibold">Sample visibility results</h2><p className="mt-1 text-sm text-[var(--muted-foreground)]">These are the main results from the current sample run. They were generated for this test and are not saved to the platform’s analytics.</p></div>
             <button onClick={downloadExcel} className="inline-flex items-center justify-center gap-2 platform-btn platform-btn-primary"><Download size={16}/> Download Excel</button>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -297,7 +297,7 @@ export default function SamplesPage() {
             <div className="ops-kpi"><div className="ops-kpi-label">Failed</div><div className="ops-kpi-value">{payload.summary.failed}</div><div className="ops-kpi-meta">Failed prompt requests</div></div>
           </div>
           <div className="ops-card overflow-hidden sample-table-card">
-            <div className="p-5"><h3 className="font-semibold">Prompt-level results</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Responses and company mentions for this temporary run.</p>
+            <div className="p-5"><h3 className="font-semibold">Prompt-level results</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Responses and company mentions identified in this temporary sample run.</p>
               <div className="sample-table-tools mt-4">
                 <label className="sample-search"><Search size={16} aria-hidden="true"/><input value={resultSearch} onChange={(e) => { setResultSearch(e.target.value); setResultsExpanded(false); }} placeholder="Search results…" aria-label="Search prompt-level results"/></label>
                 <span className="text-xs text-[var(--muted-foreground)]">Showing {visibleResults.length} of {filteredResults.length} matching rows</span>
@@ -309,7 +309,7 @@ export default function SamplesPage() {
             {filteredResults.length > 10 && <div className="sample-table-footer"><button type="button" onClick={() => setResultsExpanded((value) => !value)} className="ops-filter-btn">{resultsExpanded ? "Show first 10" : "Show all " + filteredResults.length + " rows"}</button></div>}
           </div>
           <div className="ops-card overflow-hidden sample-table-card">
-            <div className="p-5"><h3 className="font-semibold">All pages cited</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Every distinct source page identified in the AI response's web-search citations, ranked by frequency across selected prompts. This includes company and non-company pages.</p></div>
+            <div className="p-5"><h3 className="font-semibold">All pages cited</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">All distinct source pages identified in the AI response’s web-search citations, ranked by how often they appear across the selected prompts. Both company and external pages are included.</p></div>
             {(() => {
               const pages = new Map<string, { url: string; title: string; domain: string; frequency: number; prompts: Set<string>; companyRelated: boolean }>();
               for (const c of payload.citations) {
@@ -337,7 +337,7 @@ export default function SamplesPage() {
             })()}
           </div>
           <div className="ops-card overflow-hidden sample-table-card">
-            <div className="p-5"><h3 className="font-semibold">Non-company citation domains</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Non-company domains found in annotated citation URLs. These are observations, not a verified direct-competitor list.</p>
+            <div className="p-5"><h3 className="font-semibold">Non-company citation domains</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">These are external domains found in the annotated citation URLs. They are observations only and have not been verified as direct competitors.</p>
               <div className="sample-table-tools mt-4">
                 <label className="sample-search"><Search size={16} aria-hidden="true"/><input value={competitorsSearch} onChange={(e) => { setCompetitorsSearch(e.target.value); setCompetitorsExpanded(false); }} placeholder="Search configured companies or websites…" aria-label="Search competitor domains"/></label>
                 <span className="text-xs text-[var(--muted-foreground)]">Showing {visibleCompetitors.length} of {filteredCompetitors.length} matching rows</span>

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export type ReportCompany = { name: string; logoUrl: string | null };
 
-/** One 16:9 report page: client mark and (for other companies) the Lifewood logo in the header, page number in the footer. */
+/** One 16:9 report page: company mark and (for other companies) the Lifewood logo in the header, page number in the footer. */
 export function ReportPage({ number, section, title, company, children, variant = "content" }: {
   number: number;
   section?: string;

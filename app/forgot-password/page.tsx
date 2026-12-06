@@ -29,7 +29,7 @@ export default function ForgotPasswordPage(){
       <div className="mb-8 text-center">
         <h1 className="flex justify-center"><img src="/lifeciteai-logo.png" alt="LifeCiteAI" className="lc-logo-3d h-auto w-[min(420px,82vw)]" /></h1>
         <h2 className="mt-5 text-2xl font-semibold tracking-tight text-white">Reset your password</h2>
-        <p className="mt-2 text-sm font-bold leading-6 text-white/90">Enter your registered email. Password recovery is handled by Supabase Auth.</p>
+        <p className="mt-2 text-sm font-bold leading-6 text-white/90">Enter your registered email address. If an account exists for that address, a password reset email will be sent.</p>
       </div>
       <div className="platform-card lc-card-3d p-7 sm:p-8">
         <Link href="/login" className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--primary)] hover:underline"><ArrowLeft size={16}/> Back to sign in</Link>

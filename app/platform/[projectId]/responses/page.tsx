@@ -216,12 +216,12 @@ export default function ResponsesPage() {
         <header>
           <p className="page-eyebrow">Tracking data</p>
           <h1 className="page-title mt-1">Responses</h1>
-          <p className="page-description mt-2">Read the actual answers the AI engines gave during tracking runs. Pick a date range, categories and engines in the filter box, then press Show responses. Use the search bar to find a prompt or a phrase, open any answer to read it in full, and press Export Excel to download what you see.</p>
+          <p className="page-description mt-2">View the actual answers returned by AI answer engines during tracking. Select a date range, categories and engines, then choose Show responses. Search for a prompt or phrase, open a result to read the complete answer, or export the displayed results to Excel.</p>
         </header>
 
 
         <section className="ops-card p-5 sm:p-6">
-          <h2 className="text-sm font-semibold">Filter responses</h2><p className="mb-4 mt-1 text-xs text-[var(--muted-foreground)]">Choose which dates, categories and engines to load, then press Show responses.</p>
+          <h2 className="text-sm font-semibold">Filter responses</h2><p className="mb-4 mt-1 text-xs text-[var(--muted-foreground)]">Select the dates, categories and AI answer engines to include, then choose Show responses to load the results.</p>
           <div className="grid gap-4 md:grid-cols-2">
             <label className="text-xs font-semibold text-[var(--muted-foreground)]">Start date
               <input type="date" value={fromDate} min={MIN_TRACKING_DATE} max={toDate || today} onChange={(e) => setFromDate(e.target.value)} className="platform-input mt-2 text-sm"/>
@@ -247,9 +247,9 @@ export default function ResponsesPage() {
         {error && <div role="alert" className="platform-notice-error rounded-xl px-4 py-3 text-sm">{error}</div>}
 
         <section className="ops-card overflow-hidden">
-          {searched && <div className="border-b border-[var(--border)] px-5 py-4"><h2 className="text-sm font-semibold">Results</h2><p className="mt-1 text-xs text-[var(--muted-foreground)]">Answers are grouped by prompt. Click a prompt to open it and read the answer from each engine.</p></div>}
+          {searched && <div className="border-b border-[var(--border)] px-5 py-4"><h2 className="text-sm font-semibold">Results</h2><p className="mt-1 text-xs text-[var(--muted-foreground)]">Responses are grouped by prompt. Select a prompt to view the answers returned by each AI answer engine.</p></div>}
           {loading ? <div className="space-y-3 p-5">{[0,1,2,3,4].map((n) => <div key={n} className="h-16 animate-pulse rounded-lg bg-[var(--soft)]"/>)}</div> :
-            !searched ? <div className="px-6 py-16 text-center"><FileText size={28} className="mx-auto text-[var(--muted-foreground)]"/><h2 className="mt-3 font-semibold">Choose filters to get started</h2><p className="mt-1 text-sm text-[var(--muted-foreground)]">Select a date range, categories, and AI engines to view responses.</p></div> : !visible.length ? <div className="px-6 py-16 text-center">
+            !searched ? <div className="px-6 py-16 text-center"><FileText size={28} className="mx-auto text-[var(--muted-foreground)]"/><h2 className="mt-3 font-semibold">Choose filters to get started</h2><p className="mt-1 text-sm text-[var(--muted-foreground)]">Select a date range, at least one category and at least one AI answer engine to display responses.</p></div> : !visible.length ? <div className="px-6 py-16 text-center">
               <FileText size={28} className="mx-auto text-[var(--muted-foreground)]"/>
               <h2 className="mt-3 font-semibold">No responses found</h2>
               <p className="mt-1 text-sm text-[var(--muted-foreground)]">Try another date range or filter. Responses are saved when a persistent tracking run completes.</p>

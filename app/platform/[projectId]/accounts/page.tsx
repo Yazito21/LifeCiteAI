@@ -121,7 +121,7 @@ export default function AccountsPage() {
           <p className="page-eyebrow">Accounts Management</p>
           <h2 className="page-title mt-1">{isSuperadmin ? "All platform accounts" : "Project users"}</h2>
           <p className="page-description mt-2">
-            {isSuperadmin ? "See everyone who has an account on the platform, what role each person has and which projects they can open. Use Refresh to reload the list, and the buttons in each row to edit or manage an account." : "See the people who can open the projects you manage and what role each of them has. Use Refresh to reload the list, and the buttons in each row to edit or manage an account."}
+            {isSuperadmin ? "View all platform accounts, their roles and the projects they can access. Use Refresh to reload the list, or use the actions in each row to manage an account." : "View the people who can access the projects you manage and the role assigned to each person. Use Refresh to reload the list, or use the actions in each row to manage an account."}
           </p>
         </div>
         <div className="flex gap-2">
@@ -138,7 +138,7 @@ export default function AccountsPage() {
       {error && <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
       <section className="mt-8 platform-card p-5">
-        <div className="mb-4"><h3 className="text-lg font-semibold">Accounts</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Each row is one person, with their email, role and assigned projects.</p><div className="mt-2 flex items-center gap-2 text-sm text-[var(--muted-foreground)]"><UsersRound size={16}/>{users.length} account{users.length === 1 ? "" : "s"}</div></div>
+        <div className="mb-4"><h3 className="text-lg font-semibold">Accounts</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Each row represents one account and shows its email address, role and assigned projects.</p><div className="mt-2 flex items-center gap-2 text-sm text-[var(--muted-foreground)]"><UsersRound size={16}/>{users.length} account{users.length === 1 ? "" : "s"}</div></div>
         <div className="overflow-x-auto">
           <table className="platform-table min-w-[1100px]">
             <thead><tr className="border-b border-[var(--line)] text-xs uppercase tracking-[0.12em] text-[#66736c]">
@@ -167,20 +167,20 @@ export default function AccountsPage() {
           </table>
         </div>
       </section>
-      <p className="mt-4 text-xs leading-5 text-[var(--muted-foreground)]">Passwords are stored and verified by Supabase Auth and cannot be retrieved as plaintext. Editors can set a new temporary password when editing an account.</p>
+      <p className="mt-4 text-xs leading-5 text-[var(--muted-foreground)]">Supabase Auth stores and verifies passwords, but does not allow them to be retrieved in plain text. Editors can assign a new temporary password when editing an account.</p>
 
       {open && <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4" onMouseDown={e => { if (e.currentTarget === e.target && !busy) { setOpen(false); setEditing(null); } }}>
         <div className="my-6 w-full max-w-2xl rounded-3xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-2xl sm:p-7">
-          <div className="flex items-start justify-between gap-4"><div><p className="page-eyebrow">{editing ? "Edit account" : "New account"}</p><h3 className="mt-1 text-2xl font-semibold">{editing ? editing.full_name : "Create user"}</h3><p className="mt-2 text-sm text-[var(--muted-foreground)]">Set account details and project access.</p></div><button disabled={busy} onClick={() => { setOpen(false); setEditing(null); }} className="rounded-lg p-2 hover:bg-[var(--accent)]"><X size={20}/></button></div>
+          <div className="flex items-start justify-between gap-4"><div><p className="page-eyebrow">{editing ? "Edit account" : "New account"}</p><h3 className="mt-1 text-2xl font-semibold">{editing ? editing.full_name : "Create user"}</h3><p className="mt-2 text-sm text-[var(--muted-foreground)]">Enter the account details and select the projects the user can access.</p></div><button disabled={busy} onClick={() => { setOpen(false); setEditing(null); }} className="rounded-lg p-2 hover:bg-[var(--accent)]"><X size={20}/></button></div>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <label className="text-sm font-semibold">Name<input value={form.name} onChange={e=>setForm(v=>({...v,name:e.target.value}))} className="mt-2 w-full platform-input"/></label>
             <label className="text-sm font-semibold">Email<input type="email" value={form.email} onChange={e=>setForm(v=>({...v,email:e.target.value}))} className="mt-2 w-full platform-input"/></label>
-            <label className="text-sm font-semibold sm:col-span-2">{editing ? "New temporary password (optional)" : "Temporary password"}<input type="password" autoComplete="new-password" value={form.password} onChange={e=>setForm(v=>({...v,password:e.target.value}))} placeholder={editing ? "Leave blank to keep current password" : "At least 8 characters"} className="mt-2 w-full platform-input"/><span className="mt-1 block text-xs font-normal text-[var(--muted-foreground)]">{editing ? "Entering a password resets it immediately." : "Use at least 8 characters."}</span></label>
+            <label className="text-sm font-semibold sm:col-span-2">{editing ? "New temporary password (optional)" : "Temporary password"}<input type="password" autoComplete="new-password" value={form.password} onChange={e=>setForm(v=>({...v,password:e.target.value}))} placeholder={editing ? "Leave blank to keep current password" : "At least 8 characters"} className="mt-2 w-full platform-input"/><span className="mt-1 block text-xs font-normal text-[var(--muted-foreground)]">{editing ? "Entering a temporary password changes the account password immediately." : "Use at least 8 characters."}</span></label>
             <label className="text-sm font-semibold sm:col-span-2">Role<select value={form.role} onChange={e=>setForm(v=>({...v,role:e.target.value as Role}))} className="mt-2 w-full platform-input">
               {isSuperadmin && <option value="superadmin">Superadmin</option>}<option value="admin">Admin</option><option value="viewer">Viewer</option>
             </select></label>
           </div>
-          <div className="mt-5"><p className="text-sm font-semibold">Projects assigned</p><p className="mt-1 text-xs text-[var(--muted-foreground)]">Only projects you are allowed to manage are listed.</p>
+          <div className="mt-5"><p className="text-sm font-semibold">Projects assigned</p><p className="mt-1 text-xs text-[var(--muted-foreground)]">Only projects you have permission to manage are available for assignment.</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">{visibleProjects.map(p=><label key={p.id} className="flex items-center gap-2 rounded-xl border border-[var(--line)] p-3 text-sm"><input type="checkbox" checked={form.project_ids.includes(p.id)} onChange={e=>setForm(v=>({...v,project_ids:e.target.checked?[...v.project_ids,p.id]:v.project_ids.filter(id=>id!==p.id)}))}/>{p.name}</label>)}</div>
             {visibleProjects.length === 0 && <p className="mt-2 text-sm text-[var(--muted-foreground)]">No assignable projects are available.</p>}
           </div>

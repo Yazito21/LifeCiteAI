@@ -20,7 +20,7 @@ function Progress({ step }: { step: string | null }) {
   const current = Math.max(0, STEP_ORDER.indexOf((step ?? "crawling") as (typeof STEP_ORDER)[number]));
   return <section className="platform-card mt-6 max-w-xl p-6">
     <h3 className="text-lg font-semibold">Generating the report</h3>
-    <p className="mt-1 text-sm text-[var(--muted-foreground)]">This usually takes one to two minutes. You can leave this page and come back.</p>
+    <p className="mt-1 text-sm text-[var(--muted-foreground)]">Report generation usually takes one to two minutes. You can leave this page and return later to view the result.</p>
     <ol className="mt-5 space-y-3">{STEP_ORDER.map((key, i) => <li key={key} className="flex items-center gap-3 text-sm">
       {i < current ? <Check size={16} className="text-emerald-700" aria-label="Done" />
         : i === current ? <Loader2 size={16} className="animate-spin text-[var(--primary)]" aria-label="In progress" />
@@ -113,15 +113,15 @@ export default function ReportPage() {
     {!row && !error && <p className="mt-6 text-sm text-[var(--muted-foreground)]">Loading…</p>}
     {row && (status === "queued" || status === "running") && <Progress step={row.step} />}
     {row && status === "failed" && <section className="platform-card mt-6 max-w-xl p-6">
-      <h3 className="text-lg font-semibold">The report could not be generated</h3>
-      <p className="mt-2 text-sm text-[var(--muted-foreground)]">{row.status === "failed" ? (row.error ?? "Something went wrong.") : "The report stopped making progress."}</p>
+      <h3 className="text-lg font-semibold">The report could not be generated.</h3>
+      <p className="mt-2 text-sm text-[var(--muted-foreground)]">{row.status === "failed" ? (row.error ?? "Something went wrong.") : "The report generation process has stopped making progress. Try generating the report again."}</p>
       {canEdit && <button type="button" onClick={retry} disabled={Boolean(retrying)} className="platform-btn platform-btn-primary mt-4">
         {retrying ? <><Loader2 size={16} className="animate-spin" /> {retrying}</> : <><RotateCcw size={16} /> Retry</>}
       </button>}
     </section>}
     {view && <>
-      {canEdit && <p className="report-toolbar mt-4 text-xs text-[var(--muted-foreground)]">Click the pencil next to any text, domain authority or target to edit it before downloading. Edits are saved for everyone.</p>}
-      {view.narrative?.fallback && <div className="report-toolbar mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">This report lists the measured findings without AI-written text. {view.audit.notices.join(" ")}</div>}
+      {canEdit && <p className="report-toolbar mt-4 text-xs text-[var(--muted-foreground)]">Select the pencil icon beside any text, domain authority value or target to edit it before downloading. Saved changes are visible to everyone with access to this report.</p>}
+      {view.narrative?.fallback && <div className="report-toolbar mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">This report presents measured findings and does not include AI-generated narrative text. {view.audit.notices.join(" ")}</div>}
       <div className="report-document mt-6">
         <CoverPage view={view} />
         <ExecutiveSummaryPage view={view} />

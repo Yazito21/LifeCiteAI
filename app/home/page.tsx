@@ -71,7 +71,7 @@ export default function ProjectsPage(){
       <header className="flex flex-col gap-5 border-b border-[var(--line)] pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="page-title">Home</h2>
-          <p className="page-description mt-2">Your portfolio of company projects in one place. Review the latest AI visibility score and ranking for each company, then open a project for detailed analytics, citations, competitor benchmarks and reporting.</p>
+          <p className="page-description mt-2">Your company projects in one place. Review each project’s latest AI visibility score and rank, then open a workspace for detailed analytics, citations, competitor comparisons and reports.</p>
         </div>
         <div className="flex flex-col gap-2 sm:items-end">
           <button onClick={signOut} className="platform-btn sm:hidden"><LogOut size={16}/> Log out</button>
@@ -80,7 +80,7 @@ export default function ProjectsPage(){
 
       {error&&<div className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">{error}</div>}
       {loading?<div className="mt-8 flex min-h-40 items-center justify-center rounded-3xl border border-[var(--line)] bg-[var(--card)] text-sm text-[var(--muted-foreground)]">Loading workspaces…</div>:
-      projects.length===0?<div className="mt-8 rounded-3xl border border-dashed border-[var(--line)] bg-[var(--card)] p-12 text-center"><FolderKanban className="mx-auto text-[var(--primary)]" size={38}/><h3 className="mt-4 text-xl font-semibold">No projects available</h3><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--muted-foreground)]">{role==="superadmin"?"Create the first company project to begin tracking AI visibility.":"No projects have been assigned to your account yet."}</p>{canCreate&&<button onClick={()=>router.push("/project-setup")} className="platform-btn platform-btn-primary mt-5"><Plus size={16}/> Create project</button>}</div>:
+      projects.length===0?<div className="mt-8 rounded-3xl border border-dashed border-[var(--line)] bg-[var(--card)] p-12 text-center"><FolderKanban className="mx-auto text-[var(--primary)]" size={38}/><h3 className="mt-4 text-xl font-semibold">No projects available</h3><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--muted-foreground)]">{role==="superadmin"?"Create the first company project to begin tracking AI visibility.":"No projects have been assigned to your account yet. Ask a project administrator to grant you access."}</p>{canCreate&&<button onClick={()=>router.push("/project-setup")} className="platform-btn platform-btn-primary mt-5"><Plus size={16}/> Create project</button>}</div>:
       <>
         <section className="mt-8">
           <div className="flex items-end justify-between gap-4">

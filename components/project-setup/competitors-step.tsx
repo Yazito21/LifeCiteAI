@@ -60,9 +60,9 @@ export function CompetitorsStep({ draft, update, onPending }: EntryStepProps) {
 
   const field = (key: keyof typeof emptyForm) => (event: { target: { value: string } }) => setForm({ ...form, [key]: event.target.value });
 
-  return <StepCard title="Competitors" description="The companies yours is compared against in each category. Ranks only mean something once competitors are listed, but you can also skip this and add them later.">
+  return <StepCard title="Competitors" description="These are the companies used as benchmarks in each category. Adding competitors makes the rankings more informative. You can also skip this step and add them later.">
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--soft)] p-4">
-      <p className="text-sm">Adding many? Fill in the Excel template and upload it.</p>
+      <p className="text-sm">Complete the Excel template and upload it to add multiple competitors at once.</p>
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => downloadCompetitorTemplate(names)} className="platform-btn"><Download size={15}/> Template</button>
         <UploadButton onFile={(file) => void upload(file)}/>

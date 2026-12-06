@@ -169,7 +169,7 @@ export default function ManageCompetitorsPage() {
 
   return <ProjectShell><div className="ops-page">
     <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-      <div><p className="page-eyebrow">Competitors</p><h2 className="page-title mt-1">Competitor library</h2><p className="page-description mt-2">These are the companies the company is compared against in each category. Search or filter to find a competitor, and tick the boxes to pick several at once. If you have edit access, you can add, edit, remove or bulk upload competitors, up to 99 in each category.</p></div>
+      <div><p className="page-eyebrow">Competitors</p><h2 className="page-title mt-1">Competitor library</h2><p className="page-description mt-2">Manage the companies used for comparison in each tracking category. Search or filter the list, then select individual competitors or several at once. Users with editing permissions can add, update, remove or bulk upload competitors. A maximum of 99 competitors is allowed in each category.</p></div>
       {canEdit && <div className="flex flex-wrap gap-2">
         <button onClick={() => downloadCompetitorTemplate(categories)} disabled={!categories.length} className="inline-flex items-center gap-2 platform-btn px-4 py-3 text-sm font-semibold disabled:opacity-40"><Download size={16}/> Template</button>
         <button onClick={() => downloadCompetitors(categories, listed)} disabled={!listed.length} className="inline-flex items-center gap-2 platform-btn px-4 py-3 text-sm font-semibold disabled:opacity-40"><Save size={16}/> Export</button>
@@ -187,7 +187,7 @@ export default function ManageCompetitorsPage() {
       <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div>
           <h3 className="text-lg font-semibold">All competitors <span className="ml-2 rounded-full bg-[var(--soft)] px-2.5 py-1 text-sm font-semibold text-[var(--green)]">{listed.length}</span></h3>
-          <p className="mt-1 text-sm text-[var(--muted-foreground)]">{`One row for each competitor in each category. Showing ${visible.length} of ${filtered.length}.`}</p>
+          <p className="mt-1 text-sm text-[var(--muted-foreground)]">{`Each row represents a competitor in a category. The count shows ${visible.length} of ${filtered.length} entries.`}</p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
           <label className="flex items-center gap-2 platform-input">
@@ -246,7 +246,7 @@ export default function ManageCompetitorsPage() {
     {open && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-5" role="presentation">
       <div role="dialog" aria-modal="true" aria-labelledby="competitor-dialog-title" className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-[var(--line)] bg-[var(--card)] p-7 shadow-xl">
         <div className="flex items-center justify-between"><h3 id="competitor-dialog-title" className="text-2xl font-semibold">{editing ? "Edit competitor" : "Add competitor"}</h3><button onClick={closeDialog} aria-label="Close competitor dialog"><X/></button></div>
-        {editing && <p className="mt-2 text-sm text-[var(--muted-foreground)]">Changes to the name, websites and aliases apply in every category this competitor belongs to.</p>}
+        {editing && <p className="mt-2 text-sm text-[var(--muted-foreground)]">Changes to a competitor’s name, websites or aliases apply across every category in which that competitor is registered.</p>}
         {error && <div role="alert" className="mt-4 rounded-xl border platform-notice-error px-4 py-3 text-sm">{error}</div>}
         <label className="mt-5 block text-sm font-semibold">Company name<input value={form.company} onChange={(event) => setForm({ ...form, company: event.target.value })} className="mt-2 w-full platform-input"/></label>
         <label className="mt-4 block text-sm font-semibold">Category<select value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })} className="mt-2 w-full platform-input">{categories.map((value) => <option key={value} value={value}>{value}</option>)}</select></label>

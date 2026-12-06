@@ -44,7 +44,7 @@ export function PromptsStep({ draft, update, onPending }: EntryStepProps) {
     update((current) => ({ ...current, prompts: current.prompts.map((item) => item.id === id ? { ...item, ...patch } : item) }));
   }
 
-  return <StepCard title="Tracking prompts" description="The questions asked to the AI answer engines to see whether the company shows up. Add at least 5 for each category, up to 50 in total.">
+  return <StepCard title="Tracking prompts" description="These are the questions sent to AI answer engines to measure whether the company is mentioned. Add at least 5 prompts per category, with a maximum of 50 prompts across the project.">
     <div className="flex flex-wrap items-center gap-2">
       {counts.map((item) => {
         const done = item.count >= MIN_PROMPTS_PER_CATEGORY;
@@ -56,7 +56,7 @@ export function PromptsStep({ draft, update, onPending }: EntryStepProps) {
       <span className="ml-auto text-sm font-semibold">{`Total ${draft.prompts.length} / ${PROMPT_LIMIT}`}</span>
     </div>
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--soft)] p-4">
-      <p className="text-sm">Adding many? Fill in the Excel template and upload it.</p>
+      <p className="text-sm">Complete the Excel template and upload it to add multiple prompts at once.</p>
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => downloadPromptTemplate(names, draft.prompts.length)} className="platform-btn"><Download size={15}/> Template</button>
         <UploadButton onFile={(file) => void upload(file)}/>
@@ -73,7 +73,7 @@ export function PromptsStep({ draft, update, onPending }: EntryStepProps) {
       <label className="block text-sm font-semibold md:col-span-2">Prompt
         <textarea rows={2} value={form.prompt} onChange={(event) => setForm({ ...form, prompt: event.target.value })} placeholder="e.g. Which companies offer medical billing software in Malaysia?"
           onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); save(); } }} className="platform-input mt-2 resize-y"/>
-        <span className="mt-1 block text-xs font-normal text-[var(--muted-foreground)]">Press Enter to add.</span>
+        <span className="mt-1 block text-xs font-normal text-[var(--muted-foreground)]">Press Enter to add this prompt to the list.</span>
       </label>
       <div className="flex justify-end md:col-span-2"><button disabled={full} className="platform-btn platform-btn-primary disabled:opacity-40"><Plus size={15}/> Add prompt</button></div>
     </form>
