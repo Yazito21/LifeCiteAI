@@ -13,7 +13,7 @@ export const dynamicParams = false;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const page = pageBySlug((await params).slug);
-  return { title: page ? page.title.en + " | User guide | LifeCiteAI" : "User guide | LifeCiteAI" };
+  return { title: page ? page.title.en + " | User guide | LifeCiteAI" : "User guide | LifeCiteAI", robots: { index: false, follow: false } };
 }
 
 export default async function UserGuidePage({ params }: { params: Params }) {

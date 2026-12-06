@@ -1,12 +1,34 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase";
 import { ArrowLeft, ArrowRight, BookOpen, Clock } from "lucide-react";
 import { LanguageToggle, ThemeToggle } from "@/components/language-provider";
 import { guidePages, pageBySlug } from "@/lib/user-guide";
 import { Blocks, useText } from "./blocks";
 
+/** The guide is only for signed-in users: nothing is rendered until a session is confirmed, otherwise the visitor is sent to /login. */
 export function GuideView({ slug }: { slug: string }) {
+  const router = useRouter();
+  const [signedIn, setSignedIn] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (!active) return;
+      if (user) setSignedIn(true);
+      else router.replace("/login");
+    });
+    return () => { active = false; };
+  }, [router]);
+
+  if (!signedIn) return <div className="min-h-screen bg-[var(--background)]" aria-busy="true" />;
+  return <GuideContent slug={slug} />;
+}
+
+function GuideContent({ slug }: { slug: string }) {
   const text = useText();
   const index = guidePages.findIndex((page) => page.slug === slug);
   const page = guidePages[index];
