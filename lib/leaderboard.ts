@@ -1,5 +1,5 @@
 // Leaderboard loading and ranking, shared by the Leaderboards page and the audit report.
-// Moved from app/platform/[projectId]/competitors/page.tsx without behaviour changes.
+// Moved from app/project/[projectId]/competitors/page.tsx without behaviour changes.
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type DirectCompetitor = {
