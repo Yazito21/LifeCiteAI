@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import * as XLSX from "xlsx";
 import { ProjectShell } from "@/components/project-shell";
 import { supabase } from "@/lib/supabase";
+import { providers } from "@/lib/llm-providers";
 
 type Prompt = { id: string; prompt_number: number; prompt: string; category: string; language: string; active: boolean };
 type SampleResult = {
@@ -31,13 +32,7 @@ type SamplePayload = {
   project: { company_name: string };
 };
 
-const engines = [
-  { id: "chatgpt", label: "ChatGPT", ready: true },
-  { id: "gemini", label: "Gemini", ready: false },
-  { id: "perplexity", label: "Perplexity", ready: false },
-  { id: "google_ai_overview", label: "Google AI Overview", ready: false },
-  { id: "claude", label: "Claude", ready: false },
-];
+const engines = providers.map(([id, label]) => ({ id, label, ready: true }));
 
 /** The edge function labels competitors as "name \u2014 host"; show "name (host)" instead. */
 function cleanCompetitor<T extends { domain: string }>(c: T): T {
@@ -101,9 +96,9 @@ export default function SamplesPage() {
   function togglePrompt(id: string) {
     setSelected((current) => current.includes(id) ? current.filter((x) => x !== id) : current.length >= 25 ? current : [...current, id]);
   }
+  // A sample run uses one answer engine; picking another replaces the selection.
   function toggleEngine(id: string) {
-    if (!engines.find((e) => e.id === id)?.ready) return;
-    setSelectedEngines((current) => current.includes(id) ? current.filter((x) => x !== id) : [...current, id]);
+    setSelectedEngines([id]);
   }
 
   async function runSample() {
@@ -259,7 +254,7 @@ export default function SamplesPage() {
             <div className="space-y-5">
               <div>
                 <h3 className="font-semibold">AI answer engines</h3>
-                <p className="mt-1 text-sm text-[var(--muted-foreground)]">ChatGPT is available in this release. Other AI answer engines will become available when their integrations are implemented.</p>
+                <p className="mt-1 text-sm text-[var(--muted-foreground)]">Choose one AI answer engine for each sample run. Its API key must be set in Settings, and a ChatGPT key is also needed to read the companies named in each answer.</p>
                 <div className="mt-3 space-y-2">
                   {engines.map((engine) => {
                     const checked = selectedEngines.includes(engine.id);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { providers } from "@/lib/llm-providers";
 import { CalendarDays, ExternalLink, RefreshCw, Play, Download } from "lucide-react";
 import { useParams } from "next/navigation";
 import { ProjectShell } from "@/components/project-shell";
@@ -48,6 +49,7 @@ export default function DashboardPage() {
   const [showCategoryPicker, setShowCategoryPicker] = useState(false);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [resumableBatch, setResumableBatch] = useState<any | null>(null);
+  const [engine, setEngine] = useState("chatgpt");
 
   async function load() {
     setLoading(true); setError("");
@@ -120,12 +122,14 @@ export default function DashboardPage() {
     setTracking(true); setShowCategoryPicker(false); setTrackingMessage(""); setError("");
     const outcomes: Array<{ category: string; status: string; completed: number; total: number; message?: string }> = [];
     let batchId: string | undefined = resumableBatch?.id;
+    // A resumed batch keeps the engine it started with.
+    const batchEngine: string = resumableBatch?.provider ?? engine;
     try {
       if (!batchId) {
         const { data: authData } = await supabase.auth.getUser();
         const { data: batch, error: batchError } = await supabase.from("tracking_batches").insert({
           project_id: projectId, requested_by: authData.user?.id, status: "running",
-          category_order: requestedCategories, started_at: new Date().toISOString(),
+          category_order: requestedCategories, provider: batchEngine, started_at: new Date().toISOString(),
         }).select("*").single();
         if (batchError || !batch) throw new Error(batchError?.message || "Unable to create tracking batch.");
         batchId = batch.id;
@@ -158,7 +162,7 @@ export default function DashboardPage() {
           body: {
             mode: "persistent",
             project_id: projectId,
-            providers: ["chatgpt"],
+            providers: [batchEngine],
             category,
             ...(!isSuperadmin && batchId ? { tracking_batch_id: batchId } : {}),
           },
@@ -333,6 +337,12 @@ export default function DashboardPage() {
               </div>
               <button type="button" onClick={() => setShowCategoryPicker(false)} className="platform-btn" aria-label="Close category picker">Close</button>
             </div>
+            <label className="mt-5 block text-xs font-semibold">AI answer engine
+              <select value={engine} onChange={(event) => setEngine(event.target.value)} className="platform-input mt-1 w-full text-sm">
+                {providers.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+              </select>
+              <span className="mt-1 block text-xs font-normal text-[var(--muted-foreground)]">Each run collects results from one engine. Its API key must be set in Settings, and a ChatGPT key is also needed to read the companies named in each answer.</span>
+            </label>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
               <p className="text-sm font-semibold">{selectedCategories.length} of {categories.filter((category) => category !== "Overall").length} selected</p>
               <div className="flex gap-2">

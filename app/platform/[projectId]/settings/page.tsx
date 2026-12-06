@@ -167,7 +167,7 @@ export default function SettingsPage(){
             <div className="platform-icon"><Eye size={17}/></div>
             <div>
               <h2 className="text-xl font-semibold">AI Answer Engine Connections</h2>
-              <p className="mt-1 text-sm text-[var(--muted-foreground)]">Set up the AI answer engine providers used to collect visibility data.</p>
+              <p className="mt-1 text-sm text-[var(--muted-foreground)]">Set up the AI answer engines used to collect visibility data. Each tracking run uses one engine. A ChatGPT key is always needed, because it also reads the companies named in each answer.</p>
             </div>
           </div>
 

@@ -29,8 +29,8 @@ type ResponseRow = {
 
 const PAGE_SIZE = 50;
 const providerLabels: Record<string, string> = {
-  chatgpt: "ChatGPT", gemini: "Gemini", perplexity: "Perplexity",
-  google_ai_overview: "Google AI Overview", claude: "Claude",
+  chatgpt: "ChatGPT", gemini: "Gemini", perplexity: "Perplexity", claude: "Claude",
+  deepseek: "DeepSeek", doubao: "Doubao", kimi: "Kimi", qwen: "Qwen",
 };
 
 function dateValue(date: Date) {

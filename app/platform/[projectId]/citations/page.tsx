@@ -17,8 +17,8 @@ type CitationDetailResponse = {id:string;prompt_id:string|null;llm_provider:stri
 function canonicalUrl(value:string){try{const u=new URL(value);u.hash="";u.hostname=u.hostname.replace(/^www\./,"").toLowerCase();u.protocol="https:";for(const k of [...u.searchParams.keys()])if(k.toLowerCase().startsWith("utm_")||["gclid","fbclid","dclid","ref","source","campaign"].includes(k.toLowerCase()))u.searchParams.delete(k);u.searchParams.sort();return u.toString().replace(/\/$/,"")}catch{return value}}
 function extractCitationUrls(row:CitationDetailResponse){const urls:string[]=[];const raw=row.raw_response;if(raw&&typeof raw==="object"){const output=raw.output;if(Array.isArray(output))for(const item of output)for(const content of item?.content??[])for(const ann of content?.annotations??[])if(ann?.type==="url_citation"&&typeof ann.url==="string")urls.push(ann.url);const walk=(v:any)=>{if(!v||typeof v!=="object")return;if(Array.isArray(v)){v.forEach(walk);return}for(const [k,val] of Object.entries(v)){if((k==="url"||k==="uri")&&typeof val==="string"&&/^https?:\/\//i.test(val))urls.push(val);else walk(val)}};walk(raw)}const text=row.response_text||"";for(const match of text.matchAll(/https?:\/\/[^\s<>"')\]]+/g))urls.push(match[0].replace(/[.,;:!?]+$/,""));return [...new Set(urls.map(canonicalUrl))]}
 
-const LLMS = ["chatgpt", "gemini", "perplexity", "google_ai_overview", "claude"];
-const labels: Record<string, string> = { chatgpt: "ChatGPT", gemini: "Gemini", perplexity: "Perplexity", google_ai_overview: "Google AI Overview", claude: "Claude" };
+const LLMS = ["chatgpt", "gemini", "perplexity", "claude", "deepseek", "doubao", "kimi", "qwen"];
+const labels: Record<string, string> = { chatgpt: "ChatGPT", gemini: "Gemini", perplexity: "Perplexity", claude: "Claude", deepseek: "DeepSeek", doubao: "Doubao", kimi: "Kimi", qwen: "Qwen" };
 
 function CitationTable({ title, description, data, onSelect }: { title: string; description: string; data: AggregatedRow[]; onSelect:(row:AggregatedRow)=>void }) {
   const [query, setQuery] = useState("");

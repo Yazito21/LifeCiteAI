@@ -21,10 +21,10 @@ type RankedCompany = CompanyMetric & {
   previousVisibility: number | null;
   previousCitations: number | null;
 };
-const LLMS = ["chatgpt", "gemini", "perplexity", "google_ai_overview", "claude"];
+const LLMS = ["chatgpt", "gemini", "perplexity", "claude", "deepseek", "doubao", "kimi", "qwen"];
 const labels: Record<string, string> = {
-  chatgpt: "ChatGPT", gemini: "Gemini", perplexity: "Perplexity",
-  google_ai_overview: "Google AI Overview", claude: "Claude",
+  chatgpt: "ChatGPT", gemini: "Gemini", perplexity: "Perplexity", claude: "Claude",
+  deepseek: "DeepSeek", doubao: "Doubao", kimi: "Kimi", qwen: "Qwen",
 };
 
 function getPeriodStart(period: string, customStart: string, customEnd: string) { return reportingDateRange(period, customStart, customEnd).start; }
