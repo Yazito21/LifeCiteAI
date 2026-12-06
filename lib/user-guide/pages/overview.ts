@@ -28,6 +28,11 @@ export const overview: GuidePage = {
       en: "Every figure on the platform is the end product of four stages. Understanding them in order is the quickest way to understand why a number looks the way it does.",
       zh: "平台上的每一项数据都是四个阶段的最终产物。按顺序理解这四个阶段，是弄清某个数字为何如此的最快途径。",
     } },
+
+    { t: "figure", id: "pipeline", caption: {
+      en: "The four stages that turn a prompt into a decision.",
+      zh: "把一条提示词变成决策的四个阶段。",
+    } },
     { t: "pipeline", steps: [
       { title: { en: "Collect", zh: "收集" }, href: "/user-guide/data-collection", text: {
         en: "Prompts are sent to an AI answer engine, with web search switched on, for a chosen location. Each complete answer is stored.",
@@ -64,13 +69,13 @@ export const overview: GuidePage = {
       [{ en: "Anyone meeting a term for the first time", zh: "初次遇到某个术语的任何人" }, { en: "The [Glossary](/user-guide/glossary)", zh: "[术语表](/user-guide/glossary)" }],
     ] },
     { t: "cards", items: [
-      { title: { en: "Getting started", zh: "快速入门" }, text: { en: "Roles, the Home page, creating a project and a map of the workspace.", zh: "角色、首页、创建项目，以及工作区导览。" }, href: "/user-guide/getting-started" },
-      { title: { en: "Data collection", zh: "数据收集" }, text: { en: "How prompts become stored AI answers.", zh: "提示词如何变成被保存的 AI 回答。" }, href: "/user-guide/data-collection" },
-      { title: { en: "Data processing", zh: "数据处理" }, text: { en: "How mentions and citations are extracted.", zh: "如何提取提及与引用。" }, href: "/user-guide/data-processing" },
-      { title: { en: "Data analysis", zh: "数据分析" }, text: { en: "Every formula, with worked examples.", zh: "每一个公式，附计算示例。" }, href: "/user-guide/data-analysis" },
-      { title: { en: "Using the workspace", zh: "使用工作区" }, text: { en: "A page-by-page tour of every tab.", zh: "逐页介绍每一个标签页。" }, href: "/user-guide/using-the-workspace" },
-      { title: { en: "Reports and audits", zh: "报告与审计" }, text: { en: "The monthly report and the website audit score.", zh: "月度报告与网站审计得分。" }, href: "/user-guide/reports-and-audits" },
-      { title: { en: "Interpreting results", zh: "解读结果" }, text: { en: "How to read the numbers and what to do next.", zh: "如何读懂数据，以及下一步怎么做。" }, href: "/user-guide/interpreting-results" },
+      { title: { en: "Getting Started", zh: "快速入门" }, text: { en: "Roles, the Home page, creating a project and a map of the workspace.", zh: "角色、首页、创建项目，以及工作区导览。" }, href: "/user-guide/getting-started" },
+      { title: { en: "Data Collection", zh: "数据收集" }, text: { en: "How prompts become stored AI answers.", zh: "提示词如何变成被保存的 AI 回答。" }, href: "/user-guide/data-collection" },
+      { title: { en: "Data Processing", zh: "数据处理" }, text: { en: "How mentions and citations are extracted.", zh: "如何提取提及与引用。" }, href: "/user-guide/data-processing" },
+      { title: { en: "Data Analysis", zh: "数据分析" }, text: { en: "Every formula, with worked examples.", zh: "每一个公式，附计算示例。" }, href: "/user-guide/data-analysis" },
+      { title: { en: "Using the Workspace", zh: "使用工作区" }, text: { en: "A page-by-page tour of every tab.", zh: "逐页介绍每一个标签页。" }, href: "/user-guide/using-the-workspace" },
+      { title: { en: "Reports and Audits", zh: "报告与审计" }, text: { en: "The monthly report and the website audit score.", zh: "月度报告与网站审计得分。" }, href: "/user-guide/reports-and-audits" },
+      { title: { en: "Interpreting Results", zh: "解读结果" }, text: { en: "How to read the numbers and what to do next.", zh: "如何读懂数据，以及下一步怎么做。" }, href: "/user-guide/interpreting-results" },
       { title: { en: "Limitations", zh: "局限性" }, text: { en: "What the figures can and cannot show.", zh: "这些数据能说明什么、不能说明什么。" }, href: "/user-guide/limitations" },
       { title: { en: "FAQ", zh: "常见问题" }, text: { en: "Answers to common questions and problems.", zh: "常见问题与故障排查。" }, href: "/user-guide/faq" },
       { title: { en: "Glossary", zh: "术语表" }, text: { en: "Every term, and how it is obtained.", zh: "所有术语及其获取方式。" }, href: "/user-guide/glossary" },

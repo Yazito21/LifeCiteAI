@@ -2,7 +2,7 @@ import type { GuidePage } from "../types";
 
 export const workspaceTour: GuidePage = {
   slug: "using-the-workspace",
-  title: { en: "Using the workspace", zh: "使用工作区" },
+  title: { en: "Using the Workspace", zh: "使用工作区" },
   summary: {
     en: "A page-by-page tour of the project workspace: what each tab shows, how to use its controls, and which questions it is best suited to answer.",
     zh: "逐页介绍项目工作区：每个标签页显示什么、如何使用其中的控件，以及它最适合回答哪些问题。",

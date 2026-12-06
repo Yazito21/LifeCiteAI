@@ -2,7 +2,7 @@ import type { GuidePage } from "../types";
 
 export const reportsAndAudits: GuidePage = {
   slug: "reports-and-audits",
-  title: { en: "Reports and audits", zh: "报告与审计" },
+  title: { en: "Reports and Audits", zh: "报告与审计" },
   summary: {
     en: "How the monthly report is prepared, and how the technical audit scores a company's website for AI readiness.",
     zh: "月度报告如何编制，以及技术审计如何评估公司网站对 AI 的友好程度。",
@@ -52,6 +52,11 @@ export const reportsAndAudits: GuidePage = {
       [{ en: "Schema and structured data", zh: "结构化数据", }, { en: "10", zh: "10" }, { en: "Organisation and website markup, links to the company's other profiles, content-type markup, and the absence of invalid blocks.", zh: "组织和网站标记、指向公司其他档案的链接、内容类型标记，以及没有无效数据块。" }],
       [{ en: "Platform visibility", zh: "平台可见度" }, { en: "10", zh: "10" }, { en: "The platform's own measured AI visibility: the mean visibility score across the tracked engines.", zh: "平台自身测得的 AI 可见度：各被追踪引擎的平均可见度得分。" }],
     ] },
+    { t: "figure", id: "geo-weights", caption: {
+      en: "The six GEO categories and their weights.",
+      zh: "GEO 得分的六个类别及其权重。",
+    } },
+
     { t: "formula", name: { en: "GEO score", zh: "GEO 得分" }, expr: "GEO = Σ (category score × weight) ÷ Σ weight of the categories measured", where: [
       { en: "If a category could not be measured, its weight is **redistributed** among the others instead of counting as zero. If the website itself could not be examined, no GEO score is given.", zh: "如果某个类别无法测量，其权重会**重新分配**给其他类别，而不是按零计算。如果网站本身无法被检查，则不给出 GEO 得分。" },
     ] },

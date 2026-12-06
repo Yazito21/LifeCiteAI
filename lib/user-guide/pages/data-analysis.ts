@@ -2,7 +2,7 @@ import type { GuidePage } from "../types";
 
 export const dataAnalysis: GuidePage = {
   slug: "data-analysis",
-  title: { en: "Data analysis", zh: "数据分析" },
+  title: { en: "Data Analysis", zh: "数据分析" },
   summary: {
     en: "How the processed evidence becomes the figures you see: visibility score, rank, share of voice, average position, citation counts, leaderboards and trends, each with a worked example.",
     zh: "处理后的证据如何变成您看到的数据：可见度得分、排名、声量份额、平均位置、引用统计、排行榜和趋势，每项都附计算示例。",
@@ -34,6 +34,11 @@ export const dataAnalysis: GuidePage = {
       { en: "In one category on one day, 20 responses were valid. The company is named in 7 of them (one of which names it three times).", zh: "某一天、某个类别中有 20 条有效回答，其中 7 条提到了公司（其中一条提到了三次）。" },
       { en: "Score = 7 ÷ 20 × 100 = **35.0%**. The three mentions inside one response still count as one presence.", zh: "得分 = 7 ÷ 20 × 100 = **35.0%**。同一条回答里的三次提及仍只算一次出现。" },
     ] },
+
+    { t: "figure", id: "visibility-dots", caption: {
+      en: "The visibility score as a share of responses: 7 of 20 valid responses name the company.",
+      zh: "以回答占比表示的可见度得分：20 条有效回答中有 7 条提到了公司。",
+    } },
     { t: "callout", kind: "note", text: {
       en: "Each valid response moves the score by 100 ÷ n percentage points, where n is the number of valid responses. With only 10 responses, a single answer changes the score by 10 points. Read small categories with that granularity in mind.",
       zh: "每条有效回答会使得分变动 100 ÷ n 个百分点（n 为有效回答数）。如果只有 10 条回答，一条回答就会使得分变动 10 个百分点。查看回答较少的类别时，请留意这种颗粒度。",
@@ -48,6 +53,11 @@ export const dataAnalysis: GuidePage = {
       { en: "Category A: 10 valid responses, company named in 5 (50.0%). Category B: 30 valid responses, company named in 6 (20.0%).", zh: "类别 A：10 条有效回答，其中 5 条提到公司（50.0%）。类别 B：30 条有效回答，其中 6 条提到公司（20.0%）。" },
       { en: "Overall = (5 + 6) ÷ (10 + 30) × 100 = **27.5%**. A plain average of the two scores would give 35.0%, which overstates the picture because the small category counts for too much.", zh: "总体 = (5 + 6) ÷ (10 + 30) × 100 = **27.5%**。若对两个得分简单平均则为 35.0%，会夸大实际情况，因为小类别占了过大的权重。" },
     ] },
+
+    { t: "figure", id: "pooled", caption: {
+      en: "Pooling gives every response the same weight; averaging two category scores does not.",
+      zh: "汇总让每条回答权重相同；对两个类别得分取平均则不然。",
+    } },
     { t: "p", text: {
       en: "When several engines were tracked on the same day, an all-engine view pools their responses in the same way. The Overall figures on the Home page, and the first card of the Dashboard, use this pooled value.",
       zh: "当同一天追踪了多个引擎时，全部引擎视图会以同样方式汇总它们的回答。首页上的总体数据以及仪表板的第一张卡片使用的就是这个汇总值。",
@@ -67,6 +77,11 @@ export const dataAnalysis: GuidePage = {
       { en: "In a scope of 20 valid responses the company is present in 7, competitor A in 9, competitor B in 7 and competitor C in 3.", zh: "在一个有 20 条有效回答的范围内，公司出现在 7 条中，竞争对手 A 为 9 条，B 为 7 条，C 为 3 条。" },
       { en: "Only A is strictly higher, so the company's rank is 1 + 1 = **2**. B ties with the company and also holds rank 2. The population is 4, so the display reads **2/4**.", zh: "只有 A 严格高于公司，所以公司的排名为 1 + 1 = **2**。B 与公司并列，同样是第 2 名。总体数为 4，因此显示为 **2/4**。" },
     ] },
+
+    { t: "figure", id: "rank", caption: {
+      en: "Competition ranking: companies that tie share a rank, and the next rank is skipped.",
+      zh: "竞争排名法：并列的公司共享同一名次，随后的名次被跳过。",
+    } },
     { t: "p", text: {
       en: "A rank can be blank. This happens when the company has no valid responses in the scope, or when no competitor has a valid observation to compare with. Some older rows are marked *population unverified*: they come from early tracking runs that did not record the population of companies at the time, and the platform declines to guess it. The rank shown on such a row is still the stored value.",
       zh: "排名可能为空。这发生在公司在该范围内没有有效回答，或没有任何竞争对手有可供比较的有效观察值的情况下。部分较早的数据行被标记为*总体数未经验证*：它们来自早期的追踪运行，当时没有记录公司总体数，平台拒绝对其进行猜测。这类行所显示的排名仍然是已保存的值。",
@@ -85,6 +100,11 @@ export const dataAnalysis: GuidePage = {
       { en: "The company is mentioned 14 times; competitors A, B and C are mentioned 30, 24 and 12 times.", zh: "公司被提及 14 次；竞争对手 A、B、C 分别被提及 30、24、12 次。" },
       { en: "Share of voice = 14 ÷ (14 + 30 + 24 + 12) × 100 = 14 ÷ 80 × 100 = **17.5%**. Two competitors have more mentions, so the share-of-voice rank is **3**.", zh: "声量份额 = 14 ÷ (14 + 30 + 24 + 12) × 100 = 14 ÷ 80 × 100 = **17.5%**。有两个竞争对手的提及次数更多，因此声量份额排名为 **3**。" },
     ] },
+
+    { t: "figure", id: "share-of-voice", caption: {
+      en: "Share of voice divides the company’s mentions by all mentions in the scope.",
+      zh: "声量份额等于公司的提及次数除以范围内的全部提及次数。",
+    } },
 
     { t: "h2", id: "average-position", text: { en: "Average position", zh: "平均位置" } },
     { t: "p", text: {
@@ -105,6 +125,11 @@ export const dataAnalysis: GuidePage = {
       { en: "Average position = (1 + 3 + 2) ÷ 3 = **2.00**. If competitor A averages 1.50 and B averages 2.40, only A is better, so the average-position rank is **2**.", zh: "平均位置 = (1 + 3 + 2) ÷ 3 = **2.00**。若竞争对手 A 的平均位置为 1.50、B 为 2.40，则只有 A 更好，因此平均位置排名为 **2**。" },
     ] },
 
+    { t: "figure", id: "position", caption: {
+      en: "Average position is the mean of the company’s place in the order of mention, over the responses that name it.",
+      zh: "平均位置是公司在被提及顺序中所处位置的平均值，仅针对提到它的回答。",
+    } },
+
     { t: "h2", id: "citation-metrics", text: { en: "Citation figures", zh: "引用数据" } },
     { t: "p", text: {
       en: "Citation figures count web pages, not words, and are built from the citations recorded in [Data processing](/user-guide/data-processing#citations). Three figures are reported for the company, and for each competitor, in the same way.",
@@ -119,6 +144,11 @@ export const dataAnalysis: GuidePage = {
       { en: "Response 1 cites `example.com/a` (twice) and `example.com/b`; response 2 cites `example.com/a`.", zh: "回答 1 引用了 `example.com/a`（两次）和 `example.com/b`；回答 2 引用了 `example.com/a`。" },
       { en: "Occurrences = 1 (a) + 1 (b) + 1 (a) = **3**. Unique pages = **2**. Unique domains = **1**.", zh: "引用次数 = 1（a）+ 1（b）+ 1（a）= **3**；唯一页面数 = **2**；唯一域名数 = **1**。" },
     ] },
+
+    { t: "figure", id: "citations", caption: {
+      en: "Citations are counted once per response, so a page repeated inside one response is not counted twice.",
+      zh: "引用按每条回答计一次，因此同一条回答中重复出现的页面不会被重复计数。",
+    } },
 
     { t: "h2", id: "periods", text: { en: "Reporting periods, averages and change", zh: "报告周期、平均值与变化" } },
     { t: "p", text: {
@@ -146,6 +176,11 @@ export const dataAnalysis: GuidePage = {
     { t: "example", title: { en: "Worked example", zh: "示例" }, lines: [
       { en: "Over three days the company scored 30, 40 and 35, a mean of **35.0**. A competitor scored 40 and 50 on two of those days and has no valid data on the third, so its mean is **45.0** over the two days that count. The competitor ranks above the company.", zh: "三天内公司的得分分别为 30、40、35，平均为 **35.0**。某个竞争对手在其中两天得分为 40 和 50，第三天没有有效数据，因此它的平均值是这两个有效日期的 **45.0**。该竞争对手排在公司之前。" },
     ] },
+
+    { t: "figure", id: "leaderboard", caption: {
+      en: "The leaderboard compares mean daily scores; days without valid data are left out of a company’s mean.",
+      zh: "排行榜比较每日得分的平均值；没有有效数据的日期不计入该公司的平均值。",
+    } },
 
     { t: "h2", id: "summary-table", text: { en: "All the metrics in one table", zh: "所有指标汇总" } },
     { t: "table", head: [{ en: "Metric", zh: "指标" }, { en: "Counts", zh: "统计对象" }, { en: "Better is", zh: "更好的方向" }, { en: "Rounded to", zh: "取整到" }], rows: [

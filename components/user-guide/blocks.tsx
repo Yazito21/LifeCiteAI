@@ -5,6 +5,7 @@ import { ArrowRight, Info, Lightbulb, TriangleAlert } from "lucide-react";
 import { usePlatformLanguage } from "@/components/language-provider";
 import type { Block, L } from "@/lib/user-guide/types";
 import { Inline } from "./inline";
+import { FIGURES } from "./figures";
 
 export function useText() {
   const { language } = usePlatformLanguage();
@@ -19,6 +20,7 @@ const CALLOUT = {
 
 export function Blocks({ blocks }: { blocks: Block[] }) {
   const text = useText();
+  let figureNo = 0;
   return <>{blocks.map((block, index) => {
     switch (block.t) {
       case "h2":
@@ -74,6 +76,14 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
           <dt>{text(item.term)}</dt>
           <dd><Inline text={text(item.def)} />{item.how && <span className="guide-term-how"><strong>{text({ en: "How it is obtained: ", zh: "获取方式：" })}</strong><Inline text={text(item.how)} /></span>}</dd>
         </div>)}</dl>;
+      case "figure": {
+        const Figure = FIGURES[block.id];
+        figureNo += 1;
+        return <figure key={index} className="guide-figure">
+          <div className="guide-figure-body"><Figure /></div>
+          <figcaption><strong>{text({ en: "Figure ", zh: "图 " })}{figureNo}.</strong> {text(block.caption)}</figcaption>
+        </figure>;
+      }
       case "faq":
         return <div key={index} className="guide-faq">{block.items.map((item, i) => <details key={i}>
           <summary>{text(item.q)}</summary>

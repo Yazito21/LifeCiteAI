@@ -2,7 +2,7 @@ import type { GuidePage } from "../types";
 
 export const faq: GuidePage = {
   slug: "faq",
-  title: { en: "FAQ and troubleshooting", zh: "常见问题与故障排查" },
+  title: { en: "FAQ and Troubleshooting", zh: "常见问题与故障排查" },
   summary: {
     en: "Quick answers to the questions new users ask most often, and what to do when something does not look right.",
     zh: "新用户最常问的问题的简要解答，以及遇到异常时该怎么办。",

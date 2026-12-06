@@ -3,6 +3,11 @@
 
 export type L = { en: string; zh: string };
 
+/** Identifiers of the illustrations drawn in components/user-guide/figures.tsx. */
+export type FigureId =
+  | "pipeline" | "run-flow" | "retry" | "mention" | "visibility-dots" | "pooled" | "rank"
+  | "share-of-voice" | "position" | "citations" | "leaderboard" | "geo-weights" | "workspace-map";
+
 /**
  * Inline markup inside any L string:
  *   **bold**   *italic*   `code`   [label](/internal/path#anchor)   [label](https://external.example)
@@ -20,7 +25,8 @@ export type Block =
   | { t: "pipeline"; steps: { title: L; text: L; href?: string }[] }
   | { t: "cards"; items: { title: L; text: L; href: string }[] }
   | { t: "terms"; items: { id: string; term: L; def: L; how?: L }[] }
-  | { t: "faq"; items: { q: L; a: L }[] };
+  | { t: "faq"; items: { q: L; a: L }[] }
+  | { t: "figure"; id: FigureId; caption: L };
 
 export type GuidePage = {
   /** URL segment under /user-guide; the overview uses an empty slug. */

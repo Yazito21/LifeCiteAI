@@ -2,7 +2,7 @@ import type { GuidePage } from "../types";
 
 export const dataProcessing: GuidePage = {
   slug: "data-processing",
-  title: { en: "Data processing", zh: "数据处理" },
+  title: { en: "Data Processing", zh: "数据处理" },
   summary: {
     en: "How a stored answer becomes evidence: which responses count, how company names are recognised, how cited web pages are recorded, and how results are checked before they are published.",
     zh: "已保存的回答如何变成证据：哪些回答被计入、如何识别公司名称、如何记录被引用的网页，以及结果在发布前如何校验。",
@@ -52,6 +52,11 @@ export const dataProcessing: GuidePage = {
       { en: "The bracketed citation is blanked. “Lifewood” is then found **twice** in the prose and “Acme” once.", zh: "括号中的引用被抹去。随后，“Lifewood”在正文中被找到**两次**，“Acme”一次。" },
       { en: "For this response: Lifewood has presence 1 and mention count 2; Acme has presence 1 and mention count 1.", zh: "对这条回答：Lifewood 的出现数为 1，提及次数为 2；Acme 的出现数为 1，提及次数为 1。" },
     ] },
+
+    { t: "figure", id: "mention", caption: {
+      en: "Detecting mentions in a sample answer: the bracketed link is ignored and the mentions in the prose are counted.",
+      zh: "在示例回答中识别提及：括号中的链接被忽略，正文中的提及被计入。",
+    } },
     { t: "p", text: {
       en: "Three quantities are recorded for every company in every response:",
       zh: "每条回答中的每家公司都会记录三个量：",

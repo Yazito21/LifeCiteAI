@@ -2,7 +2,7 @@ import type { GuidePage } from "../types";
 
 export const interpretingResults: GuidePage = {
   slug: "interpreting-results",
-  title: { en: "Interpreting results", zh: "解读结果" },
+  title: { en: "Interpreting Results", zh: "解读结果" },
   summary: {
     en: "How to read the figures sensibly, how to investigate a number that surprises you, and how to keep the setup in good order so that the results stay trustworthy.",
     zh: "如何合理地解读数据，如何调查令您意外的数字，以及如何保持设置整洁，使结果始终值得信赖。",

@@ -2,7 +2,7 @@ import type { GuidePage } from "../types";
 
 export const gettingStarted: GuidePage = {
   slug: "getting-started",
-  title: { en: "Getting started", zh: "快速入门" },
+  title: { en: "Getting Started", zh: "快速入门" },
   summary: {
     en: "Who can do what, how the Home page works, how a project is created, and where everything lives inside a project workspace.",
     zh: "谁可以做什么、首页如何使用、项目如何创建，以及项目工作区中各项功能的位置。",
@@ -60,6 +60,11 @@ export const gettingStarted: GuidePage = {
     { t: "p", text: {
       en: "Inside a project, a row of tabs runs beneath the header. The tabs fall naturally into three groups: reading results, managing inputs, and producing outputs.",
       zh: "进入项目后，页眉下方有一排标签页。这些标签页自然分为三组：查看结果、管理输入和产出成果。",
+    } },
+
+    { t: "figure", id: "workspace-map", caption: {
+      en: "The project tabs, grouped by purpose.",
+      zh: "按用途分组的项目标签页。",
     } },
     { t: "table", head: [{ en: "Group", zh: "分组" }, { en: "Tab", zh: "标签页" }, { en: "Purpose", zh: "用途" }], rows: [
       [{ en: "Read results", zh: "查看结果" }, { en: "Dashboard", zh: "仪表板" }, { en: "Latest score and rank per category, daily trends, most-cited company pages; also where tracking is started.", zh: "各类别的最新得分与排名、每日趋势、被引用最多的公司页面；也是启动追踪的地方。" }],

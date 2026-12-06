@@ -2,7 +2,7 @@ import type { GuidePage } from "../types";
 
 export const dataCollection: GuidePage = {
   slug: "data-collection",
-  title: { en: "Data collection", zh: "数据收集" },
+  title: { en: "Data Collection", zh: "数据收集" },
   summary: {
     en: "How the platform obtains AI answers: the questions it asks, the engines it asks, the conditions it holds constant, and what happens when something goes wrong.",
     zh: "平台如何获得 AI 回答：提出哪些问题、向哪些引擎提问、保持哪些条件不变，以及出错时会发生什么。",
@@ -83,6 +83,11 @@ export const dataCollection: GuidePage = {
       { en: "When every prompt in the category is finished, the results are processed, checked and published (see [Data processing](/user-guide/data-processing#publication)).", zh: "当类别内所有提示词都完成后，结果会被处理、校验并发布（参见[数据处理](/user-guide/data-processing#publication)）。" },
     ] },
 
+    { t: "figure", id: "run-flow", caption: {
+      en: "What happens to each prompt during a tracking run.",
+      zh: "追踪运行期间每条提示词的处理过程。",
+    } },
+
     { t: "h3", text: { en: "When a request fails", zh: "请求失败时" } },
     { t: "p", text: {
       en: "Occasional failures are normal: a provider may be briefly overloaded or may limit the rate of requests. The platform therefore retries momentary rejections (such as a rate limit or a server error) up to four times, waiting a little longer each time (roughly 2, 4, 6 and 8 seconds), and gives up retrying once a run has been going for about 90 seconds. If the account has run out of credit and nothing at all succeeds, the run stops early and reports the reason instead of waiting out every retry.",
@@ -91,6 +96,11 @@ export const dataCollection: GuidePage = {
     { t: "p", text: {
       en: "A response that still fails, or that comes back empty, is marked **failed**. Failed responses are kept for diagnosis but are excluded from every calculation: they are neither counted as a mention nor as an opportunity to be mentioned. If a batch is interrupted, the Dashboard offers **Resume batch**, which skips the categories already completed and continues with the rest, using the engine the batch started with.",
       zh: "仍然失败或返回空内容的回答会被标记为**失败**。失败的回答会保留以便排查，但不参与任何计算：它既不算作一次提及，也不算作一次被提及的机会。如果批次被中断，仪表板会提供**继续批次**，跳过已完成的类别，用批次开始时的引擎继续处理其余类别。",
+    } },
+
+    { t: "figure", id: "retry", caption: {
+      en: "Retry schedule for a momentary failure. The waits are approximate.",
+      zh: "短暂失败时的重试安排，等待时间为近似值。",
     } },
 
     { t: "h3", text: { en: "How often tracking may be run", zh: "追踪的运行频率" } },

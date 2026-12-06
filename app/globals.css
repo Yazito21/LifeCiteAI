@@ -973,7 +973,7 @@ html.dark .lc-logo-tile {
 .guide-nav-sections a:hover { color: var(--primary); }
 @media (max-width: 1023px) { .guide-nav { flex-direction: row; flex-wrap: wrap; } .guide-nav-sections { display: none; } }
 
-.guide-article { max-width: 52rem; }
+.guide-article { max-width: none; }
 .guide-read-time { display: inline-flex; align-items: center; gap: .25rem; margin-left: .9rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--muted-foreground); }
 .guide-lead { margin: .9rem 0 0; font-size: 1.1rem; line-height: 1.75; color: var(--muted-foreground); }
 .guide-h2 { margin: 2.6rem 0 .6rem; padding-top: 1.4rem; border-top: 1px solid var(--line); font-size: 1.55rem; font-weight: 700; letter-spacing: -.01em; scroll-margin-top: 1rem; }
@@ -1033,7 +1033,7 @@ html.dark .lc-logo-tile {
 .guide-faq summary { cursor: pointer; padding: .8rem 0; font-weight: 700; line-height: 1.5; }
 .guide-faq details p { margin: 0 0 1rem; line-height: 1.8; }
 
-.guide-pager { max-width: 52rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 1rem; }
+.guide-pager { max-width: none; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 1rem; }
 .guide-pager-link { display: flex; flex-direction: column; gap: .2rem; max-width: 48%; padding: .8rem 1.1rem; border: 1px solid var(--line); border-radius: .9rem; background: var(--card); font-weight: 700; transition: border-color .15s; }
 .guide-pager-link:hover { border-color: var(--primary); }
 .guide-pager-link span { display: inline-flex; align-items: center; gap: .3rem; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
@@ -1042,3 +1042,42 @@ html.dark .lc-logo-tile {
 /* The platform capitalises every heading; guide headings are sentence case in English and must stay as written. */
 .guide-article h1, .guide-article h2, .guide-article h3, .guide-article .page-title { text-transform: none; }
 :lang(zh-CN) .guide-article .page-eyebrow { letter-spacing: .08em; }
+
+/* Figures */
+.guide-figure { margin: 1.6rem 0 0; padding: 1.1rem 1.3rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); }
+.guide-figure-body { overflow-x: auto; }
+.guide-figure-body > svg { display: block; width: 100%; max-width: 1100px; min-width: 720px; height: auto; margin: 0 auto; }
+.guide-figure figcaption { margin-top: .9rem; padding-top: .7rem; border-top: 1px dashed var(--line); font-size: .88rem; line-height: 1.65; color: var(--muted-foreground); }
+.guide-figure figcaption strong { color: var(--foreground); }
+.guide-figure svg text { fill: var(--foreground); font-size: 14px; font-family: inherit; }
+.guide-figure svg .m { fill: var(--muted-foreground); }
+.guide-figure svg .b { font-weight: 700; }
+.guide-figure svg .c { text-anchor: middle; }
+.guide-figure svg .e { text-anchor: end; }
+.guide-figure svg .s { font-size: 12.5px; }
+.guide-figure svg .xl { font-size: 28px; font-weight: 800; }
+.guide-figure svg .box { fill: var(--card); stroke: color-mix(in srgb, var(--line) 60%, var(--card)); stroke-width: 1.3; }
+.guide-figure svg .soft { fill: color-mix(in srgb, var(--card) 86%, var(--primary)); stroke: color-mix(in srgb, var(--line) 45%, var(--card)); stroke-width: 1.2; }
+.guide-figure svg .acc { fill: var(--primary); }
+.guide-figure svg .acc-t { fill: var(--primary-foreground); }
+.guide-figure svg .grey { fill: color-mix(in srgb, var(--foreground) 15%, var(--card)); stroke: var(--card); stroke-width: 3; }
+.guide-figure svg .hollow { fill: none; stroke: color-mix(in srgb, var(--line) 70%, var(--card)); stroke-width: 1.6; }
+.guide-figure svg .sun { fill: var(--lw-saffaron); stroke: color-mix(in srgb, var(--foreground) 45%, var(--lw-saffaron)); stroke-width: 1.2; }
+.guide-figure svg .ln { stroke: color-mix(in srgb, var(--line) 60%, var(--card)); stroke-width: 1.3; fill: none; }
+.guide-figure svg .grid { stroke: color-mix(in srgb, var(--line) 22%, var(--card)); stroke-width: 1; }
+.guide-figure svg .arr { stroke: var(--primary); stroke-width: 2; fill: none; marker-end: url(#fg-arrow); }
+.guide-figure svg .dash { stroke: var(--danger); stroke-width: 1.8; stroke-dasharray: 6 5; fill: none; }
+.guide-figure svg .line-acc { stroke: var(--primary); stroke-width: 3; fill: none; }
+.guide-figure svg .line-sun { stroke: var(--lw-saffaron); stroke-width: 3; fill: none; }
+.guide-figure svg .fg-arrow-head { fill: var(--primary); }
+.guide-figure svg .danger { fill: var(--danger); }
+.fg-mention-label { margin: 0; font-size: .74rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
+.fg-mention-text { margin: .5rem 0 0; padding: 1rem 1.2rem; border-radius: .8rem; background: var(--background); font-size: 1.05rem; line-height: 2.1; }
+.fg-hit { padding: .12rem .4rem; border-radius: .35rem; background: var(--primary); color: var(--primary-foreground); font-weight: 700; }
+.fg-hit-alt { background: var(--lw-saffaron); color: var(--lw-dark-serpent); }
+.fg-blank { color: var(--muted-foreground); text-decoration: line-through; text-decoration-thickness: 1.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9em; }
+.fg-legend { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin: .8rem 0 1rem; font-size: .82rem; color: var(--muted-foreground); }
+.fg-legend span { display: inline-flex; align-items: center; gap: .45rem; }
+.fg-swatch { display: inline-block; width: .9rem; height: .9rem; border-radius: .25rem; background: var(--primary); }
+.fg-swatch-alt { background: var(--lw-saffaron); }
+.fg-swatch-blank { background: var(--muted); border: 1px solid var(--line); }
