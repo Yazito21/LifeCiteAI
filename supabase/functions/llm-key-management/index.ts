@@ -133,7 +133,7 @@ Deno.serve(async (req: Request) => {
       member?.role === "superadmin" ||
       member?.role === "admin";
 
-    const allowed = ["chatgpt", "gemini", "perplexity", "google_ai_overview", "claude"];
+    const allowed = ["chatgpt", "gemini", "perplexity", "claude", "deepseek", "doubao", "kimi", "qwen"];
     if (!allowed.includes(provider)) return json({ error: "Unsupported provider." }, 400);
 
     // Read-only status action: members of the project can view provider configuration status.
@@ -151,7 +151,7 @@ Deno.serve(async (req: Request) => {
 
     if (action === "set_model") {
       const modelId = String(body?.model_id || "").trim();
-      const modelOptions: Record<string,string[]> = { chatgpt:["gpt-6-luna","gpt-4o-mini"], gemini:["gemini-3.5-flash-lite","gemini-2.5-flash-lite"], perplexity:["sonar","sonar-pro"], google_ai_overview:["dataforseo","serpapi"], claude:["claude-haiku-5-5"] };
+      const modelOptions: Record<string,string[]> = { chatgpt:["gpt-6-luna","gpt-4o-mini"], gemini:["gemini-3.5-flash-lite","gemini-2.5-flash-lite"], perplexity:["sonar","sonar-pro"], claude:["claude-haiku-5-5"], deepseek:["deepseek-flash","deepseek-v4-pro"], doubao:["doubao-seed-2-1-pro","doubao-seed-1-6-251015"], kimi:["kimi-k2.6"], qwen:["qwen3.7-max","qwen3-max"] };
       if (!modelOptions[provider]?.includes(modelId)) return json({ error: "Unsupported model for provider." }, 400);
       const { data: existing, error: lookupError } = await admin.from("llm_configs").select("provider").eq("project_id", projectId).eq("provider", provider).maybeSingle();
       if (lookupError) return json({ error: "MODEL_CONFIG_LOOKUP_FAILED" }, 500);

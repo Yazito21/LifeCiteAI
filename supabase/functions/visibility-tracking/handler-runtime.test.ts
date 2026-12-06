@@ -471,7 +471,7 @@ Deno.test("provider failure finalizes an unpublished candidate and never calls p
       { project_id: "lifewood-project", category: "General", company_id: competitor.id, role: "competitor", aliases: ["Example Data"], websites: ["exampledata.test"], include_in_metrics: true },
     ],
     company_registry: [trackedCompany, competitor],
-    llm_secrets: { ciphertext },
+    llm_secrets: [{ provider: "chatgpt", ciphertext }],
     tracking_run_stages: null,
     ai_responses: [],
   };
@@ -579,7 +579,7 @@ async function runSuccessfulLifecycle(
       { project_id: "lifewood-project", category: "General", company_id: competitor.id, role: "competitor", aliases: ["Example Data"], websites: ["exampledata.test"], include_in_metrics: true },
     ],
     company_registry: [trackedCompany, competitor],
-    llm_secrets: { ciphertext },
+    llm_secrets: [{ provider: "chatgpt", ciphertext }],
     tracking_run_stages: null,
     ai_responses: [],
   };

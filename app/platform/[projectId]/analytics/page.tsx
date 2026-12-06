@@ -9,7 +9,7 @@ import { meanByDate } from "@/lib/page-reports";
 import { trackingLocationLabel } from "@/lib/tracking-locations";
 import { MIN_TRACKING_DATE, malaysiaDateString, reportingDateRange, REPORTING_PERIODS } from "@/lib/reporting-date";
 type Row={metric_date:string;category:string;llm_provider:string;visibility_score:number|null;visibility_rank:number|null;share_of_voice_score:number|null;share_of_voice_rank:number|null;average_position:number|null;average_position_rank:number|null};
-const LLMS=["chatgpt","gemini","perplexity","google_ai_overview","claude"],labels:Record<string,string>={chatgpt:"ChatGPT",gemini:"Gemini",perplexity:"Perplexity",google_ai_overview:"Google AI Overview",claude:"Claude"};
+const LLMS=["chatgpt","gemini","perplexity","claude","deepseek","doubao","kimi","qwen"],labels:Record<string,string>={chatgpt:"ChatGPT",gemini:"Gemini",perplexity:"Perplexity",claude:"Claude",deepseek:"DeepSeek",doubao:"Doubao",kimi:"Kimi",qwen:"Qwen"};
 export default function AnalyticsPage(){
  const {projectId}=useParams<{projectId:string}>();
  const categorySelectionInitialized=useRef(false);

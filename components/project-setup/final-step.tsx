@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Eye, EyeOff, Search } from "lucide-react";
-import { defaultModels, modelOptions, providers } from "@/lib/llm-providers";
+import { chinaProviderIds, defaultModels, globalProviderIds, modelOptions, providers } from "@/lib/llm-providers";
 import { categoryNames, ownCompany } from "@/lib/project-setup";
 import { countryOptions, trackingLocationLabel } from "@/lib/tracking-locations";
 import { hint, StepCard, type StepProps } from "./shared";
@@ -59,12 +59,11 @@ export function FinalStep({ draft, update, keys, setKeys }: Props) {
       </div>
     </StepCard>
 
-    <StepCard title="AI answer engines" description="Tracking is currently available through ChatGPT and requires a ChatGPT API key. You can add the key now or configure it later in Settings.">
-      {engine(providers[0])}
-      <details className="rounded-xl border border-[var(--line)] p-4">
-        <summary className="cursor-pointer text-sm font-semibold">These answer engines are listed for reference but are not yet available for tracking.</summary>
-        <div className="mt-4 space-y-4">{providers.slice(1).map(engine)}</div>
-      </details>
+    <StepCard title="AI answer engines" description="Each tracking run uses one engine. Add the API keys now or configure them later in Settings. A ChatGPT key is always needed, because it also reads the companies named in each answer.">
+      <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Global engines</p>
+      {providers.filter(([id]) => globalProviderIds.includes(id)).map(engine)}
+      <p className="pt-2 text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Engines used in China</p>
+      {providers.filter(([id]) => chinaProviderIds.includes(id)).map(engine)}
       <span className={hint}>API keys are used during project creation and are not stored in this browser.</span>
     </StepCard>
 

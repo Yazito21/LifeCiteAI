@@ -6,6 +6,7 @@ import { reduceEvidenceRows } from "./evidence-reducer.ts";
 import { rankAgainstEligiblePopulation } from "./rank-population.ts";
 import { calculateEntityVisibility } from "./visibility-score.ts";
 import { buildCitationOccurrenceRows } from "./citation-occurrences.ts";
+import { ANSWER_PROVIDERS, callAnswerProvider, type AnswerProvider } from "./provider-clients.ts";
 import { callWithRetry, describeProviderFailures, newRetryState, sleepMs } from "./provider-retry.ts";
 import { stageTrackingCandidateRows } from "./candidate-staging.ts";
 import { isTrackingPaused } from "./tracking-pause.ts";
@@ -190,6 +191,7 @@ function modelSupportsTemperature(modelId: string) {
 // The answering model must not be told which company is being tracked: naming it would
 // bias visibility in that company's favour. Bump the version whenever this text changes so
 // stored responses can be compared like for like.
+const ENGINE_LABELS: Record<string, string> = { chatgpt: "ChatGPT", gemini: "Gemini", perplexity: "Perplexity", claude: "Claude", deepseek: "DeepSeek", doubao: "Doubao", kimi: "Kimi", qwen: "Qwen" };
 const ANSWER_PROMPT_VERSION = "neutral-v2";
 const ANSWER_SYSTEM_PROMPT = "You are an impartial research assistant. Answer the user's question directly and naturally. Research the question using web search, and support factual claims with sources you actually consulted. Do not invent URLs, citations, quotes, or claim a source supports a claim unless verified.";
 
@@ -319,14 +321,14 @@ async function classifyDirectCompetitors(
 async function processPrompts(prompts: Array<Record<string, unknown>>, providers: string[], project: Record<string, unknown>, apiKeys: Record<string,string>, trackingLocations: string[], modelId: string, fetcher: typeof fetch = fetch) {
   const tasks: Array<{ provider: string; prompt: Record<string,unknown>; trackingLocation: string }> = [];
   for (const provider of providers) {
-    if (provider !== "chatgpt") throw new Error("Only ChatGPT is enabled in this first tracking stage. Configure ChatGPT in Settings.");
+    if (!(ANSWER_PROVIDERS as readonly string[]).includes(provider)) throw new Error("Unsupported answer engine: " + provider + ".");
     if (!apiKeys[provider]) throw new Error("No API key is configured for " + provider + ".");
     for (const prompt of prompts) for (const trackingLocation of trackingLocations) tasks.push({ provider, prompt, trackingLocation });
   }
   const results: Array<Record<string, unknown> | undefined> = new Array(tasks.length);
   let cursor = 0;
   // A category only completes when every prompt does, so momentary provider rejections (429, 5xx) are retried per prompt.
-  const retryState = newRetryState<Awaited<ReturnType<typeof callChatGPT>>>();
+  const retryState = newRetryState<Awaited<ReturnType<typeof callChatGPT>> | Awaited<ReturnType<typeof callAnswerProvider>>>();
   async function worker() {
     while (true) {
       const index = cursor++;
@@ -335,7 +337,9 @@ async function processPrompts(prompts: Array<Record<string, unknown>>, providers
       const started = new Date().toISOString();
       try {
         const projectForLocation = { ...project, tracking_market: trackingLocation, tracking_location: trackingLocation };
-        const answer = await callWithRetry(() => callChatGPT(apiKeys[provider], String(prompt.prompt ?? ""), projectForLocation, modelId, fetcher), retryState);
+        const answer = await callWithRetry(() => provider === "chatgpt"
+          ? callChatGPT(apiKeys[provider], String(prompt.prompt ?? ""), projectForLocation, modelId, fetcher)
+          : callAnswerProvider(provider as Exclude<AnswerProvider, "chatgpt">, apiKeys[provider], String(prompt.prompt ?? ""), modelId, ANSWER_SYSTEM_PROMPT, searchMarketFor(trackingLocation), fetcher), retryState);
         const text = answer.text;
         if (answer.providerError) {
           results[index] = {
@@ -617,9 +621,10 @@ export function createVisibilityTrackingHandler(
     if (mode !== "sample" && !isAdmin) return json({ error: "NOT_AUTHORIZED_TO_RUN_TRACKING" }, 403);
 
     const providerIds: string[] = Array.isArray(body?.providers) ? [...new Set((body.providers as unknown[]).map((provider) => String(provider)))] : ["chatgpt"];
-    const validProviders = ["chatgpt", "gemini", "perplexity", "google_ai_overview", "claude"];
-    if (!providerIds.length || providerIds.some((p) => !validProviders.includes(p))) return json({ error: "INVALID_PROVIDERS" }, 400);
-    if (providerIds.some((p) => p !== "chatgpt")) return json({ error: "CHATGPT_ONLY_IN_INITIAL_RELEASE", supported_providers: ["chatgpt"] }, 400);
+    if (!providerIds.length || providerIds.some((p) => !(ANSWER_PROVIDERS as readonly string[]).includes(p))) return json({ error: "INVALID_PROVIDERS", supported_providers: ANSWER_PROVIDERS }, 400);
+    // A tracking run, its replacement scope and its published metrics belong to one answer engine; start one run per engine.
+    if (providerIds.length !== 1) return json({ error: "ONE_ENGINE_PER_RUN", message: "Start one tracking run per answer engine.", supported_providers: ANSWER_PROVIDERS }, 400);
+    const runProvider = providerIds[0];
 
     let promptQuery = admin.from("prompts").select("id,prompt_number,prompt,category,language,active").eq("project_id", projectId).eq("active", true).order("prompt_number");
     const selectedCategory = typeof body?.category === "string" ? body.category.trim() : "";
@@ -728,13 +733,18 @@ export function createVisibilityTrackingHandler(
       }, 409);
     }
 
-    const { data: modelConfig, error: modelConfigError } = await admin.from("llm_configs").select("model_id").eq("project_id", projectId).eq("provider", "chatgpt").maybeSingle();
+    const defaultModelFor: Record<string, string> = { chatgpt: "gpt-6-luna", gemini: "gemini-3.5-flash-lite", perplexity: "sonar", claude: "claude-haiku-5-5", deepseek: "deepseek-flash", doubao: "doubao-seed-2-1-pro", kimi: "kimi-k2.6", qwen: "qwen3.7-max" };
+    const { data: modelConfig, error: modelConfigError } = await admin.from("llm_configs").select("model_id").eq("project_id", projectId).eq("provider", runProvider).maybeSingle();
     if (modelConfigError) return json({ error: "MODEL_CONFIG_LOOKUP_FAILED" }, 500);
-    const chatgptModelId = String(modelConfig?.model_id || "gpt-6-luna");
-    const { data: secret, error: secretError } = await admin.from("llm_secrets").select("ciphertext").eq("project_id", projectId).eq("provider", "chatgpt").maybeSingle();
+    const runModelId = String(modelConfig?.model_id || defaultModelFor[runProvider]);
+    // Every run needs a ChatGPT key: it also reads each answer to list the companies it names, whichever engine wrote the answer.
+    const { data: secrets, error: secretError } = await admin.from("llm_secrets").select("provider,ciphertext").eq("project_id", projectId).in("provider", [...new Set(["chatgpt", runProvider])]);
     if (secretError) return json({ error: "API_KEY_LOOKUP_FAILED" }, 500);
-    if (!secret?.ciphertext) return json({ error: "CHATGPT_API_KEY_NOT_CONFIGURED" }, 400);
-    const apiKey = await decrypt(secret.ciphertext, projectId + ":chatgpt", getEnv);
+    const secretFor = (name: string) => secrets?.find((row: Record<string, unknown>) => row.provider === name)?.ciphertext as string | undefined;
+    if (!secretFor("chatgpt")) return json({ error: "CHATGPT_API_KEY_NOT_CONFIGURED", message: "A ChatGPT API key is required for every run, because it is also used to read the companies named in each answer." }, 400);
+    if (!secretFor(runProvider)) return json({ error: "API_KEY_NOT_CONFIGURED", provider: runProvider, message: "No API key is configured for " + runProvider + ". Add it in Settings." }, 400);
+    const apiKeyByProvider: Record<string, string> = { chatgpt: await decrypt(secretFor("chatgpt")!, projectId + ":chatgpt", getEnv) };
+    if (runProvider !== "chatgpt") apiKeyByProvider[runProvider] = await decrypt(secretFor(runProvider)!, projectId + ":" + runProvider, getEnv);
     const trackingLocationsForRun = resolveTrackingCountryCodes(project as Record<string, unknown>);
     if (!trackingLocationsForRun.length) return json({ error: "NO_VALID_TRACKING_LOCATIONS" }, 400);
     if (mode !== "sample") {
@@ -762,7 +772,7 @@ export function createVisibilityTrackingHandler(
         // filter, which could link a new day's candidate to an older date. Exact-scope
         // predecessor discovery and lineage assignment belong in the promotion RPC.
         const { error: runInsertError } = await admin.from("tracking_runs").insert({
-          id: runId, project_id: projectId, started_by: userId, provider: "chatgpt", status: "running",
+          id: runId, project_id: projectId, started_by: userId, provider: runProvider, status: "running",
           tracking_location: trackingLocationsForRun[0], category: isCategoryScopedRun ? selectedCategory : null,
           run_kind: isCategoryScopedRun ? "category" : "full",
           total_prompts: prompts.length * trackingLocationsForRun.length, completed_prompts: 0, failed_prompts: 0,
@@ -788,6 +798,7 @@ export function createVisibilityTrackingHandler(
           .select("run_id")
           .eq("project_id", projectId)
           .eq("run_date", todayMYT)
+          .eq("provider", runProvider)
           .maybeSingle();
         if (existingClaimError) {
           console.error("DAILY_TRACKING_CLAIM_LOOKUP_FAILED", existingClaimError.message);
@@ -799,7 +810,7 @@ export function createVisibilityTrackingHandler(
         if (existingClaim?.run_id) {
           const { error: claimUpdateError } = await admin.from("tracking_run_daily_claims")
             .update({ run_id: runId, started_by: userId, created_at: now })
-            .eq("project_id", projectId).eq("run_date", todayMYT);
+            .eq("project_id", projectId).eq("run_date", todayMYT).eq("provider", runProvider);
           if (claimUpdateError) {
             await admin.from("tracking_runs").delete().eq("id", runId);
             return json({ error: "DAILY_TRACKING_CLAIM_UPDATE_FAILED", message: claimUpdateError.message }, 500);
@@ -808,7 +819,7 @@ export function createVisibilityTrackingHandler(
             .eq("id", existingClaim.run_id).neq("status", "running");
         } else {
           const { error: claimInsertError } = await admin.from("tracking_run_daily_claims").insert({
-            project_id: projectId, run_date: todayMYT, run_id: runId, started_by: userId, created_at: now,
+            project_id: projectId, run_date: todayMYT, run_id: runId, started_by: userId, created_at: now, provider: runProvider,
           });
           if (claimInsertError) {
             await admin.from("tracking_runs").delete().eq("id", runId);
@@ -821,6 +832,7 @@ export function createVisibilityTrackingHandler(
           p_started_by: userId,
           p_run_id: runId,
           p_total_prompts: prompts.length * trackingLocationsForRun.length,
+          p_provider: runProvider,
         });
         if (claimError) {
           console.error("DAILY_TRACKING_CLAIM_FAILED", claimError.message);
@@ -851,6 +863,7 @@ export function createVisibilityTrackingHandler(
             p_started_by: userId,
             p_run_id: runId,
             p_total_prompts: prompts.length * trackingLocationsForRun.length,
+          p_provider: runProvider,
           });
           if (claimError) return json({ error: "DAILY_TRACKING_CLAIM_FAILED", message: "Could not reserve today's tracking run. Please contact an administrator." }, 500);
           const claim = Array.isArray(claimRows) ? claimRows[0] : claimRows;
@@ -897,7 +910,7 @@ export function createVisibilityTrackingHandler(
               timeZone: "Asia/Kuala_Lumpur", year: "numeric", month: "2-digit", day: "2-digit",
             }).format(new Date());
             const { data: existingClaim, error: existingClaimError } = await admin.from("tracking_run_daily_claims")
-              .select("run_id").eq("project_id", projectId).eq("run_date", todayMYT).maybeSingle();
+              .select("run_id").eq("project_id", projectId).eq("run_date", todayMYT).eq("provider", runProvider).maybeSingle();
             if (existingClaimError) return json({ error: "DAILY_TRACKING_CLAIM_LOOKUP_FAILED", message: existingClaimError.message }, 500);
 
             if (existingClaim?.run_id) {
@@ -924,7 +937,7 @@ export function createVisibilityTrackingHandler(
               if (insertionError) return insertionError;
               const { error: claimUpdateError } = await admin.from("tracking_run_daily_claims").update({
                 run_id: runId, started_by: userId, created_at: new Date().toISOString(),
-              }).eq("project_id", projectId).eq("run_date", todayMYT).eq("run_id", existingClaim.run_id);
+              }).eq("project_id", projectId).eq("run_date", todayMYT).eq("provider", runProvider).eq("run_id", existingClaim.run_id);
               if (claimUpdateError) {
                 await admin.from("tracking_runs").delete().eq("id", runId);
                 return json({ error: "DAILY_TRACKING_CLAIM_UPDATE_FAILED", message: claimUpdateError.message }, 500);
@@ -935,6 +948,7 @@ export function createVisibilityTrackingHandler(
                 p_started_by: userId,
                 p_run_id: runId,
                 p_total_prompts: prompts.length * trackingLocationsForRun.length,
+          p_provider: runProvider,
               });
               if (claimError) return json({ error: "DAILY_TRACKING_CLAIM_FAILED", message: "Could not reserve today's tracking run. Please contact an administrator." }, 500);
               const claim = Array.isArray(claimRows) ? claimRows[0] : claimRows;
@@ -958,7 +972,7 @@ export function createVisibilityTrackingHandler(
       }
       activeRunId = runId;
     }
-    const results = await processPrompts(prompts as Array<Record<string,unknown>>, providerIds, project as Record<string,unknown>, { chatgpt: apiKey }, trackingLocationsForRun, chatgptModelId, fetcher);
+    const results = await processPrompts(prompts as Array<Record<string,unknown>>, providerIds, project as Record<string,unknown>, apiKeyByProvider, trackingLocationsForRun, runModelId, fetcher);
     const succeeded = results.filter((r) => r.status === "completed");
     const failed = results.filter((r) => r.status === "failed");
 
@@ -1034,7 +1048,7 @@ export function createVisibilityTrackingHandler(
       // otherwise erase valid metrics from categories that have not run yet.
     }
     const rawRows = results.map((r) => ({
-      project_id: projectId, prompt_id: r.prompt_id, llm_provider: "chatgpt", captured_at: r.completed_at, tracking_location: r.tracking_location ?? null,
+      project_id: projectId, prompt_id: r.prompt_id, llm_provider: runProvider, captured_at: r.completed_at, tracking_location: r.tracking_location ?? null,
       prompt_snapshot: r.prompt, raw_response: r.raw_response ?? { error: r.error_message }, response_text: r.response_text ?? null,
       response_status: r.status, error_message: r.error_message ?? null, run_id: runId,
       project_snapshot: { company_domains: project.company_domains ?? [], company_terms: project.company_terms ?? [], categories: project.categories ?? [], tracking_locations: project.tracking_locations ?? [project.tracking_market ?? "MY"], tracking_location: r.tracking_location ?? null, answer_prompt_version: ANSWER_PROMPT_VERSION },
@@ -1071,7 +1085,7 @@ export function createVisibilityTrackingHandler(
         const resultLocation = String(result.tracking_location ?? trackingLocationsForRun[0]);
         const key = JSON.stringify([resultLocation, String(result.category), String(c.url)]);
         const old = citationsMap.get(key);
-        citationsMap.set(key, { project_id: projectId, metric_date: day, tracking_location: resultLocation, category: result.category, llm_provider: "chatgpt", url: c.url, page_name: c.page_name, company_name: c.company_name, is_company_related: c.is_company_related, frequency: Number(old?.frequency ?? 0) + 1, prompt_id: result.prompt_id });
+        citationsMap.set(key, { project_id: projectId, metric_date: day, tracking_location: resultLocation, category: result.category, llm_provider: runProvider, url: c.url, page_name: c.page_name, company_name: c.company_name, is_company_related: c.is_company_related, frequency: Number(old?.frequency ?? 0) + 1, prompt_id: result.prompt_id });
       }
       for (const host of result.competitor_hosts as string[]) {
         competitorMap.set(host, (competitorMap.get(host) ?? 0) + 1);
@@ -1207,7 +1221,7 @@ export function createVisibilityTrackingHandler(
         project_id: projectId,
         category: String(result.category ?? "General"),
         metric_date: day,
-        provider: String(result.provider ?? "chatgpt"),
+        provider: String(result.provider ?? runProvider),
         tracking_location: String(result.tracking_location ?? trackingLocationsForRun[0]),
         run_id: runId ?? null,
         citations: Array.isArray(result.citations) ? result.citations as Array<{ url: string }> : [],
@@ -1455,7 +1469,7 @@ export function createVisibilityTrackingHandler(
         const citations = citationCountsByEntity.get(entity.id) ?? 0;
         return {
           project_id: projectId, company_id: entity.id, category, metric_date: day, run_id: runId,
-          tracking_location: trackingLocation, llm_provider: "chatgpt",
+          tracking_location: trackingLocation, llm_provider: runProvider,
           presence_count: entityMentions, response_count: trackedResponseCount,
           mention_count: subset.reduce((sum, result) => sum + cachedTermMatches(result, String(result.response_text ?? ""), entity.aliases).count, 0),
           citation_count: citations,
@@ -1470,7 +1484,7 @@ export function createVisibilityTrackingHandler(
         ...metrics,
         citation_count: citationCountsByEntity.get(fixedTrackedId) ?? 0,
       };
-      await stageCandidateRows("visibility_daily", [row, { ...row, llm_provider: "chatgpt" }]);
+      await stageCandidateRows("visibility_daily", [row, { ...row, llm_provider: runProvider }]);
       }
     }
 
@@ -1535,7 +1549,7 @@ export function createVisibilityTrackingHandler(
       analysis_failures: extractionFailures,
       classification_failures: classificationFailures,
       visibility_score: succeeded.length ? Math.round(succeeded.filter((r) => r.company_mentioned).length / succeeded.length * 1000) / 10 : 0,
-      message: "ChatGPT tracking run finished and its replacement was published successfully." +
+      message: ENGINE_LABELS[runProvider] + " tracking run finished and its replacement was published successfully." +
         (extractionFailures ? " Entity extraction failed for " + extractionFailures + " response(s); metrics are unaffected." : ""),
     });
   } catch (error) {

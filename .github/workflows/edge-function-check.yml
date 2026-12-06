@@ -30,3 +30,5 @@ jobs:
         run: deno test --no-check --node-modules-dir=none --allow-read supabase/functions/visibility-tracking/mention-accuracy.test.ts
       - name: Test provider retry policy
         run: deno test --no-check --node-modules-dir=none supabase/functions/visibility-tracking/provider-retry.test.ts
+      - name: Test answer engine clients
+        run: deno test --no-check --node-modules-dir=none supabase/functions/visibility-tracking/provider-clients.test.ts

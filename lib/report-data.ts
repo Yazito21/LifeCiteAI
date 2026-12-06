@@ -10,7 +10,7 @@ export type PeriodChoice = "Last 7 Days" | "Last 30 Days" | "Last 90 Days" | "Cu
 export type ReportPeriod = { label: string; start: string; end: string };
 
 export const ENGINE_LABELS: Record<string, string> = {
-  chatgpt: "ChatGPT", gemini: "Gemini", perplexity: "Perplexity", google_ai_overview: "Google AI Overview", claude: "Claude",
+  chatgpt: "ChatGPT", gemini: "Gemini", perplexity: "Perplexity", claude: "Claude", deepseek: "DeepSeek", doubao: "Doubao", kimi: "Kimi", qwen: "Qwen",
 };
 
 const MAX_COMPETITORS = 3;
