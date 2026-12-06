@@ -961,3 +961,84 @@ html.dark .lc-logo-tile {
     drop-shadow(0 1.5px 0 #0b3b2a) drop-shadow(0 -1.5px 0 #0b3b2a)
     drop-shadow(0 8px 8px rgba(0, 0, 0, .4));
 }
+
+/* ---------- User guide ---------- */
+.guide-nav-label { margin: 0 0 .6rem; font-size: .68rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted-foreground); }
+.guide-nav { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .15rem; }
+.guide-nav-item { display: block; border-radius: .6rem; padding: .5rem .75rem; font-size: .86rem; font-weight: 600; color: var(--foreground); transition: background .15s, color .15s; }
+.guide-nav-item:hover { background: color-mix(in srgb, var(--card) 90%, var(--primary)); }
+.guide-nav-item.is-active { background: var(--primary); color: var(--primary-foreground); }
+.guide-nav-sections { list-style: none; margin: .25rem 0 .4rem .85rem; padding: 0 0 0 .75rem; border-left: 2px solid var(--line); display: flex; flex-direction: column; gap: .1rem; }
+.guide-nav-sections a { display: block; padding: .25rem .4rem; font-size: .78rem; line-height: 1.35; color: var(--muted-foreground); border-radius: .4rem; }
+.guide-nav-sections a:hover { color: var(--primary); }
+@media (max-width: 1023px) { .guide-nav { flex-direction: row; flex-wrap: wrap; } .guide-nav-sections { display: none; } }
+
+.guide-article { max-width: 52rem; }
+.guide-read-time { display: inline-flex; align-items: center; gap: .25rem; margin-left: .9rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--muted-foreground); }
+.guide-lead { margin: .9rem 0 0; font-size: 1.1rem; line-height: 1.75; color: var(--muted-foreground); }
+.guide-h2 { margin: 2.6rem 0 .6rem; padding-top: 1.4rem; border-top: 1px solid var(--line); font-size: 1.55rem; font-weight: 700; letter-spacing: -.01em; scroll-margin-top: 1rem; }
+.guide-h3 { margin: 1.7rem 0 .4rem; font-size: 1.1rem; font-weight: 700; }
+.guide-anchor { margin-left: .5rem; font-size: .9em; color: var(--muted-foreground); opacity: 0; text-decoration: none; }
+.guide-h2:hover .guide-anchor { opacity: .8; }
+.guide-p { margin: .85rem 0 0; font-size: 1rem; line-height: 1.85; }
+:lang(zh-CN) .guide-p, :lang(zh-CN) .guide-list { line-height: 2; letter-spacing: .01em; }
+.guide-list { margin: .8rem 0 0; padding-left: 1.4rem; list-style: disc; font-size: 1rem; line-height: 1.8; }
+.guide-list-ordered { list-style: decimal; }
+.guide-list li { margin: .35rem 0; padding-left: .2rem; }
+.guide-link { color: var(--primary); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.guide-code { padding: .08rem .35rem; border-radius: .35rem; background: var(--muted); font-size: .88em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+.guide-callout { display: flex; gap: .8rem; margin: 1.3rem 0 0; padding: .9rem 1.1rem; border-radius: .8rem; border: 1px solid var(--line); border-left-width: 4px; background: var(--card); }
+.guide-callout-icon { flex: none; margin-top: .2rem; }
+.guide-callout-title { margin: 0; font-size: .8rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.guide-callout-body { margin: .25rem 0 0; font-size: .95rem; line-height: 1.7; }
+.guide-callout-note { border-left-color: var(--primary); }
+.guide-callout-tip { border-left-color: var(--lw-saffaron); background: color-mix(in srgb, var(--card) 92%, var(--lw-saffaron)); }
+.guide-callout-warning { border-left-color: var(--danger); background: color-mix(in srgb, var(--card) 94%, var(--danger)); }
+
+.guide-formula { margin: 1.4rem 0 0; padding: 1rem 1.2rem; border-radius: .9rem; border: 1px solid var(--line); background: var(--card); }
+.guide-formula figcaption { font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--primary); }
+.guide-formula pre { margin: .55rem 0 0; padding: .8rem 1rem; overflow-x: auto; border-radius: .6rem; background: var(--muted); font-size: .92rem; line-height: 1.7; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; }
+.guide-formula ul { margin: .7rem 0 0; padding-left: 1.2rem; list-style: disc; font-size: .93rem; line-height: 1.7; }
+.guide-example { margin: 1.1rem 0 0; padding: .85rem 1.1rem; border-radius: .8rem; border: 1px dashed var(--line); background: color-mix(in srgb, var(--card) 94%, var(--lw-saffaron)); }
+.guide-example p { margin: .25rem 0 0; font-size: .95rem; line-height: 1.75; }
+.guide-example .guide-example-title { margin: 0; font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
+
+.guide-table-wrap { margin: 1.2rem 0 0; overflow-x: auto; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); }
+.guide-table { width: 100%; border-collapse: collapse; font-size: .9rem; line-height: 1.6; }
+.guide-table th { padding: .65rem .9rem; text-align: left; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); background: var(--muted); }
+.guide-table td { padding: .65rem .9rem; vertical-align: top; border-top: 1px solid var(--line); }
+
+.guide-pipeline { list-style: none; margin: 1.3rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .7rem; }
+.guide-pipeline li { display: flex; gap: .9rem; padding: .85rem 1rem; border-radius: .9rem; border: 1px solid var(--line); background: var(--card); }
+.guide-pipeline-n { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); font-size: .85rem; font-weight: 800; }
+.guide-pipeline-title { margin: 0; font-weight: 700; }
+.guide-pipeline-text { margin: .2rem 0 0; font-size: .93rem; line-height: 1.7; color: var(--muted-foreground); }
+
+.guide-cards { margin: 1.3rem 0 0; display: grid; gap: .9rem; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); }
+.guide-card { position: relative; display: flex; flex-direction: column; gap: .4rem; padding: 1.1rem 1.2rem 2.2rem; border-radius: 1rem; border: 1px solid var(--line); background: var(--card); transition: transform .15s, box-shadow .15s; }
+.guide-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(19, 48, 32, .12); }
+.guide-card-title { font-weight: 700; }
+.guide-card-text { font-size: .88rem; line-height: 1.65; color: var(--muted-foreground); }
+.guide-card-go { position: absolute; right: 1rem; bottom: .8rem; color: var(--primary); }
+
+.guide-terms { margin: 1.2rem 0 0; display: flex; flex-direction: column; }
+.guide-term { padding: 1rem 0; border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
+.guide-term dt { font-size: 1.05rem; font-weight: 700; }
+.guide-term dd { margin: .3rem 0 0; font-size: .96rem; line-height: 1.8; }
+.guide-term-how { display: block; margin-top: .35rem; color: var(--muted-foreground); }
+
+.guide-faq { margin: 1.2rem 0 0; display: flex; flex-direction: column; gap: .6rem; }
+.guide-faq details { border: 1px solid var(--line); border-radius: .8rem; background: var(--card); padding: .2rem 1.1rem; }
+.guide-faq summary { cursor: pointer; padding: .8rem 0; font-weight: 700; line-height: 1.5; }
+.guide-faq details p { margin: 0 0 1rem; line-height: 1.8; }
+
+.guide-pager { max-width: 52rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 1rem; }
+.guide-pager-link { display: flex; flex-direction: column; gap: .2rem; max-width: 48%; padding: .8rem 1.1rem; border: 1px solid var(--line); border-radius: .9rem; background: var(--card); font-weight: 700; transition: border-color .15s; }
+.guide-pager-link:hover { border-color: var(--primary); }
+.guide-pager-link span { display: inline-flex; align-items: center; gap: .3rem; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
+.guide-pager-next { text-align: right; align-items: flex-end; margin-left: auto; }
+
+/* The platform capitalises every heading; guide headings are sentence case in English and must stay as written. */
+.guide-article h1, .guide-article h2, .guide-article h3, .guide-article .page-title { text-transform: none; }
+:lang(zh-CN) .guide-article .page-eyebrow { letter-spacing: .08em; }

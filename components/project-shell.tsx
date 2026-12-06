@@ -116,6 +116,7 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <Link href="/user-guide" className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-white/80 transition hover:bg-white/10 hover:text-white"><BookOpen size={13} aria-hidden="true" />User guide</Link>
             <span className="hidden rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-medium text-white/65 lg:inline-flex">Project workspace</span>
             <><LanguageToggle /><ThemeToggle /></>
           </div>

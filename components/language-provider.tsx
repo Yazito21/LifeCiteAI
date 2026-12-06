@@ -32,6 +32,7 @@ const zh: Record<string, string> = {
   "Project navigation": "项目导航",
   "Back to projects": "返回项目列表",
   "Home": "首页",
+  "User guide": "用户指南",
   "Workspace": "工作区",
   "Workspaces": "工作区",
   "Projects": "项目",
