@@ -43,7 +43,7 @@ function GuideContent({ slug }: { slug: string }) {
       <div className="relative mx-auto flex min-h-[82px] w-full max-w-[1500px] items-center justify-between gap-4 px-4 py-4 sm:px-7 lg:px-8">
         <Link href="/user-guide" className="flex min-w-0 items-center gap-3" aria-label="LifeCiteAI user guide">
           <img src="/lifeciteai-logo.png" alt="LifeCiteAI" className="h-12 w-auto drop-shadow-[0_4px_8px_rgba(0,0,0,0.35)]" />
-          <span className="hidden items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-white/75 sm:inline-flex"><BookOpen size={13} />{text({ en: "User guide", zh: "用户指南" })}</span>
+          <span className="hidden items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-white/75 sm:inline-flex"><BookOpen size={13} />{text({ en: "User Guide", zh: "用户指南" })}</span>
         </Link>
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <Link href="/home" className="hidden items-center gap-1.5 text-[11px] font-medium text-white/70 transition hover:text-white sm:inline-flex"><ArrowLeft size={13} />{text({ en: "Back to platform", zh: "返回平台" })}</Link>
@@ -68,7 +68,7 @@ function GuideContent({ slug }: { slug: string }) {
 
       <main className="min-w-0">
         <article className="guide-article" data-no-translate="true">
-          <p className="page-eyebrow">{text({ en: "User guide", zh: "用户指南" })}<span className="guide-read-time"><Clock size={12} aria-hidden="true" />{page.minutes} {text({ en: "min read", zh: "分钟阅读" })}</span></p>
+          <p className="page-eyebrow">{text({ en: "User Guide", zh: "用户指南" })}<span className="guide-read-time"><Clock size={12} aria-hidden="true" />{page.minutes} {text({ en: "min read", zh: "分钟阅读" })}</span></p>
           <h1 className="page-title">{text(page.title)}</h1>
           <p className="guide-lead">{text(page.summary)}</p>
           <Blocks blocks={page.blocks} />
