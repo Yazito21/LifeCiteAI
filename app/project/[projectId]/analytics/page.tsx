@@ -28,7 +28,7 @@ export default function AnalyticsPage(){
  return <ProjectShell>
   <div className="ops-page">
     <header className="page-heading">
-     <div className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-0 flex-1">
+     <div className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-[min(100%,18rem)] flex-1">
       <p className="page-eyebrow">Analytics</p>
       <h1 className="page-title mt-1">Detailed analytics</h1>
       <p className="page-description mt-2">Use these filters to choose the reporting period, categories and AI answer engines included in the analysis. The charts update to show averages across the selected categories and engines. Results are grouped into visibility, share of voice and average position, followed by a comparison of the latest values for each engine. A missing data point means no result was recorded for that date.</p>

@@ -40,19 +40,19 @@ function GuideContent({ slug }: { slug: string }) {
 
   return <div className="min-h-screen min-w-0 bg-[var(--background)] text-[var(--foreground)]" data-no-translate="true">
     <header className="relative overflow-hidden border-b border-[var(--border)] bg-[var(--lw-dark-serpent)] text-white shadow-[0_10px_35px_rgba(19,48,32,0.16)]">
-      <div className="relative mx-auto flex min-h-[82px] w-full max-w-[1500px] items-center justify-between gap-4 px-4 py-4 sm:px-7 lg:px-8">
+      <div className="relative mx-auto flex min-h-[82px] w-full max-w-[1500px] flex-col items-start gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-7 lg:px-8">
         <Link href="/user-guide" className="flex min-w-0 items-center gap-3" aria-label="LifeCiteAI user guide">
-          <img src="/lifeciteai-logo.png" alt="LifeCiteAI" className="h-12 w-auto drop-shadow-[0_4px_8px_rgba(0,0,0,0.35)]" />
+          <img src="/lifeciteai-logo.png" alt="LifeCiteAI" className="h-11 w-auto max-w-none shrink-0 drop-shadow-[0_4px_8px_rgba(0,0,0,0.35)] sm:h-12" />
           <span className="hidden items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-white/75 sm:inline-flex"><BookOpen size={13} />{text({ en: "User Guide", zh: "用户指南" })}</span>
         </Link>
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <Link href="/home" className="hidden items-center gap-1.5 text-[11px] font-medium text-white/70 transition hover:text-white sm:inline-flex"><ArrowLeft size={13} />{text({ en: "Back to platform", zh: "返回平台" })}</Link>
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <Link href="/home" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-white/80 transition hover:text-white sm:border-0 sm:bg-transparent sm:p-0 sm:font-medium sm:text-white/70"><ArrowLeft size={13} />{text({ en: "Back to platform", zh: "返回平台" })}</Link>
           <><LanguageToggle /><ThemeToggle /></>
         </div>
       </div>
     </header>
 
-    <div className="mx-auto grid w-full max-w-[1500px] gap-8 px-4 py-8 sm:px-7 lg:grid-cols-[270px_minmax(0,1fr)] lg:px-8 lg:py-10">
+    <div className="mx-auto grid w-full max-w-[1500px] grid-cols-[minmax(0,1fr)] gap-6 px-4 py-6 sm:px-7 sm:gap-8 sm:py-8 lg:grid-cols-[270px_minmax(0,1fr)] lg:px-8 lg:py-10">
       <nav aria-label={text({ en: "User guide pages", zh: "用户指南目录" })} className="lg:sticky lg:top-6 lg:self-start">
         <p className="guide-nav-label">{text({ en: "Guide contents", zh: "指南目录" })}</p>
         <ul className="guide-nav">
