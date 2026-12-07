@@ -1081,3 +1081,21 @@ html.dark .lc-logo-tile {
 .fg-swatch { display: inline-block; width: .9rem; height: .9rem; border-radius: .25rem; background: var(--primary); }
 .fg-swatch-alt { background: var(--lw-saffaron); }
 .fg-swatch-blank { background: var(--muted); border: 1px solid var(--line); }
+
+
+/* ---- Mobile layout ---------------------------------------------------- */
+/* Sign-in pages: logo on the left, language/theme switches on the right. Wraps instead of overlapping on narrow phones. */
+.auth-topbar { position:absolute; inset:0 0 auto 0; z-index:20; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; padding:1rem; }
+@media (min-width:640px) { .auth-topbar { padding:1.25rem; } }
+/* Horizontally scrolling tab bar without the grey scrollbar. */
+.project-nav-scroll { scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.project-nav-scroll::-webkit-scrollbar { display:none; }
+/* User guide chapter list: one swipeable row on phones instead of a wall of wrapped chips. */
+@media (max-width:1023px) {
+  .guide-nav { flex-wrap:nowrap; overflow-x:auto; gap:.35rem; padding-bottom:.35rem; scrollbar-width:none; }
+  .guide-nav::-webkit-scrollbar { display:none; }
+  .guide-nav > li { flex:0 0 auto; }
+  .guide-nav-item { white-space:nowrap; border:1px solid var(--line); }
+}
+/* The global `a { color: inherit }` is unlayered, so it beats Tailwind colour utilities; the selected tab needs its own rule. */
+.project-tab-active, .project-tab-active:hover { color: var(--primary-foreground); }

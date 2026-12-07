@@ -130,7 +130,7 @@ export default function LeaderboardsPage() {
   const visibleRows = expanded ? searchResults : searchResults.slice(0, 10);
 
   return <ProjectShell><div className="ops-page">
-    <div className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-0 flex-1">
+    <div className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-[min(100%,18rem)] flex-1">
     <p className="page-eyebrow">Competitive Landscape</p>
     <h2 className="page-title mt-1">Leaderboards</h2>
     <p className="page-description mt-2">Compare the company with its registered direct competitors using the selected reporting period, category and AI answer engines. The table updates when you change the filters. Search for a company by name or expand the table to view all entries. Only companies with valid results for the selected scope are included. Ties are resolved by visibility score, then citation count, and finally company name. The arrow beside each rank shows the change from the previous period; green indicates an improvement and red indicates a decline.</p>

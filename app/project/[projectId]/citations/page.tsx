@@ -157,7 +157,7 @@ export default function CitationsPage() {
 
 
   return <ProjectShell><div className="ops-page">
-    <div className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-0 flex-1">
+    <div className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-[min(100%,18rem)] flex-1">
     <p className="page-eyebrow">Citations</p>
     <h2 className="page-title mt-1">Citation intelligence</h2>
     <p className="page-description mt-2">Explore the pages that AI answer engines cite when responding to your tracked prompts. Choose a reporting period and AI answer engines, then review the tables of pages from your website and other cited sources. Use the search field to find specific pages, or expand a table to view all available entries.</p>

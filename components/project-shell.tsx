@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import {
   Activity, ArrowLeft, BarChart3, BookOpen, LayoutDashboard,
-  Menu, Settings, ShieldCheck, UsersRound, X, FlaskConical, MessageSquareText, Trophy, FileText, Swords,
+  Settings, ShieldCheck, UsersRound, FlaskConical, MessageSquareText, Trophy, FileText, Swords,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { LanguageToggle, ThemeToggle } from "@/components/language-provider";
@@ -42,7 +42,7 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
   const [role, setRole] = useState<UserRole>("viewer");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -63,6 +63,14 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
     void load();
     return () => { active = false; };
   }, [projectId, router]);
+
+  // On a phone the tab bar scrolls sideways: bring the current tab into view.
+  useEffect(() => {
+    const bar = navRef.current;
+    const tab = bar?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!bar || !tab) return;
+    bar.scrollTo({ left: Math.max(0, tab.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2), behavior: "auto" });
+  }, [pathname, loading]);
 
   async function signOut() {
     await supabase.auth.signOut();
@@ -95,19 +103,19 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
       <div className="pointer-events-none absolute inset-0 opacity-25 [background-image:linear-gradient(rgba(255,255,255,.055)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.055)_1px,transparent_1px)] [background-size:28px_28px]" />
       <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[var(--lw-saffaron)]/10 blur-3xl" />
       <div className="relative mx-auto w-full max-w-[1500px] px-4 sm:px-7 lg:px-8">
-        <div className="flex min-h-[82px] items-center justify-between gap-4 py-3.5">
-          <div className="min-w-0">
-            <Link href="/home" className="mb-1.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-white/60 transition hover:text-white">
+        <div className="flex min-h-[82px] flex-col items-stretch gap-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-3.5">
+          <div className="min-w-0 sm:flex-1">
+            <Link href="/home" className="mb-1.5 inline-flex items-center gap-1.5 whitespace-nowrap text-[11px] font-medium text-white/60 transition hover:text-white">
               <ArrowLeft size={13} /> All projects
             </Link>
             <div className="flex min-w-0 items-center gap-3">
-              <div className="inline-flex h-14 min-w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/20 bg-white !bg-white shadow-sm">
+              <div className="inline-flex h-12 min-w-12 max-w-[55%] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/20 bg-white !bg-white shadow-sm sm:h-14 sm:min-w-14 sm:max-w-[240px]">
                 {project.company_logo_url
-                  ? <img src={project.company_logo_url} alt="" className="h-full w-auto max-w-[240px] object-contain p-1.5" />
+                  ? <img src={project.company_logo_url} alt="" className="h-full w-auto max-w-full object-contain p-1.5" />
                   : <span className="font-black text-[var(--lw-castleton-green)]">AI</span>}
               </div>
               <div className="min-w-0">
-                <h1 className="truncate text-sm font-semibold tracking-tight sm:text-lg">{project.company_name}</h1>
+                <h1 className="text-sm font-semibold leading-tight tracking-tight line-clamp-2 sm:truncate sm:text-lg">{project.company_name}</h1>
                 <div className="mt-0.5 flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-white/50 sm:text-[10px]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[var(--lw-saffaron)]" />
                   LifeCiteAI
@@ -115,20 +123,17 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:gap-3">
             <Link href="/user-guide" className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-white/80 transition hover:bg-white/10 hover:text-white"><BookOpen size={13} aria-hidden="true" />User Guide</Link>
             <><LanguageToggle /><ThemeToggle /></>
             <span className="hidden rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-medium text-white/65 lg:inline-flex">Project Workspace</span>
           </div>
-          <button type="button" onClick={() => setMobileNavOpen((v) => !v)} className="rounded-lg p-2 text-white hover:bg-white/10 sm:hidden" aria-label="Toggle project navigation">
-            {mobileNavOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
         </div>
       </div>
     </header>
 
     <div className="platform-shell-chrome w-full border-b border-[var(--border)] bg-[var(--card)] shadow-[0_2px_12px_rgba(19,48,32,0.06)]">
-      <nav className="mx-auto flex w-full max-w-[1500px] justify-start gap-1 overflow-x-auto px-2 py-1.5 sm:justify-center sm:px-5 lg:px-8" aria-label="Project navigation">
+      <nav ref={navRef} className="project-nav-scroll mx-auto flex w-full max-w-[1500px] justify-start gap-1 overflow-x-auto px-2 py-1.5 sm:justify-center sm:px-5 lg:px-8" aria-label="Project navigation">
         {nav.map(([label, segment, Icon]) => {
           const href = `/project/${projectId}${segment}`;
           const active = pathname === href || (segment !== "" && pathname.startsWith(`${href}/`))
@@ -137,8 +142,8 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
           return <Link
             key={segment || "dashboard"}
             href={href}
-            onClick={() => setMobileNavOpen(false)}
-            className={`flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-[11px] font-semibold transition sm:px-3 sm:text-xs ${active ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm" : "text-[var(--muted-foreground)] hover:bg-[var(--accent)] hover:text-[var(--foreground)]"}`}
+            aria-current={active ? "page" : undefined}
+            className={`flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-[11px] font-semibold transition sm:px-3 sm:text-xs ${active ? "project-tab-active bg-[var(--primary)] shadow-sm" : "text-[color:var(--muted-foreground)] hover:bg-[var(--accent)] hover:text-[color:var(--foreground)]"}`}
           >
             <Icon size={15} strokeWidth={active ? 2.3 : 1.9} />
             {label}
