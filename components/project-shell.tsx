@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useScrolled } from "@/components/use-scrolled";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import {
   Activity, ArrowLeft, BarChart3, BookOpen, LayoutDashboard,
@@ -42,7 +43,7 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
   const [role, setRole] = useState<UserRole>("viewer");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const [scrolled, setScrolled] = useState(false);
+  const scrolled = useScrolled();
   // Pages render only in the browser, as before, and load their data alongside the header.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -77,14 +78,6 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
     void load();
     return () => { active = false; };
   }, [projectId, router, pathname]);
-
-  // Header and tab bar stay pinned. On phones, once the page is scrolled, the secondary rows fold away so the pinned area stays short.
-  useEffect(() => {
-    const onScroll = () => setScrolled((was) => (was ? window.scrollY > 12 : window.scrollY > 72));
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   // On a phone the tab bar scrolls sideways: bring the current tab into view.
   useEffect(() => {
@@ -133,9 +126,6 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
       <div className="relative mx-auto w-full max-w-[1500px] px-4 sm:px-7 lg:px-8">
         <div className="flex min-h-[82px] flex-col items-stretch gap-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-3.5">
           <div className="min-w-0 sm:flex-1">
-            <Link href="/home" className="shell-collapsible mb-1.5 inline-flex items-center gap-1.5 whitespace-nowrap text-[11px] font-medium text-white/60 transition hover:text-white">
-              <ArrowLeft size={13} /> All projects
-            </Link>
             <div className="flex min-w-0 items-center gap-3">
               <div className="inline-flex h-12 min-w-12 max-w-[55%] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/20 bg-white !bg-white shadow-sm sm:h-14 sm:min-w-14 sm:max-w-[240px]">
                 {project.company_logo_url
@@ -151,17 +141,18 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
           </div>
-          <div className="shell-collapsible flex flex-wrap items-center gap-2 sm:shrink-0 sm:gap-3">
-            <Link href="/user-guide" className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-white/80 transition hover:bg-white/10 hover:text-white"><BookOpen size={13} aria-hidden="true" />User Guide</Link>
+          <div className="shell-collapsible shell-controls">
+            <Link href="/home" className="shell-pill"><ArrowLeft size={13} aria-hidden="true" />All Projects</Link>
             <><LanguageToggle /><ThemeToggle /></>
-            <span className="hidden rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-medium text-white/65 lg:inline-flex">Project Workspace</span>
+            <span className="shell-pill shell-pill-static shell-hide-lg">Project Workspace</span>
+            <Link href="/user-guide" className="shell-pill shell-pill-glow"><BookOpen size={13} aria-hidden="true" />User Guide</Link>
           </div>
         </div>
       </div>
     </header>
 
     <div className="platform-shell-chrome w-full border-b border-[var(--border)] bg-[var(--card)] shadow-[0_2px_12px_rgba(19,48,32,0.06)]">
-      <nav ref={navRef} className="project-nav-scroll mx-auto flex w-full max-w-[1500px] justify-start gap-1 overflow-x-auto px-2 py-1.5 sm:justify-center sm:px-5 lg:px-8" aria-label="Project navigation">
+      <nav ref={navRef} className="project-nav-scroll mx-auto flex w-full max-w-[1500px] justify-start gap-1 overflow-x-auto px-2 py-1.5 sm:justify-between sm:px-7 lg:px-8" aria-label="Project navigation">
         {nav.map(([label, segment, Icon]) => {
           const href = `/project/${projectId}${segment}`;
           const active = pathname === href || (segment !== "" && pathname.startsWith(`${href}/`))

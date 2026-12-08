@@ -251,12 +251,12 @@ export default function ResponsesPage() {
               <input type="date" value={toDate} min={fromDate || MIN_TRACKING_DATE} max={today} onChange={(e) => setToDate(e.target.value)} className="platform-input mt-2 text-sm"/>
             </label>
           </div>
-          <div className="mt-4"><p className="mb-2 text-xs font-semibold text-[var(--muted-foreground)]">Categories</p><div className="flex flex-wrap gap-2">
-            {categoryOptions.map((category) => <label key={category} className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] px-3 py-2 text-xs"><input type="checkbox" checked={categories.includes(category)} onChange={(e) => setCategories((s) => e.target.checked ? [...s, category] : s.filter((x) => x !== category))} className="accent-emerald-600"/>{category}</label>)}
+          <div className="mt-4"><p className="mb-2 text-xs font-semibold text-[var(--muted-foreground)]">Categories</p><div className="ops-chip-row">
+            {categoryOptions.map((category) => <label key={category} className="ops-chip"><input type="checkbox" checked={categories.includes(category)} onChange={(e) => setCategories((s) => e.target.checked ? [...s, category] : s.filter((x) => x !== category))} className="accent-emerald-600"/>{category}</label>)}
             {!categoryOptions.length && <span className="text-xs text-[var(--muted-foreground)]">No categories found.</span>}
           </div></div>
-          <div className="mt-4"><p className="mb-2 text-xs font-semibold text-[var(--muted-foreground)]">AI engines</p><div className="flex flex-wrap gap-2">
-            {Object.entries(providerLabels).map(([id,label]) => <label key={id} className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] px-3 py-2 text-xs"><input type="checkbox" checked={provider.includes(id)} onChange={(e) => setProvider((s) => e.target.checked ? [...s,id] : s.filter((x) => x !== id))} className="accent-emerald-600"/>{label}</label>)}
+          <div className="mt-4"><p className="mb-2 text-xs font-semibold text-[var(--muted-foreground)]">AI engines</p><div className="ops-chip-row is-equal">
+            {Object.entries(providerLabels).map(([id,label]) => <label key={id} className="ops-chip"><input type="checkbox" checked={provider.includes(id)} onChange={(e) => setProvider((s) => e.target.checked ? [...s,id] : s.filter((x) => x !== id))} className="accent-emerald-600"/>{label}</label>)}
           </div></div>
           <div className="mt-5 flex justify-end border-t border-[var(--border)] pt-4"><button type="button" onClick={() => void loadResponses()} disabled={loading} className="platform-btn platform-btn-primary h-10 px-5">{loading ? "Loading…" : "Show responses"}</button></div>
         </section>

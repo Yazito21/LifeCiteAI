@@ -117,16 +117,15 @@ export default function ProjectSetupPage() {
   const props = { draft, update };
 
   return <div className="min-h-screen min-w-0 bg-[var(--background)] text-[var(--foreground)]">
-    <header className="platform-shell-chrome border-b border-[var(--border)] bg-[var(--lw-dark-serpent)] text-white">
-      <div className="mx-auto flex min-h-[82px] w-full max-w-[1000px] items-center justify-between gap-4 px-4 py-4 sm:px-7">
+    <header className="platform-shell-chrome sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--lw-dark-serpent)] text-white">
+      <div className="mx-auto flex min-h-[82px] w-full max-w-[1000px] flex-col items-start gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-7 sm:py-4">
         <Link href="/home" aria-label="LifeCiteAI home"><img src="/lifeciteai-logo.webp" alt="LifeCiteAI" className="h-11 w-auto"/></Link>
-        <div className="flex shrink-0 items-center gap-2"><LanguageToggle/><ThemeToggle/></div>
+        <div className="shell-controls"><Link href="/home" className="shell-pill"><ArrowLeft size={13} aria-hidden="true"/>All Projects</Link><LanguageToggle/><ThemeToggle/></div>
       </div>
     </header>
 
     <main className="mx-auto w-full max-w-[1000px] px-4 py-8 sm:px-7">
-      <Link href="/home" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)]"><ArrowLeft size={15}/> All projects</Link>
-      <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div><p className="page-eyebrow">New project</p><h1 className="page-title mt-1">Project setup</h1></div>
         {allowed && !created && <button type="button" onClick={startOver} disabled={busy} className="platform-btn disabled:opacity-40"><RotateCcw size={14}/> Start over</button>}
       </div>

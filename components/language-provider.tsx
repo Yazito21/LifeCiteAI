@@ -25,6 +25,21 @@ const zh: Record<string, string> = {
   "Settings": "设置",
   "Accounts": "账户",
   "All projects": "所有项目",
+  "Search projects": "搜索项目",
+  "Clear search": "清除搜索",
+  "No matching projects": "没有匹配的项目",
+  "Try a different name.": "请尝试其他名称。",
+  "Template ready": "模板已就绪",
+  "No template": "暂无模板",
+  "Checking template…": "正在检查模板…",
+  "Upload template": "上传模板",
+  "No template has been uploaded for this report type yet.": "此报告类型尚未上传模板。",
+  "Technical Audit Report Template": "技术审计报告模板",
+  "Simple Report PowerPoint Template": "简易报告 PowerPoint 模板",
+  "Introductory Report PowerPoint Template": "入门报告 PowerPoint 模板",
+  "Competitor Comparison Report PowerPoint Template": "竞争对手对比报告 PowerPoint 模板",
+  "No Technical Audit reports yet.": "暂无技术审计报告。",
+  "All Projects": "所有项目",
   "Project workspace": "项目工作区",
   "Project Workspace": "项目工作区",
   "AI Visibility Intelligence Platform": "AI 可见度智能平台",
@@ -2278,7 +2293,7 @@ export function ThemeToggle() {
   const labels = language === "zh" ? ["浅色", "深色"] : ["Light", "Dark"];
   return (
     <div role="group" aria-label={language === "zh" ? "外观主题" : "Appearance theme"} data-no-translate="true"
-      className="platform-segmented-toggle relative inline-flex h-[30px] w-[104px] shrink-0 items-center rounded-full border border-white/25 bg-[#173d2d] p-[3px] text-[10px] font-semibold shadow-inner">
+      className="platform-segmented-toggle shell-control relative inline-flex shrink-0 items-center rounded-full border border-white/25 bg-[#173d2d] p-[3px] text-[10px] font-semibold shadow-inner">
       <span aria-hidden="true" className={`platform-segmented-toggle-thumb pointer-events-none absolute inset-y-[3px] left-[3px] w-[calc(50%-3px)] rounded-full bg-white shadow-sm transition-transform duration-200 ease-in-out ${theme === "dark" ? "translate-x-full" : "translate-x-0"}`} />
       <button type="button" onClick={() => setTheme("light")} aria-pressed={theme === "light"}
         aria-label={language === "zh" ? "切换到浅色模式" : "Switch to light mode"}
@@ -2304,21 +2319,13 @@ export function LanguageToggle({ compact = false }: { compact?: boolean }) {
       aria-label={language === "zh" ? "语言" : "Language"}
       data-no-translate="true"
       className={compact
-        ? "relative inline-flex h-[30px] w-[104px] shrink-0 items-center rounded-full border border-white/25 bg-white/10 p-[3px] text-[10px] font-semibold shadow-inner"
-        : "relative inline-flex h-[30px] w-[104px] shrink-0 items-center rounded-full border border-white/25 bg-white/10 p-[3px] text-[10px] font-semibold shadow-inner"}
+        ? "shell-control relative inline-flex shrink-0 items-center rounded-full border border-white/25 bg-white/10 p-[3px] text-[10px] font-semibold shadow-inner"
+        : "shell-control relative inline-flex shrink-0 items-center rounded-full border border-white/25 bg-white/10 p-[3px] text-[10px] font-semibold shadow-inner"}
     >
       <span
         aria-hidden="true"
-        className={`platform-segmented-toggle-thumb pointer-events-none absolute inset-y-[3px] left-[3px] w-[calc(50%-3px)] rounded-full bg-white shadow-sm transition-transform duration-200 ease-in-out ${language === "en" ? "translate-x-full" : "translate-x-0"}`}
+        className={`platform-segmented-toggle-thumb pointer-events-none absolute inset-y-[3px] left-[3px] w-[calc(50%-3px)] rounded-full bg-white shadow-sm transition-transform duration-200 ease-in-out ${language === "zh" ? "translate-x-full" : "translate-x-0"}`}
       />
-      <button
-        type="button"
-        onClick={() => setLanguage("zh")}
-        aria-pressed={language === "zh"}
-        aria-label={language === "zh" ? "已选择中文" : "Switch to Chinese"}
-        data-header-toggle-option="true"
-        className={`platform-header-toggle-option relative z-10 flex h-full flex-1 items-center justify-center rounded-full px-1 transition-colors duration-200 ${language === "zh" ? "is-selected" : ""}`}
-      >中文</button>
       <button
         type="button"
         onClick={() => setLanguage("en")}
@@ -2327,6 +2334,14 @@ export function LanguageToggle({ compact = false }: { compact?: boolean }) {
         data-header-toggle-option="true"
         className={`platform-header-toggle-option relative z-10 flex h-full flex-1 items-center justify-center rounded-full px-1 transition-colors duration-200 ${language === "en" ? "is-selected" : ""}`}
       >English</button>
+      <button
+        type="button"
+        onClick={() => setLanguage("zh")}
+        aria-pressed={language === "zh"}
+        aria-label={language === "zh" ? "已选择中文" : "Switch to Chinese"}
+        data-header-toggle-option="true"
+        className={`platform-header-toggle-option relative z-10 flex h-full flex-1 items-center justify-center rounded-full px-1 transition-colors duration-200 ${language === "zh" ? "is-selected" : ""}`}
+      >中文</button>
     </div>
   );
 }

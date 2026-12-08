@@ -1,17 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ArrowRight, BookOpen, FolderKanban, LogOut, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowRight, BookOpen, FolderKanban, LogOut, Plus, Search, ShieldCheck, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { LanguageToggle, ThemeToggle } from "@/components/language-provider";
+import { useScrolled } from "@/components/use-scrolled";
 import { rankDisplay, type RankDisplay } from "@/lib/rank-snapshot";
 
 type Project={id:string;company_name:string;company_description:string|null;company_logo_url:string|null;tracking_market:string};
 
 export default function ProjectsPage(){
   const router=useRouter();
+  const scrolled=useScrolled();
   const [projects,setProjects]=useState<Project[]>([]);
   const [latest,setLatest]=useState<Record<string,{date:string;score:number|null;rank:RankDisplay}>>({});
   const [role,setRole]=useState<"superadmin"|"admin"|"viewer"|null>(null);
@@ -20,6 +22,13 @@ export default function ProjectsPage(){
   const [busy,setBusy]=useState(false);
   const [deleteTarget,setDeleteTarget]=useState<Project|null>(null);
   const [confirmName,setConfirmName]=useState("");
+  const [query,setQuery]=useState("");
+  // Every word typed must appear in the company name or description.
+  const visibleProjects=useMemo(()=>{
+    const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if(!words.length)return projects;
+    return projects.filter(p=>{const haystack=(p.company_name+" "+(p.company_description??"")).toLowerCase();return words.every(w=>haystack.includes(w))});
+  },[projects,query]);
 
   async function load(){
     setLoading(true); setError("");
@@ -57,18 +66,20 @@ export default function ProjectsPage(){
   async function signOut(){await supabase.auth.signOut();router.replace("/login")}
 
   return <div className="min-h-screen min-w-0 bg-[var(--background)] text-[var(--foreground)]">
+    <div className="sticky top-0 z-40" data-scrolled={scrolled ? "true" : "false"}>
     <header className="relative overflow-hidden border-b border-[var(--border)] bg-[var(--lw-dark-serpent)] text-white shadow-[0_10px_35px_rgba(19,48,32,0.16)]">
       <div className="pointer-events-none absolute inset-0 opacity-25 [background-image:linear-gradient(rgba(255,255,255,.055)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.055)_1px,transparent_1px)] [background-size:28px_28px]" />
       <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[var(--lw-saffaron)]/10 blur-3xl" />
       <div className="relative mx-auto flex min-h-[82px] w-full max-w-[1500px] flex-col items-start gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-7 lg:px-8">
         <h1 className="flex shrink-0 items-center"><img src="/lifeciteai-logo.webp" alt="LifeCiteAI" className="h-11 w-auto max-w-none shrink-0 drop-shadow-[0_4px_8px_rgba(0,0,0,0.35)] sm:h-12" /></h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link href="/user-guide" className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-white/80 transition hover:bg-white/10 hover:text-white"><BookOpen size={13} aria-hidden="true" />User Guide</Link>
+        <div className="shell-collapsible shell-controls">
           <><LanguageToggle /><ThemeToggle /></>
-          {role&&<span className="hidden rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-medium capitalize text-white/70 sm:inline-flex"><ShieldCheck size={13} className="mr-1 inline"/>{role}</span>}
+          {role&&<span className="shell-pill shell-pill-static shell-hide-sm capitalize"><ShieldCheck size={13} aria-hidden="true"/>{role}</span>}
+          <Link href="/user-guide" className="shell-pill shell-pill-glow"><BookOpen size={13} aria-hidden="true" />User Guide</Link>
         </div>
       </div>
     </header>
+    </div>
 
     <main className="mx-auto w-full max-w-[1500px] px-4 py-8 sm:px-7 lg:px-8 lg:py-10">
       <header className="flex flex-col gap-5 border-b border-[var(--line)] pb-8 sm:flex-row sm:items-end sm:justify-between">
@@ -86,12 +97,21 @@ export default function ProjectsPage(){
       projects.length===0?<div className="mt-8 rounded-3xl border border-dashed border-[var(--line)] bg-[var(--card)] p-12 text-center"><FolderKanban className="mx-auto text-[var(--primary)]" size={38}/><h3 className="mt-4 text-xl font-semibold">No projects available</h3><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--muted-foreground)]">{role==="superadmin"?"Create the first company project to begin tracking AI visibility.":"No projects have been assigned to your account yet. Ask a project administrator to grant you access."}</p>{canCreate&&<button onClick={()=>router.push("/project-setup")} className="platform-btn platform-btn-primary mt-5"><Plus size={16}/> Create project</button>}</div>:
       <>
         <section className="mt-8">
-          <div className="flex items-end justify-between gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-4">
             <div><h2 className="text-3xl font-semibold tracking-tight">Projects</h2><p className="mt-1 text-sm text-[var(--muted-foreground)]">Select a project to open its AI visibility workspace.</p></div>
-            {canCreate&&<button onClick={()=>router.push("/project-setup")} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-3 text-sm font-semibold text-[var(--primary-foreground)] transition hover:opacity-90"><Plus size={17}/> New project</button>}
+            <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto sm:flex-nowrap">
+            <div className="relative w-full min-w-0 sm:w-72 lg:w-80">
+              <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]"/>
+              <input type="search" value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==="Escape")setQuery("")}} placeholder="Search projects" aria-label="Search projects" className="platform-input home-search-input w-full [&::-webkit-search-cancel-button]:hidden"/>
+              {query&&<button type="button" onClick={()=>setQuery("")} aria-label="Clear search" className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[var(--muted-foreground)] transition hover:bg-[var(--accent)] hover:text-[var(--foreground)]"><X size={15}/></button>}
+            </div>
+              {canCreate&&<button onClick={()=>router.push("/project-setup")} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-3 text-sm font-semibold text-[var(--primary-foreground)] transition hover:opacity-90"><Plus size={17}/> New project</button>}
+            </div>
           </div>
+          {query.trim()&&<p className="mt-3 text-sm text-[var(--muted-foreground)]" aria-live="polite">{visibleProjects.length} of {projects.length} {projects.length===1?"project":"projects"}</p>}
+          {visibleProjects.length===0&&<div className="mt-5 rounded-3xl border border-dashed border-[var(--line)] bg-[var(--card)] p-10 text-center"><Search className="mx-auto text-[var(--muted-foreground)]" size={30}/><h3 className="mt-3 text-lg font-semibold">No matching projects</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Nothing matches “{query.trim()}”. Try a different name.</p><button type="button" onClick={()=>setQuery("")} className="platform-btn mt-4">Clear search</button></div>}
           <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {projects.map(project=><article key={project.id} className="platform-card group flex cursor-pointer flex-col p-6 transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)]" role="link" tabIndex={0} aria-label={"Open " + project.company_name + " project"} onClick={() => router.push("/project/" + project.id)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); router.push("/project/" + project.id); } }}>
+            {visibleProjects.map(project=><article key={project.id} className="platform-card group flex cursor-pointer flex-col p-6 transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)]" role="link" tabIndex={0} aria-label={"Open " + project.company_name + " project"} onClick={() => router.push("/project/" + project.id)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); router.push("/project/" + project.id); } }}>
               <div className="flex items-start justify-between gap-4">
                 <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-white/70 bg-white font-black text-lg text-[var(--primary)] shadow-sm">{project.company_logo_url?<img src={project.company_logo_url} alt="" className="h-full w-full bg-white object-contain p-1.5"/>:"AI"}</div>
                 <ArrowRight className="text-[#c3ccc6] transition group-hover:translate-x-1 group-hover:text-[var(--primary)]" size={19}/>
