@@ -1,4 +1,5 @@
-import * as XLSX from "xlsx";
+// Loaded only when a spreadsheet is read or written; it is large.
+const loadXlsx = () => import("xlsx");
 import { PROMPT_LIMIT } from "./prompt-assistant.ts";
 
 // The prompt rules and Excel format, shared by the Prompts page and the project setup.
@@ -31,13 +32,15 @@ export function parsePromptRows(raw: Array<Record<string, unknown>>, categories:
   return { rows, problems };
 }
 
-export function readPromptSheet(buffer: ArrayBuffer): Array<Record<string, unknown>> {
+export async function readPromptSheet(buffer: ArrayBuffer): Promise<Array<Record<string, unknown>>> {
+  const XLSX = await loadXlsx();
   const workbook = XLSX.read(buffer, { type: "array" });
   const sheet = workbook.Sheets["Prompts"] ?? workbook.Sheets[workbook.SheetNames[0]];
   return XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet);
 }
 
-export function promptWorkbook(categories: string[], existingCount: number) {
+export async function promptWorkbook(categories: string[], existingCount: number) {
+  const XLSX = await loadXlsx();
   const workbook = XLSX.utils.book_new();
   const sheet = XLSX.utils.json_to_sheet([{ Prompt: EXAMPLE_PROMPT, Category: categories[0] || "Example category", Language: "English" }]);
   sheet["!cols"] = [{ wch: 70 }, { wch: 40 }, { wch: 14 }];
@@ -60,6 +63,7 @@ export function promptWorkbook(categories: string[], existingCount: number) {
   return workbook;
 }
 
-export function downloadPromptTemplate(categories: string[], existingCount: number) {
-  XLSX.writeFile(promptWorkbook(categories, existingCount), "lifewood-prompts-template.xlsx");
+export async function downloadPromptTemplate(categories: string[], existingCount: number) {
+  const XLSX = await loadXlsx();
+  XLSX.writeFile(await promptWorkbook(categories, existingCount), "lifewood-prompts-template.xlsx");
 }

@@ -23,7 +23,8 @@ export default function ProjectsPage(){
 
   async function load(){
     setLoading(true); setError("");
-    const {data:{user}}=await supabase.auth.getUser();
+    const {data:{session}}=await supabase.auth.getSession();
+    const user=session?.user;
     if(!user){router.replace("/login");return}
     const {data:profile,error:profileError}=await supabase.from("profiles").select("role").eq("id",user.id).single();
     if(profileError||!profile){setError("Your account profile could not be loaded.");setLoading(false);return}
@@ -60,7 +61,7 @@ export default function ProjectsPage(){
       <div className="pointer-events-none absolute inset-0 opacity-25 [background-image:linear-gradient(rgba(255,255,255,.055)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.055)_1px,transparent_1px)] [background-size:28px_28px]" />
       <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[var(--lw-saffaron)]/10 blur-3xl" />
       <div className="relative mx-auto flex min-h-[82px] w-full max-w-[1500px] flex-col items-start gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-7 lg:px-8">
-        <h1 className="flex shrink-0 items-center"><img src="/lifeciteai-logo.png" alt="LifeCiteAI" className="h-11 w-auto max-w-none shrink-0 drop-shadow-[0_4px_8px_rgba(0,0,0,0.35)] sm:h-12" /></h1>
+        <h1 className="flex shrink-0 items-center"><img src="/lifeciteai-logo.webp" alt="LifeCiteAI" className="h-11 w-auto max-w-none shrink-0 drop-shadow-[0_4px_8px_rgba(0,0,0,0.35)] sm:h-12" /></h1>
         <div className="flex flex-wrap items-center gap-2">
           <Link href="/user-guide" className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-white/80 transition hover:bg-white/10 hover:text-white"><BookOpen size={13} aria-hidden="true" />User Guide</Link>
           <><LanguageToggle /><ThemeToggle /></>

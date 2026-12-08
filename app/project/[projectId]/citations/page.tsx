@@ -3,7 +3,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ExternalLink, Search } from "lucide-react";
 import { useParams } from "next/navigation";
-import { ProjectShell } from "@/components/project-shell";
 import { supabase } from "@/lib/supabase";
 import { fetchResponseCategories } from "@/lib/response-categories";
 import { MIN_TRACKING_DATE, malaysiaDateString, reportingDateRange, REPORTING_PERIODS } from "@/lib/reporting-date";
@@ -156,7 +155,7 @@ export default function CitationsPage() {
 
 
 
-  return <ProjectShell><div className="ops-page">
+  return <><div className="ops-page">
     <div className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-[min(100%,18rem)] flex-1">
     <p className="page-eyebrow">Citations</p>
     <h2 className="page-title mt-1">Citation intelligence</h2>
@@ -177,5 +176,5 @@ export default function CitationsPage() {
       <CitationTable title="The Company's Pages" description="Pages from your company website that were cited by AI answer engines. Select a row to view the related prompts and citation timeline." data={companyPages} onSelect={setSelectedCitation} />
       <CitationTable title="All Cited Pages" description="All pages cited by the selected AI answer engines, including pages from your company website and external sources. Select a row to view the related prompts and citation timeline." data={allPages} onSelect={setSelectedCitation} />
     </>}</div>
-  </div>{selectedCitation&&<CitationDetailModal row={selectedCitation} projectId={projectId} start={start} end={end} category={category} llms={llms} trackingLocation={trackingMarket} onClose={()=>setSelectedCitation(null)}/>}</ProjectShell>;
+  </div>{selectedCitation&&<CitationDetailModal row={selectedCitation} projectId={projectId} start={start} end={end} category={category} llms={llms} trackingLocation={trackingMarket} onClose={()=>setSelectedCitation(null)}/>}</>;
 }

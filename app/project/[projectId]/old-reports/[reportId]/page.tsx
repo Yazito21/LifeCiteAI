@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Check, Download, Loader2, RotateCcw } from "lucide-react";
-import { ProjectShell } from "@/components/project-shell";
 import { startReport } from "@/components/report/start-report";
 import {
   AiVisibilityPage, CompetitorBenchmarkPage, CompetitorChartsPage, CoverPage, CurrentPositionPage, ExecutiveSummaryPage,
@@ -103,7 +102,7 @@ export default function ReportPage() {
     company: { name: company.name || row.visibility_snapshot!.company.name, logoUrl: company.logoUrl }, canEdit, saveEdits,
   } : null;
 
-  return <ProjectShell><div className="ops-page">
+  return <><div className="ops-page">
     <div className="report-toolbar flex flex-wrap items-center justify-between gap-3">
       <Link href={`/project/${projectId}/old-reports`} className="platform-btn"><ArrowLeft size={16} /> Back to reports</Link>
       {view && <button type="button" className="platform-btn platform-btn-primary" onClick={() => window.print()}><Download size={16} /> Download PDF</button>}
@@ -137,5 +136,5 @@ export default function ReportPage() {
         <ThankYouPage view={view} />
       </div>
     </>}
-  </div></ProjectShell>;
+  </div></>;
 }

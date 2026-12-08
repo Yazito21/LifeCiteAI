@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Plus, ShieldCheck, Trash2, X, KeyRound, UsersRound, RefreshCw } from "lucide-react";
-import { ProjectShell, UserRole } from "@/components/project-shell";
+import type { UserRole } from "@/components/project-shell";
 import { supabase } from "@/lib/supabase";
 
 type Role = "superadmin" | "admin" | "viewer";
@@ -114,7 +114,7 @@ export default function AccountsPage() {
   const canManage = role === "admin" || role === "superadmin";
   const visibleProjects = projects.filter(p => manageableProjectIds.includes(p.id));
 
-  return <ProjectShell>
+  return <>
     <div className="ops-page">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
@@ -188,5 +188,5 @@ export default function AccountsPage() {
         </div>
       </div>}
     </div>
-  </ProjectShell>;
+  </>;
 }

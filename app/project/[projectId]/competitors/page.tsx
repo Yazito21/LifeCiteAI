@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, Minus, Search, Trophy } from "lucide-react";
 import { useParams } from "next/navigation";
-import { ProjectShell } from "@/components/project-shell";
 import { supabase } from "@/lib/supabase";
 import { MIN_TRACKING_DATE, malaysiaDateString, shiftDateString, reportingDateRange, REPORTING_PERIODS } from "@/lib/reporting-date";
 import { companyDisplayName } from "@/lib/company-display";
@@ -84,8 +83,10 @@ export default function LeaderboardsPage() {
         const filteredRegistry = await loadCompetitorRegistry(supabase, projectId, selectedCategory, companyName, companyDomains);
         const competitorIds = filteredRegistry.map((row) => row.id);
         const scopeArgs = { projectId, competitorIds, location, category: selectedCategory, engines: llms };
-        const current = await loadPeriodScope(supabase, { ...scopeArgs, range: { start, end } });
-        const previous = previousRange ? await loadPeriodScope(supabase, { ...scopeArgs, range: previousRange }) : { observations: [], own: [] };
+        const [current, previous] = await Promise.all([
+          loadPeriodScope(supabase, { ...scopeArgs, range: { start, end } }),
+          previousRange ? loadPeriodScope(supabase, { ...scopeArgs, range: previousRange }) : { observations: [], own: [] },
+        ]);
         if (cancelled) return;
         setProjectName(project?.company_name ?? "Company");
         setTrackingMarket(location);
@@ -129,7 +130,7 @@ export default function LeaderboardsPage() {
   const searchResults = rows.filter((row) => [row.company_name, companyDisplayName(row.company_name, row.website), row.website ?? ""].some((value) => value.toLocaleLowerCase().includes(searchTerm)));
   const visibleRows = expanded ? searchResults : searchResults.slice(0, 10);
 
-  return <ProjectShell><div className="ops-page">
+  return <><div className="ops-page">
     <div className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-[min(100%,18rem)] flex-1">
     <p className="page-eyebrow">Competitive Landscape</p>
     <h2 className="page-title mt-1">Leaderboards</h2>
@@ -171,5 +172,5 @@ export default function LeaderboardsPage() {
       {!loading && searchResults.length > 10 && <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-4"><p className="text-sm text-[#66736c]">Showing {visibleRows.length.toLocaleString()} of {searchResults.length.toLocaleString()} entries</p><button type="button" onClick={() => setExpanded((value) => !value)} className="ops-filter-btn">{expanded ? "Show first 10" : `Show all ${searchResults.length.toLocaleString()} entries`}</button></div>}
       <p className="mt-4 text-xs text-[#87918b]">Only the tracked company and competitors classified as direct competitors for this project are included. Rankings are based on visibility score, with citation count used to resolve ties. Changes are calculated against the preceding period of the same length.</p>
     </section>
-  </div></ProjectShell>;
+  </div></>;
 }

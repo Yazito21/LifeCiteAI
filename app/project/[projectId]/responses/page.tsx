@@ -3,11 +3,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { CalendarDays, ChevronDown, ChevronRight, Download, ExternalLink, FileText, Search } from "lucide-react";
-import * as XLSX from "xlsx";
 import { fitCell } from "@/lib/excel-cell";
 import { companyMentionTest } from "@/lib/answer-mention";
 import { fetchResponseCategories } from "@/lib/response-categories";
-import { ProjectShell } from "@/components/project-shell";
 import { supabase } from "@/lib/supabase";
 import { MIN_TRACKING_DATE, malaysiaDateString, shiftDateString, malaysiaDayStart, malaysiaDayEndExclusive } from "@/lib/reporting-date";
 
@@ -17,7 +15,6 @@ type ResponseRow = {
   llm_provider: string;
   captured_at: string;
   prompt_snapshot: string | null;
-  raw_response: unknown;
   response_text: string | null;
   response_status: string;
   error_message: string | null;
@@ -44,14 +41,7 @@ function formatDate(value: string) {
   });
 }
 function responseText(row: ResponseRow) {
-  let text = "";
-  if (row.response_text) text = row.response_text;
-  else if (row.raw_response && typeof row.raw_response === "object") {
-    const raw = row.raw_response as Record<string, unknown>;
-    if (typeof raw.output_text === "string") text = raw.output_text;
-    else if (typeof raw.text === "string") text = raw.text;
-  }
-  return text.replace(/\\\\([*_[\]()])/g, "$1")
+  return (row.response_text ?? "").replace(/\\\\([*_[\]()])/g, "$1")
     .replace(/\[([^\]]+)\]\s+\((https?:\/\/[^)]+)\)/g, "[$1]($2)")
     .replace(/\*\*\s+([^*\n]+?)\s+\*\*/g, "**$1**");
 }
@@ -76,6 +66,28 @@ export default function ResponsesPage() {
   const [expanded, setExpanded] = useState<string[]>([]);
   const [trackedCompanyName, setTrackedCompanyName] = useState("");
   const [companyMatchTerms, setCompanyMatchTerms] = useState<string[]>([]);
+  // The provider payloads are large, so they are fetched only for answers that are opened or exported.
+  const [rawById, setRawById] = useState<Record<string, unknown>>({});
+  const [exporting, setExporting] = useState(false);
+
+  const fetchRaw = useCallback(async (ids: string[]) => {
+    const found: Record<string, unknown> = {};
+    for (let i = 0; i < ids.length; i += 100) {
+      const { data, error: rawError } = await supabase.from("ai_responses").select("id,raw_response")
+        .eq("project_id", projectId).in("id", ids.slice(i, i + 100));
+      if (rawError) throw new Error(rawError.message);
+      for (const item of data ?? []) found[item.id] = item.raw_response;
+    }
+    return found;
+  }, [projectId]);
+
+  useEffect(() => {
+    const opened = expanded.flatMap((key) => key.split("::engine::")[1] ?? []).filter((id) => !(id in rawById));
+    if (!opened.length) return;
+    void fetchRaw(opened)
+      .then((found) => setRawById((current) => ({ ...current, ...found })))
+      .catch((cause) => setError(cause instanceof Error ? cause.message : String(cause)));
+  }, [expanded, rawById, fetchRaw]);
 
   const mentionTests = useMemo(() => new Map<string, (answer: string) => boolean>(), [companyMatchTerms]);
   const containsTrackedCompany = useCallback((row: ResponseRow) => {
@@ -107,7 +119,7 @@ export default function ResponsesPage() {
     for (let offset = 0; ; offset += 1000) {
       const { data: batch, error: batchError } = await supabase
         .from("ai_responses")
-        .select("id,prompt_id,llm_provider,captured_at,prompt_snapshot,raw_response,response_text,response_status,error_message,run_id,tracking_location,company_name_snapshot,project_snapshot")
+        .select("id,prompt_id,llm_provider,captured_at,prompt_snapshot,response_text,response_status,error_message,run_id,tracking_location,company_name_snapshot,project_snapshot")
         .eq("project_id", projectId)
         .eq("tracking_location", trackingLocation)
         .in("llm_provider", provider)
@@ -190,7 +202,11 @@ export default function ResponsesPage() {
     const pageCount = Math.max(1, Math.ceil(grouped.length / PAGE_SIZE));
   const visible = grouped.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-  function exportExcel() {
+  async function exportExcel() {
+    setExporting(true);
+    setError("");
+    try {
+    const [XLSX, raw] = await Promise.all([import("xlsx"), fetchRaw(filtered.map((row) => row.id))]);
     const workbook = XLSX.utils.book_new();
     const exportRows = filtered.map((row) => ({
       Captured_At: row.captured_at,
@@ -201,17 +217,22 @@ export default function ResponsesPage() {
       Company_Mentioned: row.response_status !== "completed" || !responseText(row).trim() ? "Unable to verify" : containsTrackedCompany(row) ? "Yes" : "No",
       // Excel cells hold at most 32,767 characters; longer values are shortened here and complete in the dashboard export.
       Response: fitCell(responseText(row)),
-      Raw_Response_JSON: fitCell(row.raw_response == null ? "" : JSON.stringify(row.raw_response)),
+      Raw_Response_JSON: fitCell(raw[row.id] == null ? "" : JSON.stringify(raw[row.id])),
       Error: row.error_message ?? "",
       Run_ID: row.run_id ?? "",
       Response_ID: row.id,
     }));
     XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(exportRows), "Raw Responses");
     XLSX.writeFile(workbook, `lifewood-responses-${fromDate}-to-${toDate}.xlsx`);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setExporting(false);
+    }
   }
 
   return (
-    <ProjectShell>
+    <>
       <div className="ops-page space-y-6">
         <header>
           <p className="page-eyebrow">Tracking data</p>
@@ -241,7 +262,7 @@ export default function ResponsesPage() {
         </section>
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--muted-foreground)]">
           <span>{searched ? `${grouped.length} prompts · ${filtered.length} responses` : "Choose filters to view responses"}</span>
-          {searched && <div className="flex w-full gap-2 sm:w-auto sm:min-w-[34rem]"><input value={search} onChange={(e) => {setSearch(e.target.value);setPage(1)}} placeholder="Search prompts or responses…" className="platform-input min-w-0 flex-1 text-sm"/><button type="button" onClick={exportExcel} disabled={!filtered.length} className="platform-btn h-10 shrink-0 gap-2 whitespace-nowrap px-6"><Download size={15}/> Export Excel</button></div>}
+          {searched && <div className="flex w-full gap-2 sm:w-auto sm:min-w-[34rem]"><input value={search} onChange={(e) => {setSearch(e.target.value);setPage(1)}} placeholder="Search prompts or responses…" className="platform-input min-w-0 flex-1 text-sm"/><button type="button" onClick={() => void exportExcel()} disabled={!filtered.length || exporting} className="platform-btn h-10 shrink-0 gap-2 whitespace-nowrap px-6"><Download size={15}/> {exporting ? "Preparing…" : "Export Excel"}</button></div>}
         </div>
 
         {error && <div role="alert" className="platform-notice-error rounded-xl px-4 py-3 text-sm">{error}</div>}
@@ -296,7 +317,8 @@ export default function ResponsesPage() {
                             const engineOpen = expanded.includes(engineId);
                             const answer = responseText(response);
                             const links = [...new Set((answer.match(/https?:\/\/[^\s<>"')\]]+/g) || []).map((url) => url.replace(/[.,;:!?]+$/, "")))];
-                            const rawJson = JSON.stringify(response.raw_response, null, 2) ?? "null";
+                            const rawLoaded = response.id in rawById;
+                            const rawJson = rawLoaded ? JSON.stringify(rawById[response.id], null, 2) ?? "null" : "Loading…";
                             return <section key={response.id} className="overflow-hidden rounded-lg border border-[var(--border)]">
                               <button type="button" onClick={() => setExpanded(engineOpen ? expanded.filter((x) => x !== engineId && !x.startsWith(engineId + "::")) : [...expanded, engineId])} className="flex w-full items-center gap-3 px-3 py-3 text-left hover:bg-[var(--accent)]/40 sm:px-4">
                                 <span className="text-[var(--muted-foreground)]">{engineOpen ? <ChevronDown size={15}/> : <ChevronRight size={15}/>}</span>
@@ -318,7 +340,7 @@ export default function ResponsesPage() {
                                 <details className="overflow-hidden rounded-lg border border-[var(--border)]">
                                   <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-3 text-xs font-semibold hover:bg-[var(--accent)]/40"><ChevronRight size={14}/> Raw JSON <span className="ml-auto text-[var(--muted-foreground)]">Provider payload</span></summary>
                                   <div className="border-t border-[var(--border)]">
-                                    <div className="flex items-center justify-between gap-3 px-3 py-2"><span className="text-xs text-[var(--muted-foreground)]">Original response payload in JSON format</span><a href={"data:application/json;charset=utf-8," + encodeURIComponent(rawJson)} download={"response-" + response.id + ".json"} className="platform-btn h-8 gap-2 px-3 text-xs"><Download size={13}/> Download JSON</a></div>
+                                    <div className="flex items-center justify-between gap-3 px-3 py-2"><span className="text-xs text-[var(--muted-foreground)]">Original response payload in JSON format</span>{rawLoaded && <a href={"data:application/json;charset=utf-8," + encodeURIComponent(rawJson)} download={"response-" + response.id + ".json"} className="platform-btn h-8 gap-2 px-3 text-xs"><Download size={13}/> Download JSON</a>}</div>
                                     <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words border-t border-[var(--border)] bg-[var(--soft)]/40 p-3 text-xs leading-5">{rawJson}</pre>
                                   </div>
                                 </details>
@@ -341,6 +363,6 @@ export default function ResponsesPage() {
           </div>}
         </section>
       </div>
-    </ProjectShell>
+    </>
   );
 }

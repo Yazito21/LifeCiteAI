@@ -1,7 +1,6 @@
 "use client";
 import { useEffect,useMemo,useRef,useState } from "react";
 import { useParams } from "next/navigation";
-import { ProjectShell } from "@/components/project-shell";
 import { MetricChart } from "@/components/metric-chart";
 import { supabase } from "@/lib/supabase";
 import { DownloadReportButton } from "@/components/download-report-button";
@@ -25,7 +24,7 @@ export default function AnalyticsPage(){
  },[rows,period,start,end]);
  const filtered=rows.filter(r=>selectedCategories.includes(r.category)&&selectedLlms.includes(r.llm_provider));
  const aggregate=(key:keyof Row)=>meanByDate(filtered,key);
- return <ProjectShell>
+ return <>
   <div className="ops-page">
     <header className="page-heading">
      <div className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-[min(100%,18rem)] flex-1">
@@ -117,4 +116,4 @@ export default function AnalyticsPage(){
       </div>
     </section>
   </div>
- </ProjectShell>}
+ </>}

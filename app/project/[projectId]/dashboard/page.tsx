@@ -4,9 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import { providers } from "@/lib/llm-providers";
 import { CalendarDays, ExternalLink, RefreshCw, Play, Download } from "lucide-react";
 import { useParams } from "next/navigation";
-import { ProjectShell } from "@/components/project-shell";
 import { MetricChart } from "@/components/metric-chart";
 import { supabase } from "@/lib/supabase";
+import { clearRequestCache } from "@/lib/request-cache";
 import { MIN_TRACKING_DATE, malaysiaDateString, reportingDateRange, REPORTING_PERIODS } from "@/lib/reporting-date";
 import { chartSeries, latestSnapshots, rankDisplay, type DailyMetric } from "@/lib/rank-snapshot";
 import { MetricInfo } from "@/components/metric-info";
@@ -68,14 +68,14 @@ export default function DashboardPage() {
     setCategories(categoryList);
     const start = dateStart(period, customStart, customEnd);
     const end = period === "Custom" ? customEnd : malaysiaDateString();
-    const { data: chartRows, error: metricsError } = await supabase.from("visibility_daily")
+    const chartQuery = supabase.from("visibility_daily")
       .select("metric_date,category,visibility_score,visibility_rank,rank_population_count,rank_population_status")
       .eq("project_id", projectId).eq("llm_provider", "Overall").eq("tracking_location", dataLocation)
       .gte("metric_date", start).lte("metric_date", end).order("metric_date");
 
     // Aggregate citations in Postgres, using the same RPC and company-related filter as the Citations page.
     // Fetching raw citation rows can silently truncate at the API row limit, leaving later categories blank.
-    const citationResults = await Promise.all(
+    const citationQueries = Promise.all(
       categoryList.filter((category) => category !== "Overall").map(async (category) => {
         const { data, error } = await supabase.rpc("get_cumulative_citations", {
           p_project_id: projectId,
@@ -85,10 +85,11 @@ export default function DashboardPage() {
           p_engines: [],
           p_company_related_only: true,
           p_tracking_location: dataLocation,
-        });
+        }).range(0, 4); // only the five most cited pages are shown
         return { category, data, error };
       })
     );
+    const [{ data: chartRows, error: metricsError }, citationResults] = await Promise.all([chartQuery, citationQueries]);
     const citations: Record<string, AggregatedCitation[]> = {};
     for (const result of citationResults) {
       if (result.error) {
@@ -271,7 +272,8 @@ export default function DashboardPage() {
   useEffect(() => {
     let alive = true;
     async function loadPermissions() {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { session } } = await supabase.auth.getSession();
+      const user = session?.user;
       if (!user) return;
       const [{ data: profile }, { data: member }] = await Promise.all([
         supabase.from("profiles").select("role").eq("id", user.id).maybeSingle(),
@@ -310,7 +312,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <ProjectShell>
+    <>
       <div className="ops-page space-y-8">
         <section>
           <p className="page-eyebrow">Project Overview</p>
@@ -394,7 +396,7 @@ export default function DashboardPage() {
             <div className="flex flex-wrap gap-2">{canRunTracking && <button onClick={openCategoryPicker} disabled={tracking || exporting || categories.filter((category) => category !== "Overall").length === 0} className="platform-btn platform-btn-primary disabled:opacity-50">{tracking ? <RefreshCw size={14} className="animate-spin" /> : <Play size={14} />}{tracking ? "Tracking…" : "Run Tracking"}</button>}<button onClick={exportRawResponses} disabled={exporting || tracking || loading} className="platform-btn disabled:opacity-50">{exporting ? <RefreshCw size={14} className="animate-spin" /> : <Download size={14} />}{exporting ? "Preparing Excel…" : "Export Raw Data"}</button><DownloadReportButton disabled={loading || tracking || exporting} build={async () => {
               const { buildDashboardReport } = await import("@/lib/page-reports");
               return buildDashboardReport({ projectName, locationLabel: trackingLocationLabel(trackingLocation), period, start: dateStart(period, customStart, customEnd), end: period === "Custom" ? customEnd : malaysiaDateString(), categories: cardCategories, metrics, citationsByCategory });
-            }} /><button onClick={() => void load()} disabled={tracking || exporting} className="platform-btn"><RefreshCw size={14} /> Refresh</button></div>
+            }} /><button onClick={() => { clearRequestCache(); void load(); }} disabled={tracking || exporting} className="platform-btn"><RefreshCw size={14} /> Refresh</button></div>
           </div>
           {trackingMessage && <div className="mb-3 rounded-xl border border-[var(--line)] bg-white px-4 py-3 text-sm text-[var(--green)]">{trackingMessage}</div>}
           {!loading && cardCategories.some((category) => rankDisplay(latestByCategory.get(category)).note) && <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">Some ranks may not have a verified population because they come from older runs without verified tracking history, or because no eligible competitor observations are available. The displayed rank matches the value shown in the charts; a population is not inferred when it cannot be verified.</div>}
@@ -441,6 +443,6 @@ export default function DashboardPage() {
           })}
         </section>
       </div>
-    </ProjectShell>
+    </>
   );
 }

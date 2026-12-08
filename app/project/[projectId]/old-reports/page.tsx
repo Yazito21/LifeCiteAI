@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, FileText, Loader2 } from "lucide-react";
-import { ProjectShell } from "@/components/project-shell";
 import { startReport } from "@/components/report/start-report";
 import { supabase } from "@/lib/supabase";
 import { MIN_TRACKING_DATE, malaysiaDateString } from "@/lib/reporting-date";
@@ -94,7 +93,7 @@ export default function ReportsPage() {
     }
   }
 
-  return <ProjectShell><div className="ops-page">
+  return <><div className="ops-page">
     <Link href={`/project/${projectId}/reports`} className="platform-btn mb-4"><ArrowLeft size={16} /> Back to report types</Link>
     <p className="page-eyebrow">Company deliverables</p>
     <h2 className="page-title mt-1">Technical Audit Report</h2>
@@ -149,5 +148,5 @@ export default function ReportsPage() {
           })}</tbody>
         </table></div>}
     </section>
-  </div></ProjectShell>;
+  </div></>;
 }

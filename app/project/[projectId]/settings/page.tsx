@@ -2,7 +2,7 @@
 import { useEffect,useState } from "react";
 import { Check,Download,Eye,EyeOff,Plus,Save,Trash2,Settings2,Upload,Image as ImageIcon,X,LogOut,Mail,UserRound,MapPin } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
-import { ProjectShell,UserRole } from "@/components/project-shell";
+import type { UserRole } from "@/components/project-shell";
 import { supabase } from "@/lib/supabase";
 import { countryOptions,trackingLocationLabel } from "@/lib/tracking-locations";
 import { usePlatformTheme } from "@/components/language-provider";
@@ -42,7 +42,7 @@ export default function SettingsPage(){
   const extensionByType:Record<string,string>={"image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/gif":"gif","image/svg+xml":"svg","image/avif":"avif"};
   const path=projectId+"/logo."+extensionByType[file.type];
   setLogoUploading(true);
-  const {error:uploadError}=await supabase.storage.from("project-brand-logos").upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});
+  const {error:uploadError}=await supabase.storage.from("project-brand-logos").upload(path,file,{upsert:true,contentType:file.type,cacheControl:"31536000"});
   if(uploadError){setError("Logo upload failed: "+uploadError.message);setLogoUploading(false);return;}
   const {data}=supabase.storage.from("project-brand-logos").getPublicUrl(path);
   const url=data.publicUrl+(data.publicUrl.includes("?")?"&":"?")+"v="+Date.now();
@@ -82,7 +82,7 @@ export default function SettingsPage(){
  } 
  async function logOut(){setLoggingOut(true);setLogoutError("");const {error}=await supabase.auth.signOut();if(error){setLogoutError(error.message);setLoggingOut(false);return;}router.push("/login");}
  return (
-  <ProjectShell>
+  <>
     <div className="ops-page">
       <header className="page-heading">
         <p className="page-eyebrow">System</p>
@@ -315,6 +315,6 @@ export default function SettingsPage(){
         </div>}
       </div>
     </div>
-  </ProjectShell>
+  </>
  );
 }

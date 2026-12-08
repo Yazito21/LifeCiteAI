@@ -3,14 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Download, ExternalLink, Loader2, Plus, Printer, RefreshCw, Save, Sparkles, ChevronDown, Trash2, X } from "lucide-react";
-import { ProjectShell } from "@/components/project-shell";
 import { supabase } from "@/lib/supabase";
 import { gatherSnapshot, type ReportPeriod } from "@/lib/report-data";
 import { malaysiaDateString, shiftDateString, MIN_TRACKING_DATE } from "@/lib/reporting-date";
 import { trackingLocationLabel } from "@/lib/tracking-locations";
 import type { ReportSnapshot } from "@/lib/report-types";
 import { canEditProject } from "@/lib/report-view";
-import { generateMonthlyReportPptx } from "@/lib/monthly-report-pptx";
 
 type ReportType = "monthly" | "simple" | "introductory" | "technical_audit" | "competitor_comparison";
 type ReportRow = { id: string; report_type: ReportType; period_start: string; period_end: string; status: string; created_at: string; snapshot: ReportSnapshot; content: Content };
@@ -200,6 +198,8 @@ export default function ReportsPage() {
     setPreviewError("");
     try {
       if (!templateDownloadUrl) throw new Error("The monthly PowerPoint template is not available in Supabase Storage. Check the client-report-templates bucket.");
+      // Loaded on demand: the PowerPoint and spreadsheet libraries are large.
+      const { generateMonthlyReportPptx } = await import("@/lib/monthly-report-pptx");
       const blob = await generateMonthlyReportPptx(templateDownloadUrl, sourceSnapshot, { ...sourceContent, preparedBy: preparedByName }, companyLogoUrl);
       const { data: authData, error: authError } = await supabase.auth.getUser();
       if (authError) throw authError;
@@ -468,7 +468,7 @@ export default function ReportsPage() {
     return <p className="text-sm text-[var(--muted-foreground)]">No additional information is required for this slide.</p>;
   };
 
-  return <ProjectShell>
+  return <>
     <div className="ops-page">
       <header className="page-heading"><p className="page-eyebrow">Company Deliverables</p><h1 className="page-title mt-1">Reports</h1><p className="page-description mt-2">Create reports using the project’s tracking data. Exporting to PowerPoint preserves the supplied 10-slide template, including its design, images and formatting.</p></header>
       <section className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5"><div><h2 className="font-bold">Monthly report PowerPoint template</h2><p className="mt-1 text-xs text-[var(--muted-foreground)]">The platform’s standard 10-slide monthly report template, stored in platform storage.</p>{templateNotice && <p className="mt-2 text-xs text-amber-700">{templateNotice}</p>}</div><div className="flex flex-wrap items-center gap-2">{canManageTemplate && <><input ref={templateInputRef} type="file" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" className="hidden" onChange={uploadTemplate}/><button type="button" className="platform-btn" disabled={uploadingTemplate} onClick={()=>templateInputRef.current?.click()}>{uploadingTemplate?<Loader2 size={14} className="animate-spin"/>:<RefreshCw size={14}/>} Update template</button></>}{templateExists ? <a className="platform-btn platform-btn-primary" href={templateDownloadUrl} download="Client_Monthly_Report_Template.pptx"><Download size={14}/> Download template</a> : <button type="button" className="platform-btn platform-btn-primary" disabled title="The monthly report template is not available in platform storage"><Download size={14}/> Download template</button>}</div></section>
@@ -507,5 +507,5 @@ export default function ReportsPage() {
       </section>}
       <section className="mt-8 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5"><div className="mb-4 flex items-center justify-between"><h2 className="font-bold">Saved Reports</h2><span className="text-xs text-[var(--muted-foreground)]">{saved.length} saved</span></div>{saved.length===0?<p className="text-sm text-[var(--muted-foreground)]">No saved company reports yet.</p>:<div className="overflow-x-auto"><table className="platform-table"><thead><tr><th>Created</th><th>Type</th><th>Period</th><th>Status</th><th /></tr></thead><tbody>{saved.map(r=><tr key={r.id}><td>{new Date(r.created_at).toLocaleDateString("en-MY")}</td><td>{TYPES.find(t=>t.id===r.report_type)?.name ?? r.report_type}</td><td>{r.period_start} – {r.period_end}</td><td><span className="monthly-ready">Draft</span></td><td className="text-right"><div className="flex justify-end gap-2"><button className="platform-btn" onClick={()=>openSaved(r)}>Open</button><button className="platform-btn" disabled={!canEdit || Boolean(deletingId)} title={!canEdit ? "Only project editors can delete drafts" : "Permanently delete this draft"} onClick={()=>void deleteDraft(r)}>{deletingId === r.id ? <Loader2 size={14} className="animate-spin"/> : <Trash2 size={14}/>} Delete</button></div></td></tr>)}</tbody></table></div>}</section>
     </div>
-  </ProjectShell>;
+  </>;
 }

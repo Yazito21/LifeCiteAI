@@ -43,12 +43,18 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [scrolled, setScrolled] = useState(false);
+  // Pages render only in the browser, as before, and load their data alongside the header.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const navRef = useRef<HTMLElement>(null);
+  const loadedRef = useRef(false);
 
   useEffect(() => {
     let active = true;
     async function load() {
-      const { data: { user } } = await supabase.auth.getUser();
+      // The stored session is enough to draw the header; the database checks access on every query.
+      const { data: { session } } = await supabase.auth.getSession();
+      const user = session?.user;
       if (!user) { router.replace("/login"); return; }
       const [{ data: p, error: projectError }, { data: profile }, { data: member }] = await Promise.all([
         supabase.from("projects").select("id,company_name,company_description,company_domains,company_terms,company_logo_url,categories").eq("id", projectId).single(),
@@ -56,14 +62,21 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
         supabase.from("project_members").select("role").eq("project_id", projectId).eq("user_id", user.id).maybeSingle(),
       ]);
       if (!active) return;
-      if (projectError || !p) { setError("This project is not available to your account."); setLoading(false); return; }
+      if (projectError || !p) {
+        // A failed background refresh keeps the header already shown; "no such row" means access has gone.
+        if (projectError?.code === "PGRST116" || !loadedRef.current) setError("This project is not available to your account.");
+        setLoading(false);
+        return;
+      }
+      loadedRef.current = true;
+      setError("");
       setProject(p);
       setRole(profile?.role === "superadmin" ? "superadmin" : (member?.role ?? profile?.role ?? "viewer"));
       setLoading(false);
     }
     void load();
     return () => { active = false; };
-  }, [projectId, router]);
+  }, [projectId, router, pathname]);
 
   // Header and tab bar stay pinned. On phones, once the page is scrolled, the secondary rows fold away so the pinned area stays short.
   useEffect(() => {
@@ -86,23 +99,28 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
     router.replace("/login");
   }
 
-  if (loading) {
-    return <main className="min-h-screen bg-[var(--background)]">
-      <div className="mx-auto max-w-[1500px] p-4 sm:p-7 lg:p-8">
-        <div className="h-[82px] animate-pulse rounded-xl bg-[var(--card)]" />
-        <div className="mt-2 h-12 animate-pulse rounded-xl bg-[var(--card)]" />
-        <div className="mt-7 h-72 animate-pulse rounded-2xl bg-[var(--card)]" />
-      </div>
-    </main>;
-  }
+  const main = <main className="project-main mx-auto min-w-0 max-w-[1500px] p-4 sm:p-7 lg:p-8">
+    {mounted ? children : <div className="h-72 animate-pulse rounded-2xl bg-[var(--card)]" />}
+  </main>;
 
-  if (error || !project) {
+  if (!loading && (error || !project)) {
     return <main className="min-h-screen bg-[var(--background)] p-6">
       <div className="mx-auto max-w-xl rounded-2xl border border-[var(--line)] bg-[var(--card)] p-7 shadow-sm">
         <p className="text-sm text-red-700">{error}</p>
         <Link href="/home" className="platform-btn platform-btn-primary mt-5">Back to projects</Link>
       </div>
     </main>;
+  }
+
+  // While the header loads, the page below it is already mounted and fetching.
+  if (loading || !project) {
+    return <div className="min-h-screen min-w-0 bg-[var(--background)] text-[var(--foreground)]">
+      <div className="mx-auto max-w-[1500px] px-4 pt-4 sm:px-7 lg:px-8">
+        <div className="h-[82px] animate-pulse rounded-xl bg-[var(--card)]" />
+        <div className="mt-2 h-12 animate-pulse rounded-xl bg-[var(--card)]" />
+      </div>
+      {main}
+    </div>;
   }
 
   const nav = [...baseNav, ...(role !== "viewer" ? [["Accounts", "/accounts", UsersRound] as const] : [])];
@@ -163,8 +181,6 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
     </div>
     </div>
 
-    <main className="project-main mx-auto min-w-0 max-w-[1500px] p-4 sm:p-7 lg:p-8">
-      {children}
-    </main>
+    {main}
   </div>;
 }

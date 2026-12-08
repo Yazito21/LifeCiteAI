@@ -2241,6 +2241,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.lang = language === "zh" ? "zh-CN" : "en";
     const apply = () => translateDocument(language);
     apply();
+    // English is the source text: one pass restores it after a switch, and nothing needs watching.
+    if (language === "en") return;
     const observer = new MutationObserver(apply);
     observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "title", "aria-label", "aria-description", "alt"] });
     return () => observer.disconnect();

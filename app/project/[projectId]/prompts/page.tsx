@@ -2,7 +2,7 @@
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { Download, Pencil, Plus, Search, Sparkles, Trash2, Upload, X } from "lucide-react";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ProjectShell, UserRole } from "@/components/project-shell";
+import type { UserRole } from "@/components/project-shell";
 import { PromptAssistantPanel } from "@/components/prompt-assistant-panel";
 import { PROMPT_LIMIT } from "@/lib/prompt-assistant";
 import { downloadPromptTemplate, MIN_PROMPTS_PER_CATEGORY, parsePromptRows, PROMPT_LANGUAGES as languages, readPromptSheet } from "@/lib/prompt-library";
@@ -175,7 +175,7 @@ export default function PromptsPage() {
     if (!file || !canEdit) return;
     setBusy(true); setError(""); setNotice("");
     try {
-      const rows = readPromptSheet(await file.arrayBuffer());
+      const rows = await readPromptSheet(await file.arrayBuffer());
       if (!rows.length) throw new Error("The file has no prompts to upload. Fill in the Prompts sheet from the template.");
       const free = MAX_PROMPTS - prompts.length;
       if (rows.length > free) throw new Error(`The project has ${prompts.length} of ${MAX_PROMPTS} prompts, so ${free} more fit, but this file has ${rows.length} rows.`);
@@ -198,7 +198,7 @@ export default function PromptsPage() {
     }
   }
 
-  return <ProjectShell><div className="ops-page">
+  return <><div className="ops-page">
     <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
       <div><p className="page-eyebrow">Prompts</p><h2 className="page-title mt-1">Prompt library</h2><p className="page-description mt-2">These are the questions sent to AI answer engines during tracking. Search or filter the list, then select one or more prompts to manage them in bulk. Users with editing permissions can add, edit or delete prompts. Each project can contain up to 50 prompts, with at least 5 prompts in every category.</p></div>
       {canEdit && <div className="flex flex-wrap gap-2">
@@ -300,5 +300,5 @@ export default function PromptsPage() {
         <div className="mt-6 flex justify-end gap-2"><button disabled={busy} onClick={() => setDeleteIds([])} className="platform-btn disabled:opacity-50">Cancel</button><button disabled={busy} onClick={confirmDelete} className="inline-flex items-center gap-2 rounded-xl bg-[#a13f35] px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{busy ? "Deleting…" : <><Trash2 size={16}/> Delete prompts</>}</button></div>
       </div>
     </div>}
-  </div></ProjectShell>;
+  </div></>;
 }
