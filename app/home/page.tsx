@@ -97,18 +97,18 @@ export default function ProjectsPage(){
       projects.length===0?<div className="mt-8 rounded-3xl border border-dashed border-[var(--line)] bg-[var(--card)] p-12 text-center"><FolderKanban className="mx-auto text-[var(--primary)]" size={38}/><h3 className="mt-4 text-xl font-semibold">No projects available</h3><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--muted-foreground)]">{role==="superadmin"?"Create the first company project to begin tracking AI visibility.":"No projects have been assigned to your account yet. Ask a project administrator to grant you access."}</p>{canCreate&&<button onClick={()=>router.push("/project-setup")} className="platform-btn platform-btn-primary mt-5"><Plus size={16}/> Create project</button>}</div>:
       <>
         <section className="mt-8">
-          <div className="flex items-end justify-between gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-4">
             <div><h2 className="text-3xl font-semibold tracking-tight">Projects</h2><p className="mt-1 text-sm text-[var(--muted-foreground)]">Select a project to open its AI visibility workspace.</p></div>
-            {canCreate&&<button onClick={()=>router.push("/project-setup")} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-3 text-sm font-semibold text-[var(--primary-foreground)] transition hover:opacity-90"><Plus size={17}/> New project</button>}
-          </div>
-          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-            <div className="relative w-full sm:max-w-md">
+            <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto sm:flex-nowrap">
+            <div className="relative w-full min-w-0 sm:w-72 lg:w-80">
               <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]"/>
               <input type="search" value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==="Escape")setQuery("")}} placeholder="Search projects" aria-label="Search projects" className="platform-input home-search-input w-full [&::-webkit-search-cancel-button]:hidden"/>
               {query&&<button type="button" onClick={()=>setQuery("")} aria-label="Clear search" className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[var(--muted-foreground)] transition hover:bg-[var(--accent)] hover:text-[var(--foreground)]"><X size={15}/></button>}
             </div>
-            {query.trim()&&<p className="text-sm text-[var(--muted-foreground)]" aria-live="polite">{visibleProjects.length} of {projects.length} {projects.length===1?"project":"projects"}</p>}
+              {canCreate&&<button onClick={()=>router.push("/project-setup")} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-3 text-sm font-semibold text-[var(--primary-foreground)] transition hover:opacity-90"><Plus size={17}/> New project</button>}
+            </div>
           </div>
+          {query.trim()&&<p className="mt-3 text-sm text-[var(--muted-foreground)]" aria-live="polite">{visibleProjects.length} of {projects.length} {projects.length===1?"project":"projects"}</p>}
           {visibleProjects.length===0&&<div className="mt-5 rounded-3xl border border-dashed border-[var(--line)] bg-[var(--card)] p-10 text-center"><Search className="mx-auto text-[var(--muted-foreground)]" size={30}/><h3 className="mt-3 text-lg font-semibold">No matching projects</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Nothing matches “{query.trim()}”. Try a different name.</p><button type="button" onClick={()=>setQuery("")} className="platform-btn mt-4">Clear search</button></div>}
           <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {visibleProjects.map(project=><article key={project.id} className="platform-card group flex cursor-pointer flex-col p-6 transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)]" role="link" tabIndex={0} aria-label={"Open " + project.company_name + " project"} onClick={() => router.push("/project/" + project.id)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); router.push("/project/" + project.id); } }}>
