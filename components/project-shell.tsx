@@ -42,6 +42,7 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
   const [role, setRole] = useState<UserRole>("viewer");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [scrolled, setScrolled] = useState(false);
   const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -63,6 +64,14 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
     void load();
     return () => { active = false; };
   }, [projectId, router]);
+
+  // Header and tab bar stay pinned. On phones, once the page is scrolled, the secondary rows fold away so the pinned area stays short.
+  useEffect(() => {
+    const onScroll = () => setScrolled((was) => (was ? window.scrollY > 12 : window.scrollY > 72));
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // On a phone the tab bar scrolls sideways: bring the current tab into view.
   useEffect(() => {
@@ -99,13 +108,14 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
   const nav = [...baseNav, ...(role !== "viewer" ? [["Accounts", "/accounts", UsersRound] as const] : [])];
 
   return <div className="min-h-screen min-w-0 bg-[var(--background)] text-[var(--foreground)]">
+    <div className="sticky top-0 z-40" data-scrolled={scrolled ? "true" : "false"}>
     <header className="platform-shell-chrome relative overflow-hidden border-b border-[var(--border)] bg-[var(--lw-dark-serpent)] text-white shadow-[0_10px_35px_rgba(19,48,32,0.16)]">
       <div className="pointer-events-none absolute inset-0 opacity-25 [background-image:linear-gradient(rgba(255,255,255,.055)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.055)_1px,transparent_1px)] [background-size:28px_28px]" />
       <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[var(--lw-saffaron)]/10 blur-3xl" />
       <div className="relative mx-auto w-full max-w-[1500px] px-4 sm:px-7 lg:px-8">
         <div className="flex min-h-[82px] flex-col items-stretch gap-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-3.5">
           <div className="min-w-0 sm:flex-1">
-            <Link href="/home" className="mb-1.5 inline-flex items-center gap-1.5 whitespace-nowrap text-[11px] font-medium text-white/60 transition hover:text-white">
+            <Link href="/home" className="shell-collapsible mb-1.5 inline-flex items-center gap-1.5 whitespace-nowrap text-[11px] font-medium text-white/60 transition hover:text-white">
               <ArrowLeft size={13} /> All projects
             </Link>
             <div className="flex min-w-0 items-center gap-3">
@@ -123,7 +133,7 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:gap-3">
+          <div className="shell-collapsible flex flex-wrap items-center gap-2 sm:shrink-0 sm:gap-3">
             <Link href="/user-guide" className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-white/80 transition hover:bg-white/10 hover:text-white"><BookOpen size={13} aria-hidden="true" />User Guide</Link>
             <><LanguageToggle /><ThemeToggle /></>
             <span className="hidden rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-medium text-white/65 lg:inline-flex">Project Workspace</span>
@@ -150,6 +160,7 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
           </Link>;
         })}
       </nav>
+    </div>
     </div>
 
     <main className="project-main mx-auto min-w-0 max-w-[1500px] p-4 sm:p-7 lg:p-8">
