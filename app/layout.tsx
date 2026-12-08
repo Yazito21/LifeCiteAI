@@ -7,7 +7,7 @@ const manrope = Manrope({ subsets: ["latin"] });
 export const metadata = {
   title: "LifeCiteAI",
   description: "LifeCiteAI: AI search visibility tracking and company performance analytics.",
-  icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" },
+  icons: { icon: [{ url: "/favicon-32.png", sizes: "32x32", type: "image/png" }, { url: "/favicon-192.png", sizes: "192x192", type: "image/png" }], shortcut: "/favicon.ico", apple: "/apple-touch-icon.png" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
