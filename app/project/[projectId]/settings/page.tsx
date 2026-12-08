@@ -109,23 +109,32 @@ export default function SettingsPage(){
           </div>
           <div className="platform-card overflow-hidden">
             <div className="platform-card-header"><div className="flex items-start gap-3"><div className="platform-icon"><Settings2 size={17}/></div><div><h3 className="text-lg font-semibold">Project Details &amp; Branding</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Manage the company information and branding used throughout this project.</p></div></div></div>
-            <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-2">
-              <div className="space-y-5">
+            <div className="p-5 sm:p-6">
+              <div className="grid items-stretch gap-6 lg:grid-cols-2">
+                <div className="flex flex-col gap-5">
                 <label className="block text-sm font-semibold">Company Name<input disabled={!canEdit} value={company.company_name} onChange={e=>setCompany({...company,company_name:e.target.value})} className="mt-2 w-full platform-input disabled:bg-[var(--paper)]"/></label>
-                <label className="block text-sm font-semibold">Company Summary <span className="font-normal text-[var(--muted-foreground)]">(optional)</span><span className="mt-1 block text-xs font-normal text-[var(--muted-foreground)]">Enter a short description of the company and the services relevant to this project.</span><textarea disabled={!canEdit} rows={4} value={company.company_description} onChange={e=>setCompany({...company,company_description:e.target.value})} className="mt-2 w-full resize-y platform-input disabled:bg-[var(--paper)]"/></label>
-                {canEdit&&<button disabled={busy} onClick={()=>void saveProjectDetails()} className="inline-flex items-center gap-2 platform-btn platform-btn-primary disabled:opacity-50"><Check size={15}/>Save Project Details</button>}
-              </div>
-              <div className="rounded-2xl border border-[var(--line)] bg-[var(--soft)] p-4 sm:p-5">
-                <div className="flex items-start justify-between gap-3"><div><h3 className="text-sm font-semibold">Company Logo</h3><p className="mt-1 text-xs text-[var(--muted-foreground)]">The company logo is displayed throughout this project.</p></div><ImageIcon size={18} className="shrink-0 text-[var(--green)]"/></div>
-                <div className="mt-4 flex min-h-[160px] flex-col items-center justify-center rounded-xl border border-dashed border-[var(--green)] bg-[var(--paper)] p-5 text-center">
-                  {company.company_logo_url?<img src={company.company_logo_url} alt="Company logo preview" onError={()=>setLogoPreviewError("The saved logo preview could not be loaded.")} onLoad={()=>setLogoPreviewError("")} className="max-h-20 max-w-full object-contain"/>:<Upload size={24} className="text-[var(--muted-foreground)]"/>}
-                  <p className="mt-2 text-sm font-medium">{company.company_logo_url?"Logo uploaded":"Upload Logo"}</p>
-                  <p className="mt-1 text-[10px] text-[var(--muted-foreground)]">PNG, JPG, WEBP, GIF, SVG or AVIF · Max 5 MB</p>
-                  {logoPreviewError&&<p className="mt-2 text-xs text-red-600">{logoPreviewError}</p>}
-                  {canEdit&&<label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 py-2 text-xs font-semibold hover:bg-[var(--soft)]"><Upload size={14}/>{logoUploading?"Uploading…":company.company_logo_url?"Replace Logo":"Choose Logo"}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/avif" disabled={logoUploading||busy} onChange={e=>{const file=e.target.files?.[0];void uploadLogo(file);e.currentTarget.value="";}} className="sr-only"/></label>}
+                  <div className="rounded-2xl border border-[var(--line)] bg-[var(--soft)] p-4 sm:p-5">
+                  <div className="flex items-start justify-between gap-3"><div><h3 className="text-sm font-semibold">Company Logo</h3><p className="mt-1 text-xs text-[var(--muted-foreground)]">The company logo is displayed throughout this project.</p></div><ImageIcon size={18} className="shrink-0 text-[var(--green)]"/></div>
+                  <div className="mt-4 flex min-h-[160px] flex-col items-center justify-center rounded-xl border border-dashed border-[var(--green)] bg-[var(--paper)] p-5 text-center">
+                    {company.company_logo_url?<img src={company.company_logo_url} alt="Company logo preview" onError={()=>setLogoPreviewError("The saved logo preview could not be loaded.")} onLoad={()=>setLogoPreviewError("")} className="max-h-20 max-w-full object-contain"/>:<Upload size={24} className="text-[var(--muted-foreground)]"/>}
+                    <p className="mt-2 text-sm font-medium">{company.company_logo_url?"Logo uploaded":"Upload Logo"}</p>
+                    <p className="mt-1 text-[10px] text-[var(--muted-foreground)]">PNG, JPG, WEBP, GIF, SVG or AVIF · Max 5 MB</p>
+                    {logoPreviewError&&<p className="mt-2 text-xs text-red-600">{logoPreviewError}</p>}
+                    {canEdit&&<label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 py-2 text-xs font-semibold hover:bg-[var(--soft)]"><Upload size={14}/>{logoUploading?"Uploading…":company.company_logo_url?"Replace Logo":"Choose Logo"}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/avif" disabled={logoUploading||busy} onChange={e=>{const file=e.target.files?.[0];void uploadLogo(file);e.currentTarget.value="";}} className="sr-only"/></label>}
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">{canEdit&&<button disabled={busy||logoUploading} onClick={()=>void saveBranding()} className="inline-flex items-center gap-2 platform-btn platform-btn-primary disabled:opacity-50"><Check size={15}/>Save Branding</button>}{canEdit&&company.company_logo_url&&<button disabled={busy||logoUploading} onClick={()=>void removeLogo()} className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 disabled:opacity-50"><X size={14}/>Remove Logo</button>}</div>
                 </div>
-                <div className="mt-3 flex flex-wrap items-center gap-2">{canEdit&&<button disabled={busy||logoUploading} onClick={()=>void saveBranding()} className="inline-flex items-center gap-2 platform-btn platform-btn-primary disabled:opacity-50"><Check size={15}/>Save Branding</button>}{canEdit&&company.company_logo_url&&<button disabled={busy||logoUploading} onClick={()=>void removeLogo()} className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 disabled:opacity-50"><X size={14}/>Remove Logo</button>}</div>
+  
+                </div>
+                <div className="flex flex-col">
+                <label className="flex h-full flex-col text-sm font-semibold">
+                  <span>Company Summary <span className="font-normal text-[var(--muted-foreground)]">(optional)</span></span>
+                  <span className="mt-1 block text-xs font-normal text-[var(--muted-foreground)]">Enter a short description of the company and the services relevant to this project.</span>
+                  <textarea disabled={!canEdit} value={company.company_description} onChange={e=>setCompany({...company,company_description:e.target.value})} className="mt-2 min-h-[12rem] w-full flex-1 resize-none platform-input disabled:bg-[var(--paper)]"/>
+                </label>
+                </div>
               </div>
+              {canEdit&&<div className="mt-5 flex justify-end"><button disabled={busy} onClick={()=>void saveProjectDetails()} className="mt-5 inline-flex items-center gap-2 platform-btn platform-btn-primary disabled:opacity-50"><Check size={15}/>Save Project Details</button></div>}
             </div>
             <div className="border-t border-[var(--line)] p-5 sm:p-6">
               <div className="mb-4"><h3 className="text-sm font-semibold">AI Visibility Configuration</h3><p className="mt-1 text-xs text-[var(--muted-foreground)]">Manage the company websites, terms used to identify its mentions and the categories included in visibility tracking.</p></div>

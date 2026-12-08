@@ -292,7 +292,8 @@ h3.normal-case { text-transform: none; }
   border-top:1px solid color-mix(in srgb,var(--border) 35%,transparent);
 }
 .ops-filter-label {
-  min-width:3.75rem;
+  flex:0 0 7rem;
+  width:7rem;
   color:var(--foreground);
   font-size:.68rem;
   font-weight:800;
@@ -301,6 +302,7 @@ h3.normal-case { text-transform: none; }
 }
 .ops-filter-btn {
   display:inline-flex;
+  white-space:nowrap;
   align-items:center;
   justify-content:center;
   min-height:2.25rem;
@@ -322,14 +324,16 @@ h3.normal-case { text-transform: none; }
 .ops-filter-pill {
   display:inline-flex;
   align-items:center;
-  min-height:2rem;
+  justify-content:center;
+  min-height:2.25rem;
   border:1px solid var(--border);
-  border-radius:999px;
+  border-radius:.7rem;
   background:var(--card);
-  padding:.4rem .72rem;
+  padding:.5rem .8rem;
   color:var(--foreground);
-  font-size:.72rem;
+  font-size:.75rem;
   font-weight:700;
+  transition:.16s ease;
 }
 .ops-filter-pill:hover { background:var(--accent); }
 .ops-filter-pill.is-active {
@@ -1130,3 +1134,18 @@ a.shell-pill-glow:hover { background:rgba(255,179,71,.32); border-color:rgba(255
 .shell-hide-lg, .shell-hide-sm { display:none; }
 @media (min-width:640px) { .shell-hide-sm { display:inline-flex; } }
 @media (min-width:1024px) { .shell-hide-lg { display:inline-flex; } }
+
+/* Filter rows fill the panel. Period and Engines buttons share one width per row; Category buttons keep their own width but grow to fill the row. */
+.ops-filter-row > .ops-filter-btn, .ops-filter-row > .ops-filter-pill { flex:1 1 auto; height:2.25rem; white-space:nowrap; }
+.ops-filter-row.is-equal > .ops-filter-btn, .ops-filter-row.is-equal > .ops-filter-pill { flex:1 1 0; min-width:5.5rem; }
+@media (max-width:639px) {
+  .ops-filter-label { flex-basis:100%; width:100%; }
+  .ops-filter-row.is-equal > .ops-filter-btn { flex:1 1 calc(33.333% - .45rem); min-width:0; }
+  .ops-filter-row.is-equal > .ops-filter-pill { flex:1 1 calc(25% - .45rem); min-width:0; padding-inline:.4rem; }
+}
+/* Checkbox chips on the Responses filter: same shape and height, same width rules as the filter rows. */
+.ops-chip-row { display:flex; flex-wrap:wrap; gap:.45rem; }
+.ops-chip { display:inline-flex; flex:1 1 auto; align-items:center; justify-content:center; gap:.5rem; height:2.25rem; border:1px solid var(--border); border-radius:.7rem; background:var(--card); padding:0 .8rem; font-size:.75rem; font-weight:700; white-space:nowrap; cursor:pointer; transition:.16s ease; }
+.ops-chip:hover { background:var(--accent); }
+.ops-chip-row.is-equal > .ops-chip { flex:1 1 0; min-width:6rem; }
+@media (max-width:639px) { .ops-chip-row.is-equal > .ops-chip { flex:1 1 calc(50% - .45rem); min-width:0; } }

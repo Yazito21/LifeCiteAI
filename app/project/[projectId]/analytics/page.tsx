@@ -39,7 +39,7 @@ export default function AnalyticsPage(){
     </header>
 
     <section className="mt-8 ops-filter-panel">
-      <div className="ops-filter-row">
+      <div className="ops-filter-row is-equal">
         <span className="ops-filter-label">Period</span>
         {REPORTING_PERIODS.map((p)=> <button key={p} onClick={()=>setPeriod(p)} className={`ops-filter-btn ${period===p?"is-active":""}`}>{p}</button>)}
         {period==="Custom"&&<><label className="sr-only" htmlFor="analytics-start">Start date</label><input id="analytics-start" type="date" value={customStart} min={MIN_TRACKING_DATE} max={customEnd} onChange={e=>setCustomStart(e.target.value)} className="platform-input max-w-[180px] text-xs"/><span className="text-xs font-semibold text-[var(--muted-foreground)]">to</span><label className="sr-only" htmlFor="analytics-end">End date</label><input id="analytics-end" type="date" value={customEnd} min={customStart||MIN_TRACKING_DATE} onChange={e=>setCustomEnd(e.target.value)} className="platform-input max-w-[180px] text-xs"/></>}
@@ -50,7 +50,7 @@ export default function AnalyticsPage(){
           <button key={t} onClick={()=>setSelectedCategories(v=>v.includes(t)?v.filter(x=>x!==t):[...v,t])} className={`ops-filter-pill ${selectedCategories.includes(t)?"is-active":""}`}>{t}</button>
         ) : <span className="text-xs text-[var(--muted-foreground)]">No categories configured.</span>}
       </div>
-      <div className="ops-filter-row">
+      <div className="ops-filter-row is-equal">
         <span className="ops-filter-label">Engines</span>
         {LLMS.map(l=>
           <button key={l} onClick={()=>setSelectedLlms(v=>v.includes(l)?v.filter(x=>x!==l):[...v,l])} className={`ops-filter-pill ${selectedLlms.includes(l)?"is-active":""}`}>{labels[l]}</button>

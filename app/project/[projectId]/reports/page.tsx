@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { Download, ExternalLink, Loader2, Plus, Printer, RefreshCw, Save, Sparkles, ChevronDown, Trash2, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { gatherSnapshot, type ReportPeriod } from "@/lib/report-data";
-import { malaysiaDateString, shiftDateString, MIN_TRACKING_DATE } from "@/lib/reporting-date";
+import { malaysiaDateString, MIN_TRACKING_DATE } from "@/lib/reporting-date";
 import { trackingLocationLabel } from "@/lib/tracking-locations";
 import type { ReportSnapshot } from "@/lib/report-types";
 import { canEditProject } from "@/lib/report-view";
@@ -45,13 +45,10 @@ function emptyContent(categories: string[]): Content {
     citationByCategory: {},
   };
 }
-function latestCompletedReportMonth() {
-  const firstThisMonth = malaysiaDateString().slice(0, 8) + "01";
-  return shiftDateString(firstThisMonth, -1).slice(0, 7);
-}
+// The reporting month starts on the current month (Malaysia time), but never before the first tracked month.
 function defaultReportMonth() {
-  const previousMonth = latestCompletedReportMonth();
-  return previousMonth < MIN_TRACKING_DATE.slice(0, 7) ? MIN_TRACKING_DATE.slice(0, 7) : previousMonth;
+  const currentMonth = malaysiaDateString().slice(0, 7);
+  return currentMonth < MIN_TRACKING_DATE.slice(0, 7) ? MIN_TRACKING_DATE.slice(0, 7) : currentMonth;
 }
 function monthDates(month: string) {
   const [year, monthNumber] = month.split("-").map(Number);
