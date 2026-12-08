@@ -47,10 +47,10 @@ function GuideContent({ slug }: { slug: string }) {
         <Link href="/user-guide" className="flex min-w-0 items-center gap-3" aria-label="LifeCiteAI user guide">
           <img src="/lifeciteai-logo.webp" alt="LifeCiteAI" className="h-11 w-auto max-w-none shrink-0 drop-shadow-[0_4px_8px_rgba(0,0,0,0.35)] sm:h-12" />
         </Link>
-        <div className="shell-collapsible flex flex-wrap items-center gap-2 sm:gap-3">
+        <div className="shell-collapsible shell-controls">
           <Link href="/home" className="shell-pill"><ArrowLeft size={13} aria-hidden="true" />{text({ en: "Back to Platform", zh: "返回平台" })}</Link>
           <><LanguageToggle /><ThemeToggle /></>
-          <Link href="/user-guide" className="shell-pill ml-auto"><BookOpen size={13} aria-hidden="true" />{text({ en: "User Guide", zh: "用户指南" })}</Link>
+          <Link href="/user-guide" className="shell-pill shell-pill-glow"><BookOpen size={13} aria-hidden="true" />{text({ en: "User Guide", zh: "用户指南" })}</Link>
         </div>
       </div>
     </header>

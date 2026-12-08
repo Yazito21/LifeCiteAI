@@ -65,10 +65,10 @@ export default function ProjectsPage(){
       <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[var(--lw-saffaron)]/10 blur-3xl" />
       <div className="relative mx-auto flex min-h-[82px] w-full max-w-[1500px] flex-col items-start gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-7 lg:px-8">
         <h1 className="flex shrink-0 items-center"><img src="/lifeciteai-logo.webp" alt="LifeCiteAI" className="h-11 w-auto max-w-none shrink-0 drop-shadow-[0_4px_8px_rgba(0,0,0,0.35)] sm:h-12" /></h1>
-        <div className="shell-collapsible flex flex-wrap items-center gap-2">
+        <div className="shell-collapsible shell-controls">
           <><LanguageToggle /><ThemeToggle /></>
-          {role&&<span className="hidden rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-medium capitalize text-white/70 sm:inline-flex"><ShieldCheck size={13} className="mr-1 inline"/>{role}</span>}
-          <Link href="/user-guide" className="shell-pill ml-auto"><BookOpen size={13} aria-hidden="true" />User Guide</Link>
+          {role&&<span className="shell-pill shell-pill-static shell-hide-sm capitalize"><ShieldCheck size={13} aria-hidden="true"/>{role}</span>}
+          <Link href="/user-guide" className="shell-pill shell-pill-glow"><BookOpen size={13} aria-hidden="true" />User Guide</Link>
         </div>
       </div>
     </header>

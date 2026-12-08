@@ -1103,9 +1103,30 @@ html.dark .lc-logo-tile {
 /* Pinned header: on phones, fold the secondary rows away once the page is scrolled. */
 @media (max-width:639px) { [data-scrolled="true"] .shell-collapsible { display:none; } [data-scrolled="true"] .platform-shell-chrome > div:last-child > div { min-height:0; } }
 
-/* Header buttons (All Projects, Back to Platform, User Guide). Own colour rule because the global `a { color: inherit }` beats utilities. */
-.shell-pill { display:inline-flex; align-items:center; gap:.4rem; white-space:nowrap; border:1px solid rgba(255,255,255,.28); border-radius:9999px; background:rgba(255,255,255,.1); padding:.4rem .85rem; font-size:11px; font-weight:600; color:#fff; transition:background-color .15s, border-color .15s; }
-.shell-pill:hover { background:rgba(255,255,255,.2); border-color:rgba(255,255,255,.45); }
-.shell-pill:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+/* Header controls: buttons, toggles and labels all share one width and height. */
+:root { --shell-control-h: 34px; --shell-control-w: 9.5rem; }
+.shell-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; width:100%; }
+@media (min-width:640px) { .shell-controls { width:auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:.75rem; flex-shrink:0; } }
+.shell-control, .shell-pill { height:var(--shell-control-h); width:var(--shell-control-w); box-sizing:border-box; }
+.shell-controls .shell-control, .shell-controls .shell-pill { width:100%; }
+@media (min-width:640px) { .shell-controls .shell-control, .shell-controls .shell-pill { width:var(--shell-control-w); } }
+.auth-topbar .shell-control { width:7.5rem; }
+/* Header buttons (All Projects, Back to Platform, User Guide) and labels. Own colour rule because the global `a { color: inherit }` beats utilities. */
+.shell-pill { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; white-space:nowrap; border:1px solid rgba(255,255,255,.28); border-radius:9999px; background:rgba(255,255,255,.1); padding:0 .75rem; font-size:11px; font-weight:600; color:#fff; transition:background-color .15s, border-color .15s; }
+a.shell-pill:hover { background:rgba(255,255,255,.2); border-color:rgba(255,255,255,.45); }
+a.shell-pill:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+.shell-pill-static { border-color:rgba(255,255,255,.14); background:rgba(255,255,255,.05); font-weight:500; color:rgba(255,255,255,.72); }
+/* User Guide stands out: warm saffron border with a soft pulsing glow. */
+a.shell-pill-glow { border-color:rgba(255,200,110,.85); background:rgba(255,179,71,.2); box-shadow:0 0 12px 1px rgba(255,179,71,.45); animation:shell-glow 2.4s ease-in-out infinite; }
+a.shell-pill-glow:hover { background:rgba(255,179,71,.32); border-color:rgba(255,215,150,1); }
+@keyframes shell-glow {
+  0%, 100% { box-shadow:0 0 10px 1px rgba(255,179,71,.35); }
+  50% { box-shadow:0 0 0 3px rgba(255,179,71,.14), 0 0 24px 6px rgba(255,179,71,.65); }
+}
+@media (prefers-reduced-motion: reduce) { a.shell-pill-glow { animation:none; } }
 /* Pinned headers: keep in-page anchors and the guide's side list clear of them. */
 .guide-h2, .guide-term { scroll-margin-top: 110px; }
+/* Labels that only appear on wider screens (must follow .shell-pill, which sets display). */
+.shell-hide-lg, .shell-hide-sm { display:none; }
+@media (min-width:640px) { .shell-hide-sm { display:inline-flex; } }
+@media (min-width:1024px) { .shell-hide-lg { display:inline-flex; } }

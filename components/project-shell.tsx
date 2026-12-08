@@ -141,18 +141,18 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
           </div>
-          <div className="shell-collapsible flex flex-wrap items-center gap-2 sm:shrink-0 sm:gap-3">
+          <div className="shell-collapsible shell-controls">
             <Link href="/home" className="shell-pill"><ArrowLeft size={13} aria-hidden="true" />All Projects</Link>
             <><LanguageToggle /><ThemeToggle /></>
-            <span className="hidden rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-medium text-white/65 lg:inline-flex">Project Workspace</span>
-            <Link href="/user-guide" className="shell-pill ml-auto"><BookOpen size={13} aria-hidden="true" />User Guide</Link>
+            <span className="shell-pill shell-pill-static shell-hide-lg">Project Workspace</span>
+            <Link href="/user-guide" className="shell-pill shell-pill-glow"><BookOpen size={13} aria-hidden="true" />User Guide</Link>
           </div>
         </div>
       </div>
     </header>
 
     <div className="platform-shell-chrome w-full border-b border-[var(--border)] bg-[var(--card)] shadow-[0_2px_12px_rgba(19,48,32,0.06)]">
-      <nav ref={navRef} className="project-nav-scroll mx-auto flex w-full max-w-[1500px] justify-start gap-1 overflow-x-auto px-2 py-1.5 sm:justify-center sm:px-5 lg:px-8" aria-label="Project navigation">
+      <nav ref={navRef} className="project-nav-scroll mx-auto flex w-full max-w-[1500px] justify-start gap-1 overflow-x-auto px-2 py-1.5 sm:justify-between sm:px-7 lg:px-8" aria-label="Project navigation">
         {nav.map(([label, segment, Icon]) => {
           const href = `/project/${projectId}${segment}`;
           const active = pathname === href || (segment !== "" && pathname.startsWith(`${href}/`))
