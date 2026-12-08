@@ -1,14 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
-import { useParams, useRouter } from "next/navigation";
-import { Download, ExternalLink, Loader2, Plus, Printer, RefreshCw, Save, Sparkles, ChevronDown, Trash2, X } from "lucide-react";
+import { useParams, useSearchParams } from "next/navigation";
+import { CheckCircle2, CircleDashed, Download, ExternalLink, Loader2, Plus, Printer, RefreshCw, Save, Sparkles, ChevronDown, Trash2, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { gatherSnapshot, type ReportPeriod } from "@/lib/report-data";
 import { malaysiaDateString, MIN_TRACKING_DATE } from "@/lib/reporting-date";
 import { trackingLocationLabel } from "@/lib/tracking-locations";
 import type { ReportSnapshot } from "@/lib/report-types";
 import { canEditProject } from "@/lib/report-view";
+import { TechnicalAuditControls, TechnicalAuditSaved, useTechnicalAudit } from "@/components/report/technical-audit";
 
 type ReportType = "monthly" | "simple" | "introductory" | "technical_audit" | "competitor_comparison";
 type ReportRow = { id: string; report_type: ReportType; period_start: string; period_end: string; status: string; created_at: string; snapshot: ReportSnapshot; content: Content };
@@ -29,6 +30,16 @@ const TYPES: { id: ReportType; name: string; description: string; ready: boolean
   { id: "technical_audit", name: "Technical Audit Report", description: "Findings from the technical SEO, GEO and website audit.", ready: true },
   { id: "competitor_comparison", name: "Competitor Comparison Report", description: "A comparison of the company’s performance with selected competitors.", ready: false },
 ];
+// Each report type has its own template. File templates live in the client-report-templates bucket;
+// the Technical Audit report is produced by the platform's built-in layout and needs no file.
+type TemplateConfig = { kind: "file"; files: string[]; description: string } | { kind: "builtin"; description: string };
+const TEMPLATES: Record<ReportType, TemplateConfig> = {
+  monthly: { kind: "file", files: ["Client_Monthly_Report_Template_2026-11-12.pptx", "Client_Monthly_Report_Template.pptx"], description: "The platform’s standard 10-slide monthly report template, stored in platform storage." },
+  simple: { kind: "file", files: ["Client_Simple_Report_Template.pptx"], description: "The PowerPoint template for the Simple Report, stored in platform storage." },
+  introductory: { kind: "file", files: ["Client_Introductory_Report_Template.pptx"], description: "The PowerPoint template for the Introductory Report, stored in platform storage." },
+  technical_audit: { kind: "builtin", description: "This report uses the platform’s built-in audit layout, so no template file is needed. Finished reports can be edited and downloaded as PDFs." },
+  competitor_comparison: { kind: "file", files: ["Client_Competitor_Comparison_Report_Template.pptx"], description: "The PowerPoint template for the Competitor Comparison Report, stored in platform storage." },
+};
 const AREAS = ["Website Content and Structure", "Knowledge Assets and Resources", "Branding and Authority", "Community Engagement", "Monitoring and Research"];
 const BLANK_ACTION = (): Action => ({ week: "Week 1", website: "", knowledge: "", branding: "", community: "", monitoring: "" });
 function emptyContent(categories: string[]): Content {
@@ -66,10 +77,17 @@ function Field({ label, value, onChange, placeholder = "Enter information", mult
     ? <textarea className="platform-input min-h-20 resize-y text-sm" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
     : <input className="platform-input text-sm" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />}</label>;
 }
+function TemplateBadge({ ready, loading }: { ready: boolean; loading?: boolean }) {
+  if (loading) return <span className="template-badge template-badge-loading">Checking template…</span>;
+  return ready
+    ? <span className="template-badge template-badge-ready"><CheckCircle2 size={12} aria-hidden="true" />Template ready</span>
+    : <span className="template-badge template-badge-missing"><CircleDashed size={12} aria-hidden="true" />No template</span>;
+}
 export default function ReportsPage() {
   const { projectId } = useParams<{ projectId: string }>();
-  const router = useRouter();
-  const [reportType, setReportType] = useState<ReportType>("monthly");
+  const searchParams = useSearchParams();
+  const requestedType = searchParams.get("type");
+  const [reportType, setReportType] = useState<ReportType>(TYPES.some((t) => t.id === requestedType) ? requestedType as ReportType : "monthly");
   const [selectedMonth, setSelectedMonth] = useState(defaultReportMonth());
   const { start, end } = monthDates(selectedMonth);
   const [snapshot, setSnapshot] = useState<ReportSnapshot | null>(null);
@@ -85,9 +103,10 @@ export default function ReportsPage() {
   const [canManageTemplate, setCanManageTemplate] = useState(false);
   const [uploadingTemplate, setUploadingTemplate] = useState(false);
   const templateInputRef = useRef<HTMLInputElement>(null);
-  const [templateExists, setTemplateExists] = useState(false);
-  const [storedTemplatePath, setStoredTemplatePath] = useState<string | null>(null);
-  const [templateNotice, setTemplateNotice] = useState("");
+  const uploadTypeRef = useRef<ReportType>("monthly");
+  // null while the bucket listing is loading; otherwise the file names stored in the bucket.
+  const [templateNames, setTemplateNames] = useState<Set<string> | null>(null);
+  const [templateListError, setTemplateListError] = useState("");
   const [exportingPptx, setExportingPptx] = useState(false);
   const [previewViewerUrl, setPreviewViewerUrl] = useState("");
   const [previewOpenUrl, setPreviewOpenUrl] = useState("");
@@ -99,9 +118,26 @@ export default function ReportsPage() {
   const [companyLogoUrl, setCompanyLogoUrl] = useState("");
   const [preparedByName, setPreparedByName] = useState("Platform User");
   const [collapsedSlides, setCollapsedSlides] = useState<Record<number, boolean>>({1:true,2:true,3:true,4:true,5:true,6:true,7:true,8:true,9:true,10:true});
-  const preferredTemplatePath = "Client_Monthly_Report_Template_2026-11-12.pptx";
-  const legacyTemplatePath = "Client_Monthly_Report_Template.pptx";
+  const templateStatus = useMemo(() => {
+    const out = {} as Record<ReportType, { ready: boolean; path: string | null; builtin: boolean }>;
+    for (const t of TYPES) {
+      const config = TEMPLATES[t.id];
+      if (config.kind === "builtin") { out[t.id] = { ready: true, path: null, builtin: true }; continue; }
+      const path = templateNames ? config.files.find((name) => templateNames.has(name)) ?? null : null;
+      out[t.id] = { ready: Boolean(path), path, builtin: false };
+    }
+    return out;
+  }, [templateNames]);
+  // The monthly PowerPoint export and preview always use the monthly template.
+  const storedTemplatePath = templateStatus.monthly.path;
+  const templateExists = templateStatus.monthly.ready;
   const templateDownloadUrl = storedTemplatePath ? supabase.storage.from("client-report-templates").getPublicUrl(storedTemplatePath).data.publicUrl : "";
+  const templateUrlFor = (type: ReportType) => { const path = templateStatus[type].path; return path ? supabase.storage.from("client-report-templates").getPublicUrl(path).data.publicUrl : ""; };
+  const selectedType = TYPES.find((t) => t.id === reportType) ?? TYPES[0];
+  const selectedTemplate = templateStatus[reportType];
+  const selectedTemplateConfig = TEMPLATES[reportType];
+  const templateNotice = reportType === "monthly" && storedTemplatePath === "Client_Monthly_Report_Template.pptx" ? "Using the template currently stored under its original filename. Upload the revised template to replace it." : "";
+  const audit = useTechnicalAudit(projectId, canEdit);
   const reportSignature = useMemo(() => snapshot ? JSON.stringify({ snapshot, content }) : "", [snapshot, content]);
   const previewIsCurrent = Boolean(previewBlob && previewSignature === reportSignature);
 
@@ -138,18 +174,15 @@ export default function ReportsPage() {
       .then(({ data, error: listError }) => {
         if (!active) return;
         if (listError) {
-          setStoredTemplatePath(null); setTemplateExists(false);
-          setTemplateNotice("Unable to check the stored PowerPoint template: " + listError.message);
+          setTemplateNames(new Set());
+          setTemplateListError("Unable to check the stored PowerPoint templates: " + listError.message);
           return;
         }
-        const names = new Set((data ?? []).map((item) => item.name));
-        const selected = names.has(preferredTemplatePath) ? preferredTemplatePath : names.has(legacyTemplatePath) ? legacyTemplatePath : null;
-        setStoredTemplatePath(selected);
-        setTemplateExists(Boolean(selected));
-        setTemplateNotice(selected === legacyTemplatePath ? "Using the template currently stored under its original filename. Upload the revised template to replace it." : "");
+        setTemplateListError("");
+        setTemplateNames(new Set((data ?? []).map((item) => item.name)));
       });
     return () => { active = false; };
-  }, [preferredTemplatePath, legacyTemplatePath]);
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -157,8 +190,17 @@ export default function ReportsPage() {
     };
   }, [previewStoragePath]);
 
+  function chooseTemplateFile(type: ReportType) {
+    uploadTypeRef.current = type;
+    templateInputRef.current?.click();
+  }
+
   async function uploadTemplate(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
+    const uploadType = uploadTypeRef.current;
+    const uploadConfig = TEMPLATES[uploadType];
+    if (uploadConfig.kind !== "file") return;
+    const uploadPath = uploadConfig.files[0];
     event.target.value = "";
     if (!file) return;
     if (!canManageTemplate) { setError("Only Admins and Superadmins can replace the report template."); return; }
@@ -170,15 +212,14 @@ export default function ReportsPage() {
     setUploadingTemplate(true);
     setError(""); setNotice("");
     try {
-      const { error: uploadError } = await supabase.storage.from("client-report-templates").upload(preferredTemplatePath, file, {
+      const { error: uploadError } = await supabase.storage.from("client-report-templates").upload(uploadPath, file, {
         contentType: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
         upsert: true,
       });
       if (uploadError) throw uploadError;
-      setStoredTemplatePath(preferredTemplatePath);
-      setTemplateExists(true);
-      setPreviewViewerUrl(""); setPreviewOpenUrl(""); setPreviewBlob(null); setPreviewSignature(""); setPreviewError("");
-      setNotice("The revised PowerPoint template was uploaded and is now the active template.");
+      setTemplateNames((prev) => new Set([...(prev ?? []), uploadPath]));
+      if (uploadType === "monthly") { setPreviewViewerUrl(""); setPreviewOpenUrl(""); setPreviewBlob(null); setPreviewSignature(""); setPreviewError(""); }
+      setNotice("The " + (TYPES.find((t) => t.id === uploadType)?.name ?? "report") + " template was uploaded and is now the active template.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unable to upload the PowerPoint template.");
     } finally {
@@ -262,6 +303,12 @@ export default function ReportsPage() {
     }
   }
 
+
+  function selectType(type: ReportType) {
+    setReportType(type);
+    setSnapshot(null); setActiveId(null); setError(""); setNotice("");
+    window.history.replaceState(null, "", type === "monthly" ? window.location.pathname : window.location.pathname + "?type=" + type);
+  }
 
   function update<K extends keyof Content>(key: K, value: Content[K]) {
     setContent((prev) => ({ ...prev, [key]: value }));
@@ -468,13 +515,16 @@ export default function ReportsPage() {
   return <>
     <div className="ops-page">
       <header className="page-heading"><p className="page-eyebrow">Company Deliverables</p><h1 className="page-title mt-1">Reports</h1><p className="page-description mt-2">Create reports using the project’s tracking data. Exporting to PowerPoint preserves the supplied 10-slide template, including its design, images and formatting.</p></header>
-      <section className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5"><div><h2 className="font-bold">Monthly report PowerPoint template</h2><p className="mt-1 text-xs text-[var(--muted-foreground)]">The platform’s standard 10-slide monthly report template, stored in platform storage.</p>{templateNotice && <p className="mt-2 text-xs text-amber-700">{templateNotice}</p>}</div><div className="flex flex-wrap items-center gap-2">{canManageTemplate && <><input ref={templateInputRef} type="file" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" className="hidden" onChange={uploadTemplate}/><button type="button" className="platform-btn" disabled={uploadingTemplate} onClick={()=>templateInputRef.current?.click()}>{uploadingTemplate?<Loader2 size={14} className="animate-spin"/>:<RefreshCw size={14}/>} Update template</button></>}{templateExists ? <a className="platform-btn platform-btn-primary" href={templateDownloadUrl} download="Client_Monthly_Report_Template.pptx"><Download size={14}/> Download template</a> : <button type="button" className="platform-btn platform-btn-primary" disabled title="The monthly report template is not available in platform storage"><Download size={14}/> Download template</button>}</div></section>
       <section className="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-base font-bold">Report type</h2><span className="text-xs text-[var(--muted-foreground)]">5 report formats</span></div>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">{TYPES.map(t=><button key={t.id} onClick={()=>{if(t.id==="technical_audit"){router.push(`/project/${projectId}/old-reports`);return;}setReportType(t.id);setSnapshot(null);setActiveId(null);setError("");setNotice("");}} className={"rounded-xl border p-3 text-left transition "+(reportType===t.id?"border-[var(--primary)] bg-[var(--accent)] ring-1 ring-[var(--primary)]":"border-[var(--line)] hover:bg-[var(--accent)]")}><div className="flex items-center justify-between gap-2"><b className="text-sm">{t.name}</b>{t.ready?<span className="monthly-ready">Available</span>:<span className="monthly-soon">Coming soon</span>}</div><p className="mt-2 text-xs leading-5 text-[var(--muted-foreground)]">{t.description}</p></button>)}</div>
-        {reportType==="monthly"?<div className="mt-5 flex flex-wrap items-end gap-3 border-t border-[var(--line)] pt-4"><label className="block"><span className="mb-1.5 block text-xs font-semibold text-[var(--muted-foreground)]">Reporting month</span><input className="platform-input text-sm" type="month" min={MIN_TRACKING_DATE.slice(0, 7)} max={malaysiaDateString().slice(0, 7)} value={selectedMonth} onChange={e=>setSelectedMonth(e.target.value)} /></label><p className="pb-2 text-xs text-[var(--muted-foreground)]">{start && end ? "Reporting period: " + start + " to " + end : "Select a valid month for the report."}</p><button className="platform-btn platform-btn-primary ml-auto" disabled={loading || !start || !end} onClick={generate}>{loading?<Loader2 size={15} className="animate-spin"/>:<Sparkles size={15}/>} Generate monthly report</button></div>:<div className="mt-5 rounded-xl border border-dashed border-[var(--line)] p-5 text-center text-sm text-[var(--muted-foreground)]">This report format is planned for a future release.</div>}
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">{TYPES.map(t=><button key={t.id} type="button" aria-pressed={reportType===t.id} onClick={()=>selectType(t.id)} className={"flex flex-col rounded-xl border p-3 text-left transition "+(reportType===t.id?"border-[var(--primary)] bg-[var(--accent)] ring-1 ring-[var(--primary)]":"border-[var(--line)] hover:bg-[var(--accent)]")}><div className="flex items-center justify-between gap-2"><b className="text-sm">{t.name}</b>{t.ready?<span className="monthly-ready">Available</span>:<span className="monthly-soon">Coming soon</span>}</div><p className="mt-2 flex-1 text-xs leading-5 text-[var(--muted-foreground)]">{t.description}</p><div className="mt-3"><TemplateBadge ready={templateStatus[t.id].ready} loading={TEMPLATES[t.id].kind === "file" && templateNames === null} /></div></button>)}</div>
+        {reportType==="monthly"?<div className="mt-5 flex flex-wrap items-end gap-3 border-t border-[var(--line)] pt-4"><label className="block"><span className="mb-1.5 block text-xs font-semibold text-[var(--muted-foreground)]">Reporting month</span><input className="platform-input text-sm" type="month" min={MIN_TRACKING_DATE.slice(0, 7)} max={malaysiaDateString().slice(0, 7)} value={selectedMonth} onChange={e=>setSelectedMonth(e.target.value)} /></label><p className="pb-2 text-xs text-[var(--muted-foreground)]">{start && end ? "Reporting period: " + start + " to " + end : "Select a valid month for the report."}</p><button className="platform-btn platform-btn-primary ml-auto" disabled={loading || !start || !end} onClick={generate}>{loading?<Loader2 size={15} className="animate-spin"/>:<Sparkles size={15}/>} Generate monthly report</button></div>
+        :reportType==="technical_audit"?<TechnicalAuditControls audit={audit} />
+        :<div className="mt-5 rounded-xl border border-dashed border-[var(--line)] p-5 text-center text-sm text-[var(--muted-foreground)]">This report format is planned for a future release.</div>}
       </section>
+      <section className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5" aria-live="polite"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h2 className="font-bold">{selectedType.name + (selectedTemplateConfig.kind === "file" ? " PowerPoint Template" : " Template")}</h2><TemplateBadge ready={selectedTemplate.ready} loading={selectedTemplateConfig.kind === "file" && templateNames === null} /></div><p className="mt-1 text-xs text-[var(--muted-foreground)]">{selectedTemplateConfig.kind === "builtin" ? selectedTemplateConfig.description : selectedTemplate.ready ? selectedTemplateConfig.description : "No template has been uploaded for this report type yet." + (canManageTemplate ? " Use Upload template to add one." : " An Admin can upload one.")}</p>{templateNotice && <p className="mt-2 text-xs text-amber-700">{templateNotice}</p>}{templateListError && <p className="mt-2 text-xs text-amber-700">{templateListError}</p>}</div>{selectedTemplateConfig.kind === "file" && <div className="flex flex-wrap items-center gap-2">{canManageTemplate && <button type="button" className="platform-btn" disabled={uploadingTemplate} onClick={()=>chooseTemplateFile(reportType)}>{uploadingTemplate?<Loader2 size={14} className="animate-spin"/>:<RefreshCw size={14}/>} {selectedTemplate.ready ? "Update template" : "Upload template"}</button>}{selectedTemplate.ready ? <a className="platform-btn platform-btn-primary" href={templateUrlFor(reportType)} download={selectedTemplateConfig.kind === "file" ? selectedTemplateConfig.files[selectedTemplateConfig.files.length - 1] : undefined}><Download size={14}/> Download template</a>  : null}</div>}<input ref={templateInputRef} type="file" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" className="hidden" onChange={uploadTemplate}/></section>
       {error&&<div className="sample-error mt-4 rounded-xl p-3 text-sm">{error}</div>}{notice&&<div className="platform-notice-success mt-4 rounded-xl p-3 text-sm">{notice}</div>}
+      {reportType==="technical_audit"&&<>{audit.error&&<div role="alert" className="sample-error mt-4 rounded-xl p-3 text-sm">{audit.error}</div>}{audit.notice&&<div className="platform-notice-success mt-4 rounded-xl p-3 text-sm">{audit.notice}</div>}</>}
       {snapshot&&<section className="mt-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div><h2 className="text-lg font-bold">Monthly report editor</h2><p className="text-xs text-[var(--muted-foreground)]">{snapshot.company.name} · {snapshot.period.start} to {snapshot.period.end} · {trackingLocationLabel(snapshot.location)}</p></div>
@@ -502,7 +552,7 @@ export default function ReportsPage() {
         </section>)}</div>
         
       </section>}
-      <section className="mt-8 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5"><div className="mb-4 flex items-center justify-between"><h2 className="font-bold">Saved Reports</h2><span className="text-xs text-[var(--muted-foreground)]">{saved.length} saved</span></div>{saved.length===0?<p className="text-sm text-[var(--muted-foreground)]">No saved company reports yet.</p>:<div className="overflow-x-auto"><table className="platform-table"><thead><tr><th>Created</th><th>Type</th><th>Period</th><th>Status</th><th /></tr></thead><tbody>{saved.map(r=><tr key={r.id}><td>{new Date(r.created_at).toLocaleDateString("en-MY")}</td><td>{TYPES.find(t=>t.id===r.report_type)?.name ?? r.report_type}</td><td>{r.period_start} – {r.period_end}</td><td><span className="monthly-ready">Draft</span></td><td className="text-right"><div className="flex justify-end gap-2"><button className="platform-btn" onClick={()=>openSaved(r)}>Open</button><button className="platform-btn" disabled={!canEdit || Boolean(deletingId)} title={!canEdit ? "Only project editors can delete drafts" : "Permanently delete this draft"} onClick={()=>void deleteDraft(r)}>{deletingId === r.id ? <Loader2 size={14} className="animate-spin"/> : <Trash2 size={14}/>} Delete</button></div></td></tr>)}</tbody></table></div>}</section>
+      {reportType==="technical_audit"?<TechnicalAuditSaved audit={audit} projectId={projectId} />:<section className="mt-8 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5"><div className="mb-4 flex items-center justify-between"><h2 className="font-bold">Saved Reports</h2><span className="text-xs text-[var(--muted-foreground)]">{saved.length} saved</span></div>{saved.length===0?<p className="text-sm text-[var(--muted-foreground)]">No saved company reports yet.</p>:<div className="overflow-x-auto"><table className="platform-table"><thead><tr><th>Created</th><th>Type</th><th>Period</th><th>Status</th><th /></tr></thead><tbody>{saved.map(r=><tr key={r.id}><td>{new Date(r.created_at).toLocaleDateString("en-MY")}</td><td>{TYPES.find(t=>t.id===r.report_type)?.name ?? r.report_type}</td><td>{r.period_start} – {r.period_end}</td><td><span className="monthly-ready">Draft</span></td><td className="text-right"><div className="flex justify-end gap-2"><button className="platform-btn" onClick={()=>openSaved(r)}>Open</button><button className="platform-btn" disabled={!canEdit || Boolean(deletingId)} title={!canEdit ? "Only project editors can delete drafts" : "Permanently delete this draft"} onClick={()=>void deleteDraft(r)}>{deletingId === r.id ? <Loader2 size={14} className="animate-spin"/> : <Trash2 size={14}/>} Delete</button></div></td></tr>)}</tbody></table></div>}</section>}
     </div>
   </>;
 }

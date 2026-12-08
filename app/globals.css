@@ -622,6 +622,12 @@ h3.normal-case { text-transform: none; }
 .monthly-soon{background:#f5f1e7;color:#81632b;border:1px solid #e7d8b4}
 .dark .monthly-ready{background:#173d2d;color:#c6f1d7;border-color:#39785b}
 .dark .monthly-soon{background:#44371f;color:#f8e2ac;border-color:#806b3d}
+.template-badge{display:inline-flex;align-items:center;gap:.3rem;border-radius:999px;padding:.2rem .55rem;font-size:10px;font-weight:800;white-space:nowrap;border:1px solid transparent}
+.template-badge-ready{background:#e8f5ed;color:#08613c;border-color:#b9dfc9}
+.template-badge-missing{background:#fbeceb;color:#9b2c25;border-color:#efc4c0}
+.template-badge-loading{background:var(--accent);color:var(--muted-foreground);border-color:var(--line)}
+.dark .template-badge-ready{background:#173d2d;color:#c6f1d7;border-color:#39785b}
+.dark .template-badge-missing{background:#4a2420;color:#f5c7c2;border-color:#8a4540}
 .monthly-editor-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:1rem;align-items:start}
 .monthly-slide-nav{position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow:auto;border:1px solid var(--line);border-radius:1rem;background:var(--card);padding:.8rem}
 .monthly-slide-nav button{display:flex;width:100%;align-items:center;gap:.6rem;border-radius:.65rem;padding:.65rem .55rem;text-align:left;font-size:.75rem;color:var(--muted-foreground)}
@@ -1149,3 +1155,5 @@ a.shell-pill-glow:hover { background:rgba(255,179,71,.32); border-color:rgba(255
 .ops-chip:hover { background:var(--accent); }
 .ops-chip-row.is-equal > .ops-chip { flex:1 1 0; min-width:6rem; }
 @media (max-width:639px) { .ops-chip-row.is-equal > .ops-chip { flex:1 1 calc(50% - .45rem); min-width:0; } }
+
+.platform-input.home-search-input{padding-left:2.6rem;padding-right:2.4rem}
