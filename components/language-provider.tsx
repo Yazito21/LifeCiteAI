@@ -25,6 +25,7 @@ const zh: Record<string, string> = {
   "Settings": "设置",
   "Accounts": "账户",
   "All projects": "所有项目",
+  "All Projects": "所有项目",
   "Project workspace": "项目工作区",
   "Project Workspace": "项目工作区",
   "AI Visibility Intelligence Platform": "AI 可见度智能平台",

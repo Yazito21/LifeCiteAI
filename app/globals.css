@@ -1102,3 +1102,10 @@ html.dark .lc-logo-tile {
 
 /* Pinned header: on phones, fold the secondary rows away once the page is scrolled. */
 @media (max-width:639px) { [data-scrolled="true"] .shell-collapsible { display:none; } [data-scrolled="true"] .platform-shell-chrome > div:last-child > div { min-height:0; } }
+
+/* Header buttons (All Projects, Back to Platform, User Guide). Own colour rule because the global `a { color: inherit }` beats utilities. */
+.shell-pill { display:inline-flex; align-items:center; gap:.4rem; white-space:nowrap; border:1px solid rgba(255,255,255,.28); border-radius:9999px; background:rgba(255,255,255,.1); padding:.4rem .85rem; font-size:11px; font-weight:600; color:#fff; transition:background-color .15s, border-color .15s; }
+.shell-pill:hover { background:rgba(255,255,255,.2); border-color:rgba(255,255,255,.45); }
+.shell-pill:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+/* Pinned headers: keep in-page anchors and the guide's side list clear of them. */
+.guide-h2, .guide-term { scroll-margin-top: 110px; }
