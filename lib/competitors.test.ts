@@ -21,8 +21,8 @@ test("the Company column is read, and the older Company column still works", () 
   assert.deepEqual(older.rows.map((row) => row.company), ["Rival", "Other"]);
 });
 
-test("the competitor template names its column Company", () => {
-  const book = competitorWorkbook(categories, []);
+test("the competitor template names its column Company", async () => {
+  const book = await competitorWorkbook(categories, []);
   const header = XLSX.utils.sheet_to_json<string[]>(book.Sheets.Competitors, { header: 1 })[0];
   assert.deepEqual(header, ["Category", "Company", "Aliases", "Website", "Other Websites"]);
 });
@@ -56,12 +56,12 @@ test("a category cannot exceed 99 competitors, counting existing ones once", () 
   assert.deepEqual(overLimit(many, [{ ...many[0], company: "Extra" }]), [{ category: "Skin", count: 100 }]);
 });
 
-test("the exported workbook holds only competitors and reads back unchanged", () => {
+test("the exported workbook holds only competitors and reads back unchanged", async () => {
   const rows = [{ category: "Mind", company: "百度", aliases: ["Baidu"], websites: ["baidu.com", "baidu.cn"] }];
-  const book = competitorWorkbook(categories, rows);
+  const book = await competitorWorkbook(categories, rows);
   assert.deepEqual(book.SheetNames, ["Competitors", "Instructions"]);
   const buffer = XLSX.write(book, { type: "array", bookType: "xlsx" }) as ArrayBuffer;
-  assert.deepEqual(parseCompetitorRows(readCompetitorSheet(buffer), categories, own, []).rows, rows);
+  assert.deepEqual(parseCompetitorRows(await readCompetitorSheet(buffer), categories, own, []).rows, rows);
 });
 
 test("a competitor shows the company's names and websites together with the category's", () => {

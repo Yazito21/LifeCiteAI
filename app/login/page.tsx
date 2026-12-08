@@ -67,7 +67,7 @@ export default function LoginPage() {
 
             <div className="relative z-10 w-full max-w-md">
                 <div className="mb-8 text-center">
-                    <h1 className="flex justify-center"><img src="/lifeciteai-logo.png" alt="LifeCiteAI" className="lc-logo-3d h-auto w-[min(420px,82vw)]" /></h1>
+                    <h1 className="flex justify-center"><img src="/lifeciteai-logo.webp" alt="LifeCiteAI" className="lc-logo-3d h-auto w-[min(420px,82vw)]" /></h1>
                     <p className="mt-4 text-[0.7rem] font-bold uppercase tracking-[0.32em] text-[#ffbf62]">AI Visibility Tracking Platform</p>
                     <p className="mt-3 text-sm font-bold leading-6 text-white/90">Track how AI answer engines mention, rank and cite your company, and compare its performance with competitors.</p>
                 </div>

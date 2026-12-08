@@ -3,8 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Download, FlaskConical, Play, RefreshCw, CheckSquare, Square, ExternalLink, Search } from "lucide-react";
 import { useParams } from "next/navigation";
-import * as XLSX from "xlsx";
-import { ProjectShell } from "@/components/project-shell";
 import { supabase } from "@/lib/supabase";
 import { providers } from "@/lib/llm-providers";
 
@@ -134,8 +132,9 @@ export default function SamplesPage() {
     }
   }
 
-  function downloadExcel() {
+  async function downloadExcel() {
     if (!payload) return;
+    const XLSX = await import("xlsx");
     const wb = XLSX.utils.book_new();
     const summary = [{
       Run: runNumber, Company: payload.project?.company_name ?? "",
@@ -208,7 +207,7 @@ export default function SamplesPage() {
   }
 
   return (
-    <ProjectShell>
+    <>
       <div className="ops-page space-y-7">
         <header>
           <p className="page-eyebrow">Testing Lab</p>
@@ -346,6 +345,6 @@ export default function SamplesPage() {
           </div>
         </section>}
       </div>
-    </ProjectShell>
+    </>
   );
 }

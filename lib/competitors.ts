@@ -1,4 +1,5 @@
-import * as XLSX from "xlsx";
+// Loaded only when a spreadsheet is read or written; it is large.
+const loadXlsx = () => import("xlsx");
 import { normaliseCompanyKey, normaliseWebsite } from "./company-registry.ts";
 import { namesAlmostIdentical } from "./own-company-names.ts";
 
@@ -135,7 +136,8 @@ export function parseCompetitorRows(raw: Array<Record<string, unknown>>, categor
   return { rows, problems, skippedOwn };
 }
 
-export function readCompetitorSheet(buffer: ArrayBuffer): Array<Record<string, unknown>> {
+export async function readCompetitorSheet(buffer: ArrayBuffer): Promise<Array<Record<string, unknown>>> {
+  const XLSX = await loadXlsx();
   const workbook = XLSX.read(buffer, { type: "array" });
   const sheet = workbook.Sheets.Competitors ?? workbook.Sheets.Companies ?? workbook.Sheets.Companies ?? workbook.Sheets[workbook.SheetNames[0]];
   return XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: "" });
@@ -143,7 +145,8 @@ export function readCompetitorSheet(buffer: ArrayBuffer): Array<Record<string, u
 
 const HEADERS = ["Category", "Company", "Aliases", "Website", "Other Websites"];
 
-export function competitorWorkbook(categories: string[], rows: CompetitorInput[]) {
+export async function competitorWorkbook(categories: string[], rows: CompetitorInput[]) {
+  const XLSX = await loadXlsx();
   const workbook = XLSX.utils.book_new();
   const body = rows.map((row) => [row.category, row.company, row.aliases.join("; "), row.websites[0] ?? "", row.websites.slice(1).join("; ")]);
   const sheet = XLSX.utils.aoa_to_sheet([HEADERS, ...body]);
@@ -164,11 +167,13 @@ export function competitorWorkbook(categories: string[], rows: CompetitorInput[]
   return workbook;
 }
 
-export function downloadCompetitorTemplate(categories: string[]) {
+export async function downloadCompetitorTemplate(categories: string[]) {
+  const XLSX = await loadXlsx();
   const example = { category: categories[0] ?? "Example category", company: EXAMPLE_COMPANY, aliases: [], websites: ["example.com"] };
-  XLSX.writeFile(competitorWorkbook(categories, [example]), "lifeciteai-competitors-template.xlsx");
+  XLSX.writeFile(await competitorWorkbook(categories, [example]), "lifeciteai-competitors-template.xlsx");
 }
 
-export function downloadCompetitors(categories: string[], rows: CompetitorInput[]) {
-  XLSX.writeFile(competitorWorkbook(categories, rows), "lifeciteai-competitors.xlsx");
+export async function downloadCompetitors(categories: string[], rows: CompetitorInput[]) {
+  const XLSX = await loadXlsx();
+  XLSX.writeFile(await competitorWorkbook(categories, rows), "lifeciteai-competitors.xlsx");
 }

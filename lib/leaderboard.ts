@@ -117,6 +117,10 @@ export function comparisonRows(registry: DirectCompetitor[], scope: PeriodScope,
   return rankPeriod(registry, scope, companyName, companyWebsite).rows;
 }
 
+function chunks<T>(items: T[], size: number): T[][] {
+  return Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size));
+}
+
 /**
  * Active competitors registered for the category ("Overall" = every category), excluding the tracked company
  * (matched by domain or name).
@@ -137,14 +141,14 @@ export async function loadCompetitorRegistry(
     if (batch.length < 1000) break;
   }
   const companyIds = [...new Set(assignmentRows.map((row) => row.company_id))];
-  const companyRows: Array<{ id: string; canonical_name: string; normalized_key: string; primary_website: string | null; is_active: boolean }> = [];
-  for (let i = 0; i < companyIds.length; i += 80) {
+  type CompanyRow = { id: string; canonical_name: string; normalized_key: string; primary_website: string | null; is_active: boolean };
+  const companyRows = (await Promise.all(chunks(companyIds, 80).map(async (ids) => {
     const { data, error } = await client.from("company_registry")
       .select("id,canonical_name,normalized_key,primary_website,is_active")
-      .eq("project_id", projectId).eq("is_active", true).in("id", companyIds.slice(i, i + 80));
+      .eq("project_id", projectId).eq("is_active", true).in("id", ids);
     if (error) throw error;
-    companyRows.push(...((data ?? []) as typeof companyRows));
-  }
+    return (data ?? []) as CompanyRow[];
+  }))).flat();
   const byId = new Map(companyRows.map((row) => [row.id, row]));
   const unique = new Map<string, DirectCompetitor>();
   for (const assignment of assignmentRows) {
@@ -169,7 +173,7 @@ export async function loadCompetitorRegistry(
 // Published run per date and engine: every selected engine has its own runs, so look each one up.
 async function fetchPublishedRunIds(client: SupabaseClient, projectId: string, range: DateRange, location: string, selectedCategory: string, engines: string[]) {
   const published = new Map<string, string>();
-  for (const engine of engines) {
+  await Promise.all(engines.map(async (engine) => {
     const { data, error } = await client.rpc("get_published_run_ids_for_leaderboard", {
       p_project_id: projectId,
       p_start_date: range.start,
@@ -180,29 +184,31 @@ async function fetchPublishedRunIds(client: SupabaseClient, projectId: string, r
     });
     if (error) throw error;
     for (const row of (data ?? []) as Array<{ metric_date: string; run_id: string }>) published.set(row.metric_date + "::" + engine, row.run_id);
-  }
+  }));
   return published;
 }
 
 async function fetchObservations(client: SupabaseClient, projectId: string, ids: string[], range: DateRange, location: string, engines: string[], selectedCategory: string) {
   if (!ids.length || !engines.length) return [] as DirectObservation[];
-  const all: DirectObservation[] = [];
-  for (let i = 0; i < ids.length; i += 80) {
-    const chunk = ids.slice(i, i + 80);
+  const batches = await Promise.all(chunks(ids, 80).map(async (chunk) => {
+    const rows: DirectObservation[] = [];
     for (let offset = 0; ; offset += 1000) {
       const { data, error } = await client.from("category_company_observations")
         .select("company_id,metric_date,llm_provider,presence_count,response_count,citation_count,tracking_location,run_id")
         .eq("project_id", projectId).eq("category", selectedCategory).eq("tracking_location", location)
         .gte("metric_date", range.start).lte("metric_date", range.end)
         .in("company_id", chunk).in("llm_provider", engines)
-        .order("metric_date", { ascending: true }).range(offset, offset + 999);
+        // The full key after the date keeps pages from overlapping.
+        .order("metric_date", { ascending: true }).order("company_id").order("llm_provider")
+        .range(offset, offset + 999);
       if (error) throw error;
       const batch = (data ?? []) as DirectObservation[];
-      all.push(...batch);
+      rows.push(...batch);
       if (batch.length < 1000) break;
     }
-  }
-  return all;
+    return rows;
+  }));
+  return batches.flat();
 }
 
 async function fetchOwnMetrics(client: SupabaseClient, projectId: string, range: DateRange, location: string, selectedCategory: string, engines: string[]) {

@@ -75,9 +75,9 @@ test("a saved draft is restored, and its step never skips incomplete work", () =
   assert.equal(restoreDraft(JSON.stringify({ companyName: 1 })), null);
 });
 
-test("the prompt template round-trips and rejects its example row", () => {
-  const buffer = XLSX.write(promptWorkbook(["Skin"], 0), { type: "array", bookType: "xlsx" }) as ArrayBuffer;
-  const parsed = parsePromptRows(readPromptSheet(buffer), ["Skin"]);
+test("the prompt template round-trips and rejects its example row", async () => {
+  const buffer = XLSX.write(await promptWorkbook(["Skin"], 0), { type: "array", bookType: "xlsx" }) as ArrayBuffer;
+  const parsed = parsePromptRows(await readPromptSheet(buffer), ["Skin"]);
   assert.match(parsed.problems[0], /example row/);
   assert.deepEqual(parsePromptRows([{ Prompt: "Best?", Category: "skin", Language: "chinese" }], ["Skin"]).rows, [{ prompt: "Best?", category: "Skin", language: "Chinese" }]);
 });

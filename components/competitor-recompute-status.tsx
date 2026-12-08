@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { clearRequestCache } from "@/lib/request-cache";
 import { usePlatformLanguage } from "@/components/language-provider";
 
 type Job = {
@@ -28,6 +29,8 @@ export function CompetitorRecomputeStatus({ projectId, canRequest, version }: { 
   const [busy, setBusy] = useState(false);
   const { language } = usePlatformLanguage();
 
+  const seenCompleted = useRef<string | null | undefined>(undefined);
+
   const load = useCallback(async () => {
     const columns = "id,status,requested_at,started_at,completed_at,error_message,summary";
     const [{ data: latest }, { data: done }, { data: project }] = await Promise.all([
@@ -37,6 +40,9 @@ export function CompetitorRecomputeStatus({ projectId, canRequest, version }: { 
     ]);
     const changed = (project?.competitors_changed_at as string | null | undefined) ?? null;
     const covered = (done?.[0]?.started_at as string | undefined) ?? null;
+    // A recalculation finishes on the server, so saved figures are out of date when it does.
+    if (seenCompleted.current !== undefined && seenCompleted.current !== covered) clearRequestCache();
+    seenCompleted.current = covered;
     setJob((latest?.[0] as Job | undefined) ?? null);
     setChangedAt(changed);
     setOutdated(Boolean(changed && (!covered || Date.parse(changed) > Date.parse(covered))));

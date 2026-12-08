@@ -38,7 +38,7 @@ export function CompetitorsStep({ draft, update, onPending }: EntryStepProps) {
   async function upload(file: File) {
     setError(""); setNotice("");
     try {
-      const parsed = parseCompetitorRows(readCompetitorSheet(await file.arrayBuffer()), names, ownCompany(draft), rows);
+      const parsed = parseCompetitorRows(await readCompetitorSheet(await file.arrayBuffer()), names, ownCompany(draft), rows);
       if (parsed.problems.length) { setError(summarise(parsed.problems)); return; }
       const result = addCompetitors(draft, parsed.rows);
       update((current) => ({ ...current, competitors: addCompetitors(current, parsed.rows).competitors }));

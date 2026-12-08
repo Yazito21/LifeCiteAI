@@ -29,7 +29,7 @@ export default function ForgotPasswordPage(){
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-black/50 to-transparent"/>
     <div className="relative z-10 w-full max-w-md pb-4">
       <div className="mb-8 text-center">
-        <h1 className="flex justify-center"><img src="/lifeciteai-logo.png" alt="LifeCiteAI" className="lc-logo-3d h-auto w-[min(420px,82vw)]" /></h1>
+        <h1 className="flex justify-center"><img src="/lifeciteai-logo.webp" alt="LifeCiteAI" className="lc-logo-3d h-auto w-[min(420px,82vw)]" /></h1>
         <h2 className="mt-5 text-2xl font-semibold tracking-tight text-white">Reset your password</h2>
         <p className="mt-2 text-sm font-bold leading-6 text-white/90">Enter your registered email address. If an account exists for that address, a password reset email will be sent.</p>
       </div>

@@ -119,7 +119,7 @@ export default function ProjectSetupPage() {
   return <div className="min-h-screen min-w-0 bg-[var(--background)] text-[var(--foreground)]">
     <header className="platform-shell-chrome border-b border-[var(--border)] bg-[var(--lw-dark-serpent)] text-white">
       <div className="mx-auto flex min-h-[82px] w-full max-w-[1000px] items-center justify-between gap-4 px-4 py-4 sm:px-7">
-        <Link href="/home" aria-label="LifeCiteAI home"><img src="/lifeciteai-logo.png" alt="LifeCiteAI" className="h-11 w-auto"/></Link>
+        <Link href="/home" aria-label="LifeCiteAI home"><img src="/lifeciteai-logo.webp" alt="LifeCiteAI" className="h-11 w-auto"/></Link>
         <div className="flex shrink-0 items-center gap-2"><LanguageToggle/><ThemeToggle/></div>
       </div>
     </header>

@@ -2,7 +2,7 @@
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { Download, Pencil, Plus, Save, Search, Trash2, Upload, X } from "lucide-react";
 import { useParams } from "next/navigation";
-import { ProjectShell, UserRole } from "@/components/project-shell";
+import type { UserRole } from "@/components/project-shell";
 import { CompetitorRecomputeStatus } from "@/components/competitor-recompute-status";
 import {
   cleanWebsites, competitorProblem, downloadCompetitorTemplate, downloadCompetitors, loadCompetitors,
@@ -148,7 +148,7 @@ export default function ManageCompetitorsPage() {
     if (!file || !canEdit) return;
     setBusy(true); setError(""); setNotice("");
     try {
-      const parsed = parseCompetitorRows(readCompetitorSheet(await file.arrayBuffer()), categories, own, listed);
+      const parsed = parseCompetitorRows(await readCompetitorSheet(await file.arrayBuffer()), categories, own, listed);
       if (parsed.problems.length) {
         const shown = parsed.problems.slice(0, 8).join(" ");
         throw new Error(shown + (parsed.problems.length > 8 ? ` And ${parsed.problems.length - 8} more.` : "") + " Nothing was uploaded.");
@@ -167,7 +167,7 @@ export default function ManageCompetitorsPage() {
     }
   }
 
-  return <ProjectShell><div className="ops-page">
+  return <><div className="ops-page">
     <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
       <div><p className="page-eyebrow">Competitors</p><h2 className="page-title mt-1">Competitor library</h2><p className="page-description mt-2">Manage the companies used for comparison in each tracking category. Search or filter the list, then select individual competitors or several at once. Users with editing permissions can add, update, remove or bulk upload competitors. A maximum of 99 competitors is allowed in each category.</p></div>
       {canEdit && <div className="flex flex-wrap gap-2">
@@ -264,5 +264,5 @@ export default function ManageCompetitorsPage() {
         <div className="mt-6 flex justify-end gap-2"><button disabled={busy} onClick={() => setDeleteIds([])} className="platform-btn disabled:opacity-50">Cancel</button><button disabled={busy} onClick={() => void confirmDelete()} className="inline-flex items-center gap-2 platform-btn platform-btn-danger disabled:opacity-50"><Trash2 size={16}/>{busy ? "Removing…" : "Remove"}</button></div>
       </div>
     </div>}
-  </div></ProjectShell>;
+  </div></>;
 }

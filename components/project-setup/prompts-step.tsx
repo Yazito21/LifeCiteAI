@@ -31,7 +31,7 @@ export function PromptsStep({ draft, update, onPending }: EntryStepProps) {
   async function upload(file: File) {
     setError(""); setNotice("");
     try {
-      const raw = readPromptSheet(await file.arrayBuffer());
+      const raw = await readPromptSheet(await file.arrayBuffer());
       if (!raw.length) { setError("The file has no prompts to upload. Fill in the Prompts sheet from the template."); return; }
       const parsed = parsePromptRows(raw, names);
       if (parsed.problems.length) { setError(summarise(parsed.problems)); return; }
