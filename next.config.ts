@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   async headers() {
     // Images in public/ are otherwise re-checked on every visit.
     const cache = [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }];
-    return ["/lifeciteai-logo.webp", "/login-bg.webp", "/lifewood-wordmark.svg", "/lifewood-logo.svg", "/favicon.svg"]
+    return ["/lifeciteai-logo.webp", "/login-bg.webp", "/lifewood-wordmark.svg", "/lifewood-logo.svg", "/favicon-32.png", "/favicon-192.png", "/apple-touch-icon.png"]
       .map((source) => ({ source, headers: cache }));
   },
   async redirects() {

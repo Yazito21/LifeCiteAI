@@ -23,11 +23,11 @@ export default function ProjectsPage(){
   const [deleteTarget,setDeleteTarget]=useState<Project|null>(null);
   const [confirmName,setConfirmName]=useState("");
   const [query,setQuery]=useState("");
-  // Every word typed must appear in the company name or description.
+  // Every word typed must appear in the company name.
   const visibleProjects=useMemo(()=>{
     const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
     if(!words.length)return projects;
-    return projects.filter(p=>{const haystack=(p.company_name+" "+(p.company_description??"")).toLowerCase();return words.every(w=>haystack.includes(w))});
+    return projects.filter(p=>{const name=p.company_name.toLowerCase();return words.every(w=>name.includes(w))});
   },[projects,query]);
 
   async function load(){
