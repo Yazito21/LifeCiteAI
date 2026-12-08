@@ -1099,3 +1099,6 @@ html.dark .lc-logo-tile {
 }
 /* The global `a { color: inherit }` is unlayered, so it beats Tailwind colour utilities; the selected tab needs its own rule. */
 .project-tab-active, .project-tab-active:hover { color: var(--primary-foreground); }
+
+/* Pinned header: on phones, fold the secondary rows away once the page is scrolled. */
+@media (max-width:639px) { [data-scrolled="true"] .shell-collapsible { display:none; } [data-scrolled="true"] .platform-shell-chrome > div:last-child > div { min-height:0; } }
