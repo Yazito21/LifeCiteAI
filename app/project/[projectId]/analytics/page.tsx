@@ -3,9 +3,7 @@ import { useEffect,useMemo,useRef,useState } from "react";
 import { useParams } from "next/navigation";
 import { MetricChart } from "@/components/metric-chart";
 import { supabase } from "@/lib/supabase";
-import { DownloadReportButton } from "@/components/download-report-button";
 import { meanByDate } from "@/lib/page-reports";
-import { trackingLocationLabel } from "@/lib/tracking-locations";
 import { MIN_TRACKING_DATE, malaysiaDateString, reportingDateRange, REPORTING_PERIODS } from "@/lib/reporting-date";
 type Row={metric_date:string;category:string;llm_provider:string;visibility_score:number|null;visibility_rank:number|null;share_of_voice_score:number|null;share_of_voice_rank:number|null;average_position:number|null;average_position_rank:number|null};
 const LLMS=["chatgpt","gemini","perplexity","claude","deepseek","doubao","kimi","qwen"],labels:Record<string,string>={chatgpt:"ChatGPT",gemini:"Gemini",perplexity:"Perplexity",claude:"Claude",deepseek:"DeepSeek",doubao:"Doubao",kimi:"Kimi",qwen:"Qwen"};
@@ -32,10 +30,7 @@ export default function AnalyticsPage(){
       <h1 className="page-title mt-1">Detailed analytics</h1>
       <p className="page-description mt-2">Use these filters to choose the reporting period, categories and AI answer engines included in the analysis. The charts update to show averages across the selected categories and engines. Results are grouped into visibility, share of voice and average position, followed by a comparison of the latest values for each engine. A missing data point means no result was recorded for that date.</p>
      </div>
-     <DownloadReportButton disabled={loading} build={async()=>{
-       const {buildAnalyticsReport}=await import("@/lib/page-reports");
-       return buildAnalyticsReport({projectName,locationLabel:trackingLocationLabel(trackingMarket),period,start,end,allCategories:categories,selectedCategories,engines:LLMS.map(id=>({id,label:labels[id]})),selectedEngineIds:selectedLlms,filtered,rows});
-     }}/></div>
+</div>
     </header>
 
     <section className="mt-8 ops-filter-panel">

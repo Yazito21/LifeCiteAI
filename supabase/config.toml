@@ -25,3 +25,6 @@ verify_jwt = false
 # the feature migrations under test. Do not auto-replay the incomplete legacy chain.
 [db.migrations]
 enabled = false
+
+[functions.translate-note]
+verify_jwt = false

@@ -319,13 +319,48 @@ export type LeaderboardReportInput = ReportContext & {
   previousRange: { start: string; end: string } | null;
   rows: LeaderboardRow[];
   coverageNote?: string;
+  /** One extra sheet per category, listed after the overall table. */
+  categorySections?: Array<{ category: string; rows: LeaderboardRow[]; coverageNote?: string }>;
 };
+
+const SHEET_NAME_LIMIT = 31;
+/** A worksheet name Excel accepts (no []:*?/\\, at most 31 characters) that is not already used. */
+function uniqueSheetName(wanted: string, used: Set<string>) {
+  const clean = wanted.replace(/[\[\]:*?/\\]/g, " ").replace(/\s+/g, " ").trim() || "Category";
+  let name = clean.slice(0, SHEET_NAME_LIMIT);
+  for (let n = 2; used.has(name.toLowerCase()); n++) {
+    const suffix = " (" + n + ")";
+    name = clean.slice(0, SHEET_NAME_LIMIT - suffix.length) + suffix;
+  }
+  used.add(name.toLowerCase());
+  return name;
+}
+
+function writeLeaderboardSheet(report: ReportBuilder, name: string, heading: string, rows: LeaderboardRow[], sub: string, hasPrev: boolean, coverageNote?: string) {
+  const sheet = report.addSheet(name, [10, 34, 38, 18, 22, 16, 16, 20, 22], { gridlines: true });
+  sheet.banner(heading, sub);
+  if (coverageNote) sheet.note(coverageNote);
+  const changes: Array<number | null> = rows.map((r) => (r.previousRank !== null ? r.previousRank - r.rank : null));
+  const links = rows.length <= MAX_LINKS;
+  const t = sheet.table(
+    [
+      { header: "Rank", type: "rank", align: "center" }, { header: "Company Name", type: "text" }, { header: "Website", type: "link" }, { header: "Visibility Score", type: "pct" },
+      { header: "Citation Occurrences", type: "int" }, { header: "Previous Rank", type: "rank" }, { header: "Rank Change", type: "int" }, { header: "Previous Visibility Score", type: "pct" }, { header: "Previous Citation Occurrences", type: "int" },
+    ],
+    rows.map((r, i) => [r.rank, r.company_name + (r.isTracked ? " (the company)" : ""), r.website ? (links ? { text: r.website, hyperlink: r.website } : r.website) : null, r.visibility_score, r.citations,
+      r.previousRank, changes[i] === null ? (hasPrev ? "New" : null) : changes[i], r.previousVisibility, r.previousCitations]),
+    { autoFilter: true, emphasizeRow: (_row, i) => rows[i].isTracked },
+  );
+  colorChange(sheet, rangeRows(t.firstRow, t.lastRow), 7, changes);
+  report.freeze(sheet, t.headerRow);
+}
 
 export async function buildLeaderboardReport(input: LeaderboardReportInput) {
   const report = await ReportBuilder.create({ title: input.projectName + " Leaderboard Report", subject: "AI visibility leaderboard" });
   const enginesText = listText(input.engineLabels, "All engines", input.totalEngines);
   const sub = subtitle(input, input.categoryLabel + "  |  " + enginesText);
   const tracked = input.rows.find((r) => r.isTracked);
+  const sections = input.categorySections ?? [];
 
   const overview = report.addSheet("Overview", [38, 30, 20, 20]);
   overview.banner("Leaderboard Report", sub);
@@ -336,7 +371,7 @@ export async function buildLeaderboardReport(input: LeaderboardReportInput) {
     ["Compared with", input.previousRange ? formatDay(input.previousRange.start) + " to " + formatDay(input.previousRange.end) : "No earlier period for All Time"],
     ["Generated", generatedText(input.generatedAt)],
   ], 1);
-  overview.section("Summary", "Where the company stands in the leaderboard for the selected filters.");
+  overview.section("Summary", "Where the company stands in the overall leaderboard for the selected filters.");
   overview.table(
     [{ header: "Measure", type: "text" }, { header: "Value", type: "text", align: "right" }],
     [
@@ -349,21 +384,14 @@ export async function buildLeaderboardReport(input: LeaderboardReportInput) {
   if (input.coverageNote) overview.note(input.coverageNote);
   overview.note("Ranks are ordered by visibility score, then citations, then name. A green ▲ means a company moved up since the previous period and a red ▼ means it dropped.");
 
-  const sheet = report.addSheet("Leaderboard", [10, 34, 38, 18, 22, 16, 16, 20, 22], { gridlines: true });
-  sheet.banner("Direct Competitor Rankings", sub);
+  const used = new Set(["overview", "leaderboard"]);
   const hasPrev = input.previousRange !== null;
-  const changes: Array<number | null> = input.rows.map((r) => (r.previousRank !== null ? r.previousRank - r.rank : null));
-  const links = input.rows.length <= MAX_LINKS;
-  const t = sheet.table(
-    [
-      { header: "Rank", type: "rank", align: "center" }, { header: "Company Name", type: "text" }, { header: "Website", type: "link" }, { header: "Visibility Score", type: "pct" },
-      { header: "Citation Occurrences", type: "int" }, { header: "Previous Rank", type: "rank" }, { header: "Rank Change", type: "int" }, { header: "Previous Visibility Score", type: "pct" }, { header: "Previous Citation Occurrences", type: "int" },
-    ],
-    input.rows.map((r, i) => [r.rank, r.company_name + (r.isTracked ? " (the company)" : ""), r.website ? (links ? { text: r.website, hyperlink: r.website } : r.website) : null, r.visibility_score, r.citations,
-      r.previousRank, changes[i] === null ? (hasPrev ? "New" : null) : changes[i], r.previousVisibility, r.previousCitations]),
-    { autoFilter: true, emphasizeRow: (_row, i) => input.rows[i].isTracked },
-  );
-  colorChange(sheet, rangeRows(t.firstRow, t.lastRow), 7, changes);
-  report.freeze(sheet, t.headerRow);
+  writeLeaderboardSheet(report, "Leaderboard", "Direct Competitor Rankings", input.rows, sub, hasPrev);
+  if (sections.length) {
+    overview.section("Sheets in this workbook", "The Leaderboard sheet ranks every category together. Each category has its own sheet with the same columns.");
+    const names = sections.map((section) => uniqueSheetName("Leaderboard - " + section.category, used));
+    overview.table([{ header: "Sheet", type: "text" }, { header: "Category", type: "text" }], [["Leaderboard", "Overall (all categories)"], ...sections.map((section, i) => [names[i], section.category] as CellValue[])]);
+    sections.forEach((section, i) => writeLeaderboardSheet(report, names[i], section.category + " Rankings", section.rows, subtitle(input, section.category + "  |  " + enginesText), hasPrev, section.coverageNote));
+  }
   return { buffer: await report.toBuffer(), filename: "lifewood-leaderboard-" + safeFileName(input.projectName) + "-" + input.start + "-to-" + input.end + ".xlsx" };
 }

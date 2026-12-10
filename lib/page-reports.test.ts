@@ -60,3 +60,17 @@ test("dashboard cards compare the latest day with the first day of the period", 
   ok(sheet.includes("<v>5</v>"), "rank change of 5 positions (9 to 4)");
   ok(sheet.includes("<v>6.8</v>"), "score change of 6.8 points (5.0 to 11.8)");
 });
+
+test("leaderboard workbook adds one sheet per selected category after the overall table", async () => {
+  const make = (names: string[]) => names.map((name, i) => ({ rank: i + 1, company_name: name, website: null, isTracked: i === 0, visibility_score: 50 - i, citations: 10, previousRank: null, previousVisibility: null, previousCitations: null }));
+  const { buffer } = await buildLeaderboardReport({
+    ...ctx, categoryLabel: "All categories", engineLabels: ["ChatGPT"], totalEngines: 8, previousRange: null, rows: make(["Overall Co", "Other Co"]),
+    categorySections: [{ category: "Skin", rows: make(["Skin Co"]) }, { category: "Mind: A/B?", rows: make(["Mind Co"]) }],
+  });
+  const zip = await JSZip.loadAsync(buffer);
+  const workbook = await zip.file("xl/workbook.xml")!.async("string");
+  const names = [...workbook.matchAll(/<sheet [^>]*name="([^"]+)"/g)].map((m) => m[1]);
+  strictEqual(names.join("|"), "Overview|Leaderboard|Leaderboard - Skin|Leaderboard - Mind A B");
+  const strings = await zip.file("xl/sharedStrings.xml")!.async("string");
+  ok(strings.includes("Skin Co") && strings.includes("Mind Co") && strings.includes("Overall Co"));
+});

@@ -62,7 +62,7 @@ export const faq: GuidePage = {
       { q: { en: "How do I change the language of the platform?", zh: "如何切换平台的语言？" },
         a: { en: "Use the **中文 / English** switch at the top right of any page. Your choice is remembered. Company names, prompts, answers and web addresses are never translated, because they are your data.", zh: "使用任意页面右上角的 **中文 / English** 开关。您的选择会被记住。公司名称、提示词、回答和网址永远不会被翻译，因为它们是您的数据。" } },
       { q: { en: "Can I take the data out of the platform?", zh: "我可以把数据导出吗？" },
-        a: { en: "Yes. The Dashboard exports raw answers to Excel, the Responses and Samples pages export what they display, the Competitors page exports its list, the Prompts page offers an Excel template, and reports can be downloaded.", zh: "可以。仪表板可把原始回答导出到 Excel，回答和样本页面可导出其显示的内容，竞争对手页面可导出其名单，提示词页面提供 Excel 模板，报告也可以下载。" } },
+        a: { en: "Yes. The Reports page downloads the Dashboard, Analytics, Citations and Leaderboards figures as Excel files and the raw answers, the Responses and Samples pages export what they display, the Competitors page exports its list, the Prompts page offers an Excel template, and reports can be downloaded.", zh: "可以。报告页面可把仪表板、分析、引用和排行榜的数据下载为 Excel 文件，并下载原始回答，回答和样本页面可导出其显示的内容，竞争对手页面可导出其名单，提示词页面提供 Excel 模板，报告也可以下载。" } },
     ] },
   ],
 };

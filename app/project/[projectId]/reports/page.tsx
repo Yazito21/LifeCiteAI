@@ -9,6 +9,7 @@ import { malaysiaDateString, MIN_TRACKING_DATE } from "@/lib/reporting-date";
 import { trackingLocationLabel } from "@/lib/tracking-locations";
 import type { ReportSnapshot } from "@/lib/report-types";
 import { canEditProject } from "@/lib/report-view";
+import { DataDownloads } from "@/components/report/data-downloads";
 import { TechnicalAuditControls, TechnicalAuditSaved, useTechnicalAudit } from "@/components/report/technical-audit";
 
 type ReportType = "monthly" | "simple" | "introductory" | "technical_audit" | "competitor_comparison";
@@ -514,7 +515,8 @@ export default function ReportsPage() {
 
   return <>
     <div className="ops-page">
-      <header className="page-heading"><p className="page-eyebrow">Company Deliverables</p><h1 className="page-title mt-1">Reports</h1><p className="page-description mt-2">Create reports using the project’s tracking data. Exporting to PowerPoint preserves the supplied 10-slide template, including its design, images and formatting.</p></header>
+      <header className="page-heading"><p className="page-eyebrow">Company Deliverables</p><h1 className="page-title mt-1">Reports</h1><p className="page-description mt-2">This page offers two ways of working with the project’s tracking results. The Data Downloads section exports the underlying figures as Excel workbooks and raw responses, so that analysis and reporting can be carried out outside the platform. The report builder below it produces a finished document: select a report type, confirm that its template is ready, and generate the report. PowerPoint exports retain the design, images and formatting of the template.</p></header>
+      <DataDownloads projectId={projectId} />
       <section className="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-base font-bold">Report type</h2><span className="text-xs text-[var(--muted-foreground)]">5 report formats</span></div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">{TYPES.map(t=><button key={t.id} type="button" aria-pressed={reportType===t.id} onClick={()=>selectType(t.id)} className={"flex flex-col rounded-xl border p-3 text-left transition "+(reportType===t.id?"border-[var(--primary)] bg-[var(--accent)] ring-1 ring-[var(--primary)]":"border-[var(--line)] hover:bg-[var(--accent)]")}><div className="flex items-center justify-between gap-2"><b className="text-sm">{t.name}</b>{t.ready?<span className="monthly-ready">Available</span>:<span className="monthly-soon">Coming soon</span>}</div><p className="mt-2 flex-1 text-xs leading-5 text-[var(--muted-foreground)]">{t.description}</p><div className="mt-3"><TemplateBadge ready={templateStatus[t.id].ready} loading={TEMPLATES[t.id].kind === "file" && templateNames === null} /></div></button>)}</div>

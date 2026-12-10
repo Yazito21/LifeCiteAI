@@ -8,8 +8,6 @@ import { fetchResponseCategories } from "@/lib/response-categories";
 import { MIN_TRACKING_DATE, malaysiaDateString, reportingDateRange, REPORTING_PERIODS } from "@/lib/reporting-date";
 import { companyDisplayName } from "@/lib/company-display";
 import { MetricInfo } from "@/components/metric-info";
-import { DownloadReportButton } from "@/components/download-report-button";
-import { trackingLocationLabel } from "@/lib/tracking-locations";
 
 type AggregatedRow = { url: string; page_name: string | null; company_name: string | null; frequency: number };
 type CitationDetailResponse = {id:string;prompt_id:string|null;llm_provider:string;captured_at:string;prompt_snapshot:string|null;raw_response:any;response_text:string|null;response_status:string;tracking_location:string|null;category?:string};
@@ -161,10 +159,7 @@ export default function CitationsPage() {
     <h2 className="page-title mt-1">Citation intelligence</h2>
     <p className="page-description mt-2">Explore the pages that AI answer engines cite when responding to your tracked prompts. Choose a reporting period and AI answer engines, then review the tables of pages from your website and other cited sources. Use the search field to find specific pages, or expand a table to view all available entries.</p>
     </div>
-    <DownloadReportButton disabled={loading} build={async () => {
-      const { buildCitationsReport } = await import("@/lib/page-reports");
-      return buildCitationsReport({ projectName, locationLabel: trackingLocationLabel(trackingMarket), period, start, end, categoryLabel: category === "All" ? "All categories" : category, engineLabels: llms.map((id) => labels[id] ?? id), totalEngines: LLMS.length, companyPages, allPages });
-    }} /></div>
+</div>
     <div className="mt-8 ops-filter-panel">
       <div className="ops-filter-row is-equal"><span className="ops-filter-label">Period</span>{REPORTING_PERIODS.map((value) => <button key={value} onClick={() => setPeriod(value)} className={`ops-filter-btn ${period === value ? "is-active" : ""}`}>{value}</button>)}{period === "Custom" && <><label className="sr-only" htmlFor="period-start">Start date</label><input id="period-start" type="date" value={customStart} min={MIN_TRACKING_DATE} max={customEnd} onChange={(event) => setCustomStart(event.target.value)} className="platform-input max-w-[180px] text-xs" /><span className="text-xs font-semibold text-[var(--muted-foreground)]">to</span><label className="sr-only" htmlFor="period-end">End date</label><input id="period-end" type="date" value={customEnd} min={customStart || MIN_TRACKING_DATE} onChange={(event) => setCustomEnd(event.target.value)} className="platform-input max-w-[180px] text-xs" /></>}
       </div>

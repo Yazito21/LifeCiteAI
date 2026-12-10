@@ -16,7 +16,7 @@ function fakeClient(responses: Row[], options: { failAfter?: number; pageCap?: n
       let head = false, afterId = "", limit = Infinity;
       const query = {
         select(_: string, opts?: { head?: boolean }) { head = Boolean(opts?.head); return query; },
-        eq: () => query, gte: () => query, lt: () => query, order: () => query, single: () => query, range: () => query,
+        eq: () => query, in: () => query, gte: () => query, lt: () => query, order: () => query, single: () => query, range: () => query,
         or(filter: string) { afterId = /id\.gt\.([^)]+)\)/.exec(filter)![1]; return query; },
         limit(n: number) { limit = n; return query; },
         then(resolve: (value: unknown) => unknown) {

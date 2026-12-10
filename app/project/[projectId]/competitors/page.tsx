@@ -7,8 +7,6 @@ import { supabase } from "@/lib/supabase";
 import { MIN_TRACKING_DATE, malaysiaDateString, shiftDateString, reportingDateRange, REPORTING_PERIODS } from "@/lib/reporting-date";
 import { companyDisplayName } from "@/lib/company-display";
 import { MetricInfo } from "@/components/metric-info";
-import { DownloadReportButton } from "@/components/download-report-button";
-import { trackingLocationLabel } from "@/lib/tracking-locations";
 import {
   loadCompetitorRegistry, loadPeriodScope, rankPeriod, comparisonRows, rootWebsite,
   type CompanyMetric, type DateRange, type DirectCompetitor, type DirectObservation, type OwnMetric,
@@ -136,17 +134,7 @@ export default function LeaderboardsPage() {
     <h2 className="page-title mt-1">Leaderboards</h2>
     <p className="page-description mt-2">Compare the company with its registered direct competitors using the selected reporting period, category and AI answer engines. The table updates when you change the filters. Search for a company by name or expand the table to view all entries. Only companies with valid results for the selected scope are included. Ties are resolved by visibility score, then citation count, and finally company name. The arrow beside each rank shows the change from the previous period; green indicates an improvement and red indicates a decline.</p>
     </div>
-    <DownloadReportButton disabled={loading} build={async () => {
-      const { buildLeaderboardReport } = await import("@/lib/page-reports");
-      const coverageNote = currentActiveCompetitors.length < directCompetitors.length
-        ? "Competitor coverage: " + currentActiveCompetitors.length + " of " + directCompetitors.length + " registered direct competitors have verified results for the selected scope. Competitors with missing or outdated observations are excluded."
-        : undefined;
-      return buildLeaderboardReport({
-        projectName, locationLabel: trackingLocationLabel(trackingMarket), period, start, end,
-        categoryLabel: category === "All" ? "All categories" : category, engineLabels: llms.map((id) => labels[id] ?? id), totalEngines: LLMS.length, previousRange, coverageNote,
-        rows: rows.map((row) => ({ rank: row.rank, company_name: companyDisplayName(row.company_name, row.website), website: row.website, isTracked: row.key === "__tracked_company__", visibility_score: row.visibility_score, citations: row.citations, previousRank: row.previousRank, previousVisibility: row.previousVisibility, previousCitations: row.previousCitations })),
-      });
-    }} /></div>
+</div>
     <div className="mt-8 ops-filter-panel">
       <div className="ops-filter-row is-equal"><span className="ops-filter-label">Period</span>{REPORTING_PERIODS.map((value) => <button key={value} onClick={() => setPeriod(value)} className={`ops-filter-btn ${period === value ? "is-active" : ""}`}>{value}</button>)}{period === "Custom" && <><label className="sr-only" htmlFor="period-start">Start date</label><input id="period-start" type="date" value={customStart} min={MIN_TRACKING_DATE} max={customEnd} onChange={(event) => setCustomStart(event.target.value)} className="platform-input max-w-[180px] text-xs" /><span className="text-xs font-semibold text-[var(--muted-foreground)]">to</span><label className="sr-only" htmlFor="period-end">End date</label><input id="period-end" type="date" value={customEnd} min={customStart || MIN_TRACKING_DATE} onChange={(event) => setCustomEnd(event.target.value)} className="platform-input max-w-[180px] text-xs" /></>}</div>
       <div className="ops-filter-row"><span className="ops-filter-label">Category</span><button onClick={() => setCategory("All")} className={`ops-filter-pill ${category === "All" ? "is-active" : ""}`}>All</button>{categories.map((value) => <button key={value} onClick={() => setCategory(value)} className={`ops-filter-pill ${category === value ? "is-active" : ""}`}>{value}</button>)}</div>
