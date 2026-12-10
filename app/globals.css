@@ -1157,3 +1157,12 @@ a.shell-pill-glow:hover { background:rgba(255,179,71,.32); border-color:rgba(255
 @media (max-width:639px) { .ops-chip-row.is-equal > .ops-chip { flex:1 1 calc(50% - .45rem); min-width:0; } }
 
 .platform-input.home-search-input{padding-left:2.6rem;padding-right:2.4rem}
+
+/* Dashboard actions: Refresh and Run Tracking share the filter buttons' shape and height; Run Tracking stands out in saffron. */
+.dash-actions { display:flex; align-items:center; gap:.6rem; flex:0 0 auto; }
+.dash-action { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; width:8.5rem; height:2.25rem; min-height:2.25rem; padding:.5rem .8rem; border:1px solid var(--border); border-radius:.7rem; background:var(--card); color:var(--foreground); font-size:.75rem; font-weight:700; white-space:nowrap; transition:.16s ease; }
+.dash-action:hover:not(:disabled) { background:var(--accent); }
+.dash-action:disabled { opacity:.5; cursor:not-allowed; }
+.dash-action-run { border-color:color-mix(in srgb, var(--orange) 70%, #8a5a00); background:var(--orange); color:#1d2a20; box-shadow:0 4px 16px rgba(255,179,71,.5); }
+.dash-action-run:hover:not(:disabled) { background:color-mix(in srgb, var(--orange) 85%, #fff); box-shadow:0 6px 20px rgba(255,179,71,.65); }
+@media (max-width:639px) { .dash-actions { width:100%; } .dash-action { flex:1 1 0; width:auto; } }

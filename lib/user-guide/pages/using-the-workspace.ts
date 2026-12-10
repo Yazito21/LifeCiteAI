@@ -26,8 +26,8 @@ export const workspaceTour: GuidePage = {
       { en: "**Top Cited Company Pages.** For each category, the five pages of the company's own website that engines cited most often in the period.", zh: "**被引用最多的公司页面。** 每个类别中，周期内被引擎引用最多的五个公司自有网站页面。" },
     ] },
     { t: "p", text: {
-      en: "Four buttons sit above the cards. **Run Tracking** (administrators only) opens a list of categories and an engine selector, then collects new answers; the page notes that categories run one after another. **Resume batch** appears when an earlier batch was interrupted. **Export Raw Data** downloads the collected answers as an Excel file for the selected dates. **Refresh** reloads the figures.",
-      zh: "卡片上方有四个按钮。**运行追踪**（仅管理员）会打开类别列表和引擎选择器，然后收集新的回答；页面提示各类别依次运行。**继续批次**在之前的批次被中断时出现。**导出原始数据**会把所选日期内收集到的回答下载为 Excel 文件。**刷新**会重新加载数据。",
+      en: "Two buttons sit at the top right of the page. **Refresh** reloads the figures. **Run Tracking** (administrators only) opens a list of categories and an engine selector, then collects new answers; the page notes that categories run one after another. **Resume batch** appears when an earlier batch was interrupted. To download this data, use the Data Downloads section on the Reports page.",
+      zh: "页面右上角有两个按钮。**刷新**会重新加载数据。**运行追踪**（仅管理员）会打开类别列表和引擎选择器，然后收集新的回答；页面提示各类别依次运行。**继续批次**在之前的批次被中断时出现。如需下载这些数据，请使用报告页面中的“数据下载”部分。",
     } },
     { t: "callout", kind: "note", text: {
       en: "The engine's API key must already be saved in Settings before a run can start. A ChatGPT key is also needed to read the companies named in each answer.",
@@ -119,8 +119,8 @@ export const workspaceTour: GuidePage = {
 
     { t: "h2", id: "reports", text: { en: "Reports", zh: "报告" } },
     { t: "p", text: {
-      en: "Reports turns the figures into documents for sharing. The *Monthly Report* and the *Technical Audit Report* are available; other report types are shown as coming soon. See [Reports and audits](/user-guide/reports-and-audits).",
-      zh: "报告页面把数据整理成可分享的文档。目前可用的是*月度报告*和*技术审计报告*，其他报告类型标为即将推出。详见[报告与审计](/user-guide/reports-and-audits)。",
+      en: "The top of the Reports page is **Data Downloads**: choose a period, categories and engines, then download the Dashboard, Analytics, Citations and Leaderboards figures as Excel files (several come in one zip folder) or download the raw responses, for reports you build outside the platform. Below it, Reports turns the figures into documents for sharing. The *Monthly Report* and the *Technical Audit Report* are available; other report types are shown as coming soon. See [Reports and audits](/user-guide/reports-and-audits).",
+      zh: "报告页面顶部是**数据下载**：选择周期、类别和引擎后，可把仪表板、分析、引用和排行榜的数据下载为 Excel 文件（多个文件会打包在一个 zip 文件夹中），或下载原始回答，用于在平台之外制作报告。其下方的报告功能把数据整理成可分享的文档。目前可用的是*月度报告*和*技术审计报告*，其他报告类型标为即将推出。详见[报告与审计](/user-guide/reports-and-audits)。",
     } },
 
     { t: "h2", id: "settings", text: { en: "Settings", zh: "设置" } },

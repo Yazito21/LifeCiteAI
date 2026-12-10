@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { providers } from "@/lib/llm-providers";
-import { CalendarDays, ExternalLink, RefreshCw, Play, Download } from "lucide-react";
+import { CalendarDays, ExternalLink, RefreshCw, Play } from "lucide-react";
 import { useParams } from "next/navigation";
 import { MetricChart } from "@/components/metric-chart";
 import { supabase } from "@/lib/supabase";
@@ -10,8 +10,6 @@ import { clearRequestCache } from "@/lib/request-cache";
 import { MIN_TRACKING_DATE, malaysiaDateString, reportingDateRange, REPORTING_PERIODS } from "@/lib/reporting-date";
 import { chartSeries, latestSnapshots, rankDisplay, type DailyMetric } from "@/lib/rank-snapshot";
 import { MetricInfo } from "@/components/metric-info";
-import { DownloadReportButton } from "@/components/download-report-button";
-import { trackingLocationLabel } from "@/lib/tracking-locations";
 
 type Metric = DailyMetric;
 type AggregatedCitation = { url: string; page_name: string | null; company_name: string | null; frequency: number };
@@ -42,7 +40,6 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [tracking, setTracking] = useState(false);
-  const [exporting, setExporting] = useState(false);
   const [canRunTracking, setCanRunTracking] = useState(false);
   const [isSuperadmin, setIsSuperadmin] = useState(false);
   const [trackingMessage, setTrackingMessage] = useState("");
@@ -238,37 +235,6 @@ export default function DashboardPage() {
     setResumableBatch(data?.[0] ?? null);
   }
 
-  async function exportRawResponses() {
-    setExporting(true); setError(""); setTrackingMessage("");
-    try {
-      const startDate = dateStart(period, customStart, customEnd);
-      const endDate = period === "Custom" ? customEnd : malaysiaDateString();
-      if (!startDate || !endDate || startDate > endDate) throw new Error("Select a valid date range before exporting.");
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) throw new Error("Your session has expired. Please sign in again.");
-      // Loaded on demand so the compression library is not part of the initial dashboard bundle.
-      const { buildRawExport } = await import("@/lib/raw-export");
-      const { blob, filename, total } = await buildRawExport(supabase, {
-        projectId, trackingLocation, startDate, endDate,
-        onProgress: (done, count) => setTrackingMessage("Preparing Excel: " + done.toLocaleString("en-US") + " / " + count.toLocaleString("en-US") + " responses"),
-      });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setTrackingMessage("Excel export of " + total.toLocaleString("en-US") + " responses prepared for " + startDate + " to " + endDate + ".");
-    } catch (e) {
-      setTrackingMessage("");
-      setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setExporting(false);
-    }
-  }
-
   useEffect(() => {
     let alive = true;
     async function loadPermissions() {
@@ -314,10 +280,16 @@ export default function DashboardPage() {
   return (
     <>
       <div className="ops-page space-y-8">
-        <section>
-          <p className="page-eyebrow">Project Overview</p>
-          <h2 className="page-title mt-1">Dashboard</h2>
-          <p className="page-description mt-2">This page brings together the main results of your AI visibility tracking. Select a reporting period to review the latest visibility score and rank for each category, along with daily trends and the pages most frequently cited from your website. Use Run Tracking to collect new results, Export Raw Data to download the collected answers, or Refresh to reload the displayed data.</p>
+        <section className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+          <div className="min-w-[min(100%,18rem)] flex-1">
+            <p className="page-eyebrow">Project Overview</p>
+            <h2 className="page-title mt-1">Dashboard</h2>
+            <p className="page-description mt-2">This page brings together the main results of your AI visibility tracking. Select a reporting period to review the latest visibility score and rank for each category, along with daily trends and the pages most frequently cited from your website. Use Run Tracking to collect new results, or Refresh to reload the displayed data. To download this data as Excel files or raw responses, go to the Reports page.</p>
+          </div>
+          <div className="dash-actions">
+            <button type="button" onClick={() => { clearRequestCache(); void load(); }} disabled={tracking || loading} className="dash-action"><RefreshCw size={14} className={loading ? "animate-spin" : ""} /> Refresh</button>
+            {canRunTracking && <button type="button" onClick={openCategoryPicker} disabled={tracking || categories.filter((category) => category !== "Overall").length === 0} className="dash-action dash-action-run">{tracking ? <RefreshCw size={14} className="animate-spin" /> : <Play size={14} />}{tracking ? "Tracking…" : "Run Tracking"}</button>}
+          </div>
         </section>
 
 
@@ -362,7 +334,7 @@ export default function DashboardPage() {
             <div className="mt-5 flex justify-end gap-2 border-t border-[var(--border)] pt-4">
               <button type="button" className="platform-btn" onClick={() => setShowCategoryPicker(false)}>Cancel</button>
               <button type="button" className="platform-btn platform-btn-primary disabled:opacity-50" disabled={!selectedCategories.length || tracking} onClick={() => void runTracking()}>
-                <Play size={14} /> Run {selectedCategories.length || ""} categor{selectedCategories.length === 1 ? "y" : "ies"}
+                <Play size={14} /> Run {selectedCategories.length || ""} {selectedCategories.length === 1 ? "Category" : "Categories"}
               </button>
             </div>
           </div>
@@ -370,7 +342,7 @@ export default function DashboardPage() {
 
         {resumableBatch && canRunTracking && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
           <div><p className="font-semibold">An interrupted tracking batch can be resumed.</p><p className="mt-1">Categories that have already completed will be skipped. The remaining categories will continue in their saved order.</p></div>
-          <button type="button" className="platform-btn platform-btn-primary" disabled={tracking || exporting} onClick={() => {
+          <button type="button" className="platform-btn platform-btn-primary" disabled={tracking} onClick={() => {
             setSelectedCategories([]);
             setTracking(true);
             setShowCategoryPicker(false);
@@ -393,10 +365,6 @@ export default function DashboardPage() {
         <section className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div><p className="page-eyebrow">Latest Performance</p><h3 className="mt-1 text-xl font-semibold tracking-tight">Visibility Rank</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Each card shows the latest visibility rank and score for a category, together with the change since the first tracked day in the selected period. Rank 1 represents the highest position. An upward arrow indicates an improvement. The Overall card combines results across all categories.</p></div>
-            <div className="flex flex-wrap gap-2">{canRunTracking && <button onClick={openCategoryPicker} disabled={tracking || exporting || categories.filter((category) => category !== "Overall").length === 0} className="platform-btn platform-btn-primary disabled:opacity-50">{tracking ? <RefreshCw size={14} className="animate-spin" /> : <Play size={14} />}{tracking ? "Tracking…" : "Run Tracking"}</button>}<button onClick={exportRawResponses} disabled={exporting || tracking || loading} className="platform-btn disabled:opacity-50">{exporting ? <RefreshCw size={14} className="animate-spin" /> : <Download size={14} />}{exporting ? "Preparing Excel…" : "Export Raw Data"}</button><DownloadReportButton disabled={loading || tracking || exporting} build={async () => {
-              const { buildDashboardReport } = await import("@/lib/page-reports");
-              return buildDashboardReport({ projectName, locationLabel: trackingLocationLabel(trackingLocation), period, start: dateStart(period, customStart, customEnd), end: period === "Custom" ? customEnd : malaysiaDateString(), categories: cardCategories, metrics, citationsByCategory });
-            }} /><button onClick={() => { clearRequestCache(); void load(); }} disabled={tracking || exporting} className="platform-btn"><RefreshCw size={14} /> Refresh</button></div>
           </div>
           {trackingMessage && <div className="mb-3 rounded-xl border border-[var(--line)] bg-white px-4 py-3 text-sm text-[var(--green)]">{trackingMessage}</div>}
           {!loading && cardCategories.some((category) => rankDisplay(latestByCategory.get(category)).note) && <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">Some ranks may not have a verified population because they come from older runs without verified tracking history, or because no eligible competitor observations are available. The displayed rank matches the value shown in the charts; a population is not inferred when it cannot be verified.</div>}
