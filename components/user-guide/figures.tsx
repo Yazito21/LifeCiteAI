@@ -445,7 +445,7 @@ function WorkspaceMapFigure() {
     ] },
     { title: t("Produce outputs", "产出成果"), tabs: [
       [t("Samples", "样本"), t("Test runs, nothing stored", "测试运行，不保存")],
-      [t("Reports", "报告"), t("Monthly report and audit", "月度报告与审计")],
+      [t("Reports", "报告"), t("Downloads, notes, reports", "下载、备注、报告")],
     ] },
   ];
   return (

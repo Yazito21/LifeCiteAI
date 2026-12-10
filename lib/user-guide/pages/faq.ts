@@ -51,6 +51,8 @@ export const faq: GuidePage = {
         a: { en: "Names almost identical to the tracked company's own name or aliases are blocked, so that a competitor cannot accidentally be the company itself. See [Data processing](/user-guide/data-processing#competitors).", zh: "与被追踪公司自身名称或别名几乎相同的名称会被阻止，以免竞争对手意外地变成公司自己。参见[数据处理](/user-guide/data-processing#competitors)。" } },
       { q: { en: "Why must every category have at least 5 prompts?", zh: "为什么每个类别至少要有 5 条提示词？" },
         a: { en: "A category with only one or two responses would swing wildly: one answer would move its score by 50 or 100 points. Five is a minimum for a meaningful reading; more is better.", zh: "只有一两条回答的类别会剧烈波动：一条回答就会使得分变动 50 或 100 个百分点。五条是获得有意义读数的最低要求，越多越好。" } },
+      { q: { en: "How long do report notes last, and who can see them?", zh: "报告备注能保留多久，谁能看到？" },
+        a: { en: "Everyone who can open the project sees the same notes. Each note disappears automatically after seven days, so keep anything permanent in the report itself.", zh: "所有能打开该项目的人看到的都是同样的备注。每条备注在七天后自动消失，因此需要长期保存的内容请写进报告本身。" } },
     ] },
 
     { t: "h2", id: "access", text: { en: "About access and language", zh: "关于访问与语言" } },

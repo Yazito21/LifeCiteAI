@@ -119,8 +119,8 @@ export const workspaceTour: GuidePage = {
 
     { t: "h2", id: "reports", text: { en: "Reports", zh: "报告" } },
     { t: "p", text: {
-      en: "The top of the Reports page is **Data Downloads**: choose a period, categories and engines, then download the Dashboard, Analytics, Citations and Leaderboards figures as Excel files (several come in one zip folder) or download the raw responses, for reports you build outside the platform. Below it, Reports turns the figures into documents for sharing. The *Monthly Report* and the *Technical Audit Report* are available; other report types are shown as coming soon. See [Reports and audits](/user-guide/reports-and-audits).",
-      zh: "报告页面顶部是**数据下载**：选择周期、类别和引擎后，可把仪表板、分析、引用和排行榜的数据下载为 Excel 文件（多个文件会打包在一个 zip 文件夹中），或下载原始回答，用于在平台之外制作报告。其下方的报告功能把数据整理成可分享的文档。目前可用的是*月度报告*和*技术审计报告*，其他报告类型标为即将推出。详见[报告与审计](/user-guide/reports-and-audits)。",
+      en: "The top of the Reports page is **Data Downloads**: choose a period, categories and engines, then download the Dashboard, Analytics, Citations and Leaderboards figures as Excel files (several come in one zip folder) or download the raw responses, for reports you build outside the platform. Beside it sits the shared **Report Notes** panel, where project members leave short notes that disappear after seven days. Below, the report builder turns the figures into documents for sharing, using a PowerPoint template for each report type. The *Monthly Report* and the *Technical Audit Report* are available; other report types are shown as coming soon. See [Reports and audits](/user-guide/reports-and-audits).",
+      zh: "报告页面顶部是**数据下载**：选择周期、类别和引擎后，可把仪表板、分析、引用和排行榜的数据下载为 Excel 文件（多个文件会打包在一个 zip 文件夹中），或下载原始回答，用于在平台之外制作报告。旁边是共享的**报告备注**面板，项目成员可在其中留下七天后自动消失的简短备注。下方的报告生成器使用各报告类型对应的 PowerPoint 模板，把数据整理成可分享的文档。目前可用的是*月度报告*和*技术审计报告*，其他报告类型标为即将推出。详见[报告与审计](/user-guide/reports-and-audits)。",
     } },
 
     { t: "h2", id: "settings", text: { en: "Settings", zh: "设置" } },

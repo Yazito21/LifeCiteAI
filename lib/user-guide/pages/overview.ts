@@ -74,7 +74,7 @@ export const overview: GuidePage = {
       { title: { en: "Data Processing", zh: "数据处理" }, text: { en: "How mentions and citations are extracted.", zh: "如何提取提及与引用。" }, href: "/user-guide/data-processing" },
       { title: { en: "Data Analysis", zh: "数据分析" }, text: { en: "Every formula, with worked examples.", zh: "每一个公式，附计算示例。" }, href: "/user-guide/data-analysis" },
       { title: { en: "Using the Workspace", zh: "使用工作区" }, text: { en: "A page-by-page tour of every tab.", zh: "逐页介绍每一个标签页。" }, href: "/user-guide/using-the-workspace" },
-      { title: { en: "Reports and Audits", zh: "报告与审计" }, text: { en: "The monthly report and the website audit score.", zh: "月度报告与网站审计得分。" }, href: "/user-guide/reports-and-audits" },
+      { title: { en: "Reports and Audits", zh: "报告与审计" }, text: { en: "Data downloads, report notes, the monthly report and the website audit score.", zh: "数据下载、报告备注、月度报告与网站审计得分。" }, href: "/user-guide/reports-and-audits" },
       { title: { en: "Interpreting Results", zh: "解读结果" }, text: { en: "How to read the numbers and what to do next.", zh: "如何读懂数据，以及下一步怎么做。" }, href: "/user-guide/interpreting-results" },
       { title: { en: "Limitations", zh: "局限性" }, text: { en: "What the figures can and cannot show.", zh: "这些数据能说明什么、不能说明什么。" }, href: "/user-guide/limitations" },
       { title: { en: "FAQ", zh: "常见问题" }, text: { en: "Answers to common questions and problems.", zh: "常见问题与故障排查。" }, href: "/user-guide/faq" },

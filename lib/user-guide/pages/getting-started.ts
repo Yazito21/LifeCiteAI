@@ -37,7 +37,11 @@ export const gettingStarted: GuidePage = {
     { t: "p", text: {
       en: "A card labelled *Active* has no published result yet. Select a card to open that project's workspace. The language switch (中文 / English) and the light/dark theme switch are at the top right of every page.",
       zh: "标记为*活跃*的卡片表示尚无已发布的结果。点击卡片即可打开该项目的工作区。语言开关（中文 / English）和浅色/深色主题开关位于每个页面的右上角。",
+    } },    { t: "p", text: {
+      en: "When you have access to many projects, type in the **Search projects** box above the cards to narrow the list by name. Press *Escape* or the clear button to show every project again.",
+      zh: "当您可访问的项目很多时，可在卡片上方的**搜索项目**框中输入名称来缩小列表。按 *Escape* 键或清除按钮可重新显示所有项目。",
     } },
+
 
     { t: "h2", id: "creating-a-project", text: { en: "Creating a project", zh: "创建项目" } },
     { t: "p", text: {
@@ -76,7 +80,7 @@ export const gettingStarted: GuidePage = {
       [{ en: "", zh: "" }, { en: "Prompts", zh: "提示词" }, { en: "The questions asked of the engines.", zh: "向引擎提出的问题。" }],
       [{ en: "", zh: "" }, { en: "Settings", zh: "设置" }, { en: "Company details, websites, mention terms, categories, location, engine keys and models.", zh: "公司信息、网站、提及词、类别、地区、引擎密钥和模型。" }],
       [{ en: "Produce outputs", zh: "产出成果" }, { en: "Samples", zh: "样本" }, { en: "Temporary test runs that do not touch the stored data.", zh: "不影响已存数据的临时测试运行。" }],
-      [{ en: "", zh: "" }, { en: "Reports", zh: "报告" }, { en: "Monthly report and technical audit report.", zh: "月度报告与技术审计报告。" }],
+      [{ en: "", zh: "" }, { en: "Reports", zh: "报告" }, { en: "Data downloads, shared report notes, the monthly report and the technical audit report.", zh: "数据下载、共享报告备注、月度报告与技术审计报告。" }],
     ] },
     { t: "p", text: {
       en: "Users who may manage accounts also see an **Accounts** page. Every tab is described in detail in [Using the workspace](/user-guide/using-the-workspace).",
