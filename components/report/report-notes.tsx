@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MessageSquareText, Pencil, Send, Trash2, X, Check, Languages, Loader2 } from "lucide-react";
+import { MessageSquareText, Pencil, Send, Trash2, X, Check, Languages, Loader2, RefreshCw, Maximize2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
 type Note = { id: string; author_id: string; author_name: string; body: string; created_at: string; updated_at: string };
@@ -37,6 +37,8 @@ export function ReportNotes({ projectId }: { projectId: string }) {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [translations, setTranslations] = useState<Record<string, { body: string; text: string }>>({});
   const [translating, setTranslating] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
   const editingRef = useRef<string | null>(null);
@@ -86,6 +88,27 @@ export function ReportNotes({ projectId }: { projectId: string }) {
     setDraft("");
   }
 
+  async function refresh() {
+    setRefreshing(true);
+    await load();
+    setRefreshing(false);
+  }
+
+  useEffect(() => {
+    if (!expanded) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !editingRef.current) setExpanded(false); };
+    document.addEventListener("keydown", onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    stickToBottom.current = true;
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = previous; };
+  }, [expanded]);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (list && stickToBottom.current) list.scrollTop = list.scrollHeight;
+  }, [expanded]);
+
   async function translate(note: Note) {
     if (translations[note.id]?.body === note.body) { setTranslations((c) => { const n = { ...c }; delete n[note.id]; return n; }); return; }
     setTranslating(note.id); setError("");
@@ -121,11 +144,17 @@ export function ReportNotes({ projectId }: { projectId: string }) {
     setDeletingId(null);
   }
 
-  return <section className="report-notes" aria-labelledby="report-notes-title">
+  return <>
+    {expanded && <><div className="report-notes-backdrop" onClick={() => setExpanded(false)} aria-hidden="true" /><div className="report-notes-placeholder" aria-hidden="true" /></>}
+    <section className={"report-notes" + (expanded ? " is-expanded" : "")} aria-labelledby="report-notes-title" role={expanded ? "dialog" : undefined} aria-modal={expanded ? true : undefined}>
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
         <div className="flex items-center gap-2"><MessageSquareText size={17} className="text-[var(--primary)]" aria-hidden="true" /><h3 id="report-notes-title" className="font-semibold">Report Notes</h3><span className="template-badge template-badge-ready">Shared</span></div>
-        <p className="mt-1 text-xs text-[var(--muted-foreground)]">Leave notes about this project’s reports. Everyone with access to the project can read them, and notes are deleted automatically after 7 days.</p>
+        <p className="mt-1 text-xs text-[var(--muted-foreground)]">Leave notes about this project’s reports. Notes are deleted automatically after 7 days.</p>
+      </div>
+      <div className="flex shrink-0 items-center gap-1">
+        <button type="button" className="report-notes-tool" onClick={() => void refresh()} disabled={refreshing} aria-label="Refresh notes" title="Refresh notes"><RefreshCw size={15} className={refreshing ? "animate-spin" : ""} /></button>
+        <button type="button" className="report-notes-tool report-notes-expand" onClick={() => setExpanded((v) => !v)} aria-label={expanded ? "Close expanded notes" : "Expand notes"} title={expanded ? "Close" : "Expand"}>{expanded ? <X size={16} /> : <Maximize2 size={15} />}</button>
       </div>
     </div>
 
@@ -179,5 +208,6 @@ export function ReportNotes({ projectId }: { projectId: string }) {
         onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }} />
       <button type="submit" disabled={!draft.trim() || sending || !me} aria-label="Send note" className="report-notes-send"><Send size={15} /></button>
     </form>
-  </section>;
+  </section>
+  </>;
 }

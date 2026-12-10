@@ -1187,3 +1187,11 @@ a.shell-pill-glow:hover { background:rgba(255,179,71,.32); border-color:rgba(255
 .report-notes-send:not(:disabled):hover { opacity:.9; }
 .report-note-translation { margin-top:.3rem; background:transparent; border:1px dashed var(--border); color:var(--muted-foreground); }
 .report-note-actions button:disabled { opacity:.6; cursor:wait; }
+.report-notes-tool { display:flex; align-items:center; justify-content:center; width:2rem; height:2rem; border-radius:.6rem; color:var(--muted-foreground); transition:.15s ease; }
+.report-notes-tool:hover:not(:disabled) { background:var(--accent); color:var(--foreground); }
+.report-notes-tool:disabled { cursor:wait; }
+.report-notes-backdrop { position:fixed; inset:0; z-index:70; background:rgba(15,25,20,.55); backdrop-filter:blur(2px); }
+.report-notes-placeholder { flex:3 1 0; min-height:0; }
+.report-notes.is-expanded { position:fixed; z-index:71; top:50%; left:50%; transform:translate(-50%,-50%); width:min(46rem, calc(100vw - 2rem)); height:min(44rem, calc(100vh - 2rem)); flex:none; box-shadow:0 24px 80px rgba(0,0,0,.35); }
+@media (min-width:1024px) { .report-notes.is-expanded { height:min(44rem, calc(100vh - 2rem)); flex:none; } }
+.report-notes.is-expanded .report-notes-list { font-size:.9rem; }
