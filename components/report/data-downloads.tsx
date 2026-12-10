@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Check, Download, FileSpreadsheet, FileText, Loader2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { ReportNotes } from "@/components/report/report-notes";
 import { DOWNLOAD_ENGINES, DOWNLOAD_FILES, type DownloadFileId } from "@/lib/download-options";
 import { MIN_TRACKING_DATE, malaysiaDateString, reportingDateRange, REPORTING_PERIODS } from "@/lib/reporting-date";
 
@@ -125,7 +126,7 @@ export function DataDownloads({ projectId }: { projectId: string }) {
       </div>
     </div>
 
-    <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="rounded-xl border border-[var(--line)] p-4">
         <div className="flex items-center gap-2"><FileSpreadsheet size={17} className="text-[var(--primary)]" aria-hidden="true" /><h3 className="font-semibold">Excel files</h3></div>
         <p className="mt-1 text-xs text-[var(--muted-foreground)]">The same workbooks the pages produce, now in one place.</p>
@@ -145,12 +146,19 @@ export function DataDownloads({ projectId }: { projectId: string }) {
         </button>
       </div>
 
-      <div className="rounded-xl border border-[var(--line)] p-4">
-        <div className="flex items-center gap-2"><FileText size={17} className="text-[var(--primary)]" aria-hidden="true" /><h3 className="font-semibold">Raw responses</h3></div>
-        <p className="mt-1 text-xs text-[var(--muted-foreground)]">Every collected AI answer with its prompt, category, engine and cited sources, for the period, categories and engines selected above. Large periods can take a while to prepare.</p>
-        <button type="button" onClick={() => void downloadRaw()} disabled={Boolean(busy)} className="platform-btn mt-4 disabled:opacity-50">
-          {busy === "raw" ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />} {busy === "raw" ? "Preparing…" : "Download raw responses"}
-        </button>
+      <div className="relative">
+        <div className="flex flex-col gap-3 lg:absolute lg:inset-0">
+          <div className="flex flex-col justify-center gap-3 rounded-xl border border-[var(--line)] p-4 sm:flex-row sm:items-center sm:justify-between lg:flex-[1_1_0] lg:min-h-0">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2"><FileText size={17} className="text-[var(--primary)]" aria-hidden="true" /><h3 className="font-semibold">Raw responses</h3></div>
+              <p className="mt-1 text-xs text-[var(--muted-foreground)]">Every collected answer with its prompt, category, engine and cited sources, for the filters above.</p>
+            </div>
+            <button type="button" onClick={() => void downloadRaw()} disabled={Boolean(busy)} className="platform-btn shrink-0 disabled:opacity-50">
+              {busy === "raw" ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />} {busy === "raw" ? "Preparing…" : "Download raw responses"}
+            </button>
+          </div>
+          <ReportNotes projectId={projectId} />
+        </div>
       </div>
     </div>
 

@@ -515,7 +515,7 @@ export default function ReportsPage() {
 
   return <>
     <div className="ops-page">
-      <header className="page-heading"><p className="page-eyebrow">Company Deliverables</p><h1 className="page-title mt-1">Reports</h1><p className="page-description mt-2">Download your tracking data as Excel files or raw responses to build a report outside the platform, or create a report here by choosing a report type and checking that its template is ready. PowerPoint exports keep the template’s design, images and formatting.</p></header>
+      <header className="page-heading"><p className="page-eyebrow">Company Deliverables</p><h1 className="page-title mt-1">Reports</h1><p className="page-description mt-2">This page offers two ways of working with the project’s tracking results. The Data Downloads section exports the underlying figures as Excel workbooks and raw responses, so that analysis and reporting can be carried out outside the platform. The report builder below it produces a finished document: select a report type, confirm that its template is ready, and generate the report. PowerPoint exports retain the design, images and formatting of the template.</p></header>
       <DataDownloads projectId={projectId} />
       <section className="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-base font-bold">Report type</h2><span className="text-xs text-[var(--muted-foreground)]">5 report formats</span></div>
