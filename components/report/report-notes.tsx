@@ -106,7 +106,7 @@ export function ReportNotes({ projectId }: { projectId: string }) {
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
         <div className="flex items-center gap-2"><MessageSquareText size={17} className="text-[var(--primary)]" aria-hidden="true" /><h3 id="report-notes-title" className="font-semibold">Report Notes</h3><span className="template-badge template-badge-ready">Shared</span></div>
-        <p className="mt-1 text-xs text-[var(--muted-foreground)]">Leave notes about this project’s reports. Everyone with access to the project can read them.</p>
+        <p className="mt-1 text-xs text-[var(--muted-foreground)]">Leave notes about this project’s reports. Everyone with access to the project can read them, and notes are deleted automatically after 7 days.</p>
       </div>
     </div>
 

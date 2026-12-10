@@ -17,7 +17,7 @@ alter table public.report_notes enable row level security;
 drop policy if exists "report notes visible to project members" on public.report_notes;
 create policy "report notes visible to project members"
   on public.report_notes for select to authenticated
-  using ((select public.is_superadmin()) or project_id in (select public.my_member_project_ids()));
+  using (created_at > now() - interval '7 days' and ((select public.is_superadmin()) or project_id in (select public.my_member_project_ids())));
 
 drop policy if exists "report notes added by project members" on public.report_notes;
 create policy "report notes added by project members"
@@ -54,3 +54,23 @@ drop trigger if exists report_notes_touch_updated_at on public.report_notes;
 create trigger report_notes_touch_updated_at
   before update on public.report_notes
   for each row execute function public.report_notes_touch_updated_at();
+
+-- Notes live for 7 days. Expired notes are hidden by the select policy at once and deleted for good by a job that runs every hour.
+create or replace function public.purge_expired_report_notes()
+returns integer
+language plpgsql
+security definer
+set search_path to 'public'
+as $function$
+declare removed integer;
+begin
+  delete from public.report_notes where created_at <= now() - interval '7 days';
+  get diagnostics removed = row_count;
+  return removed;
+end;
+$function$;
+revoke all on function public.purge_expired_report_notes() from public, anon, authenticated;
+grant execute on function public.purge_expired_report_notes() to service_role;
+
+select cron.unschedule(jobid) from cron.job where jobname = 'purge-expired-report-notes';
+select cron.schedule('purge-expired-report-notes', '17 * * * *', $$select public.purge_expired_report_notes()$$);

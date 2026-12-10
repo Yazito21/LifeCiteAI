@@ -48,7 +48,7 @@ const zh: Record<string, string> = {
   "Download raw responses": "下载原始回答",
   "Report Notes": "报告备注",
   "Shared": "共享",
-  "Leave notes about this project’s reports. Everyone with access to the project can read them.": "留下关于本项目报告的备注。所有有权访问该项目的人都可以阅读。",
+  "Leave notes about this project’s reports. Everyone with access to the project can read them, and notes are deleted automatically after 7 days.": "留下关于本项目报告的备注。所有有权访问该项目的人都可以阅读，备注将在 7 天后自动删除。",
   "No notes yet. Write the first one below.": "暂无备注。请在下方写下第一条。",
   "Type a note…": "输入备注…",
   "Delete this note?": "删除此备注？",
