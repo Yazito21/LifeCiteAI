@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MessageSquareText, Pencil, Send, Trash2, X, Check } from "lucide-react";
+import { MessageSquareText, Pencil, Send, Trash2, X, Check, Languages, Loader2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
 type Note = { id: string; author_id: string; author_name: string; body: string; created_at: string; updated_at: string };
@@ -20,6 +20,8 @@ function stamp(iso: string) {
   return new Date(iso).toLocaleDateString("en-GB", { timeZone: MYT, day: "numeric", month: "short", year: "numeric" }) + ", " + time;
 }
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("") || "?";
+// Notes that contain Chinese characters translate to English; everything else translates to Chinese.
+const targetOf = (body: string): "en" | "zh" => (/[\u3400-\u9fff]/.test(body) ? "en" : "zh");
 const wasEdited = (note: Note) => Date.parse(note.updated_at) - Date.parse(note.created_at) > 1000;
 
 /** A short running conversation of notes for the project's reports. People edit and delete their own notes. */
@@ -33,6 +35,8 @@ export function ReportNotes({ projectId }: { projectId: string }) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editText, setEditText] = useState("");
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [translations, setTranslations] = useState<Record<string, { body: string; text: string }>>({});
+  const [translating, setTranslating] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
   const editingRef = useRef<string | null>(null);
@@ -80,6 +84,21 @@ export function ReportNotes({ projectId }: { projectId: string }) {
     stickToBottom.current = true;
     setNotes((current) => [...current, data as Note]);
     setDraft("");
+  }
+
+  async function translate(note: Note) {
+    if (translations[note.id]?.body === note.body) { setTranslations((c) => { const n = { ...c }; delete n[note.id]; return n; }); return; }
+    setTranslating(note.id); setError("");
+    const { data, error: fnError } = await supabase.functions.invoke("translate-note", { body: { note_id: note.id, target: targetOf(note.body) } });
+    setTranslating(null);
+    let message = "";
+    if (fnError) {
+      message = fnError.message;
+      const response = (fnError as { context?: Response }).context;
+      if (response && typeof response.json === "function") { try { message = (await response.json())?.message || message; } catch { /* keep the generic message */ } }
+    } else if (!data?.translation) message = "The translation was empty. Try again.";
+    if (message) { setError("Translation failed: " + message); return; }
+    setTranslations((c) => ({ ...c, [note.id]: { body: note.body, text: String(data.translation) } }));
   }
 
   async function saveEdit(note: Note) {
@@ -133,6 +152,13 @@ export function ReportNotes({ projectId }: { projectId: string }) {
                   <button type="button" className="platform-btn !min-h-0 !px-3 !py-1.5 text-xs" onClick={() => setEditingId(null)}><X size={13} /> Cancel</button>
                 </div>
               </div> : <p className="report-note-body">{note.body}</p>}
+              {!editing && translations[note.id]?.body === note.body && <p className="report-note-body report-note-translation" lang={targetOf(note.body) === "zh" ? "zh-CN" : "en"}>{translations[note.id].text}</p>}
+              {!editing && <div className="report-note-actions">
+                <button type="button" onClick={() => void translate(note)} disabled={translating === note.id}>
+                  {translating === note.id ? <Loader2 size={12} className="animate-spin" /> : <Languages size={12} />}
+                  {translating === note.id ? "Translating…" : translations[note.id]?.body === note.body ? "Hide translation" : targetOf(note.body) === "zh" ? "翻译成中文" : "Translate to English"}
+                </button>
+              </div>}
               {!editing && (mine || me?.superadmin) && (deletingId === note.id
                 ? <div className="mt-1 flex flex-wrap items-center gap-2 text-xs"><span className="text-[var(--muted-foreground)]">Delete this note?</span>
                   <button type="button" className="font-semibold text-red-700 hover:underline" onClick={() => void remove(note)}>Delete</button>

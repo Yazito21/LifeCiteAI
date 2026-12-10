@@ -52,6 +52,8 @@ const zh: Record<string, string> = {
   "No notes yet. Write the first one below.": "暂无备注。请在下方写下第一条。",
   "Type a note…": "输入备注…",
   "Delete this note?": "删除此备注？",
+  "Hide translation": "隐藏翻译",
+  "Translating…": "翻译中…",
   "All Projects": "所有项目",
   "Project workspace": "项目工作区",
   "Project Workspace": "项目工作区",

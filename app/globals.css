@@ -1185,3 +1185,5 @@ a.shell-pill-glow:hover { background:rgba(255,179,71,.32); border-color:rgba(255
 .report-notes-send { flex:0 0 auto; display:flex; align-items:center; justify-content:center; width:2.5rem; height:2.5rem; border-radius:.7rem; background:var(--primary); color:var(--primary-foreground); transition:.16s ease; }
 .report-notes-send:disabled { opacity:.45; cursor:not-allowed; }
 .report-notes-send:not(:disabled):hover { opacity:.9; }
+.report-note-translation { margin-top:.3rem; background:transparent; border:1px dashed var(--border); color:var(--muted-foreground); }
+.report-note-actions button:disabled { opacity:.6; cursor:wait; }
