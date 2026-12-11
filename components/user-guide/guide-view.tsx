@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { ArrowLeft, ArrowRight, BookOpen, Clock } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
 import { LanguageToggle, ThemeToggle } from "@/components/language-provider";
 import { useScrolled } from "@/components/use-scrolled";
 import { guidePages, pageBySlug } from "@/lib/user-guide";
@@ -39,18 +39,24 @@ function GuideContent({ slug }: { slug: string }) {
   const next = index < guidePages.length - 1 ? guidePages[index + 1] : null;
   const sections = page.blocks.flatMap((block) => block.t === "h2" ? [{ id: block.id, text: block.text }] : []);
   const href = (target: { slug: string }) => target.slug ? "/user-guide/" + target.slug : "/user-guide";
+  const bottomNavRef = useRef<HTMLUListElement>(null);
+  // The bottom chapter list opens with the current chapter in view.
+  useEffect(() => {
+    const list = bottomNavRef.current;
+    const active = list?.querySelector<HTMLElement>(".is-active");
+    if (list && active) list.scrollLeft = active.offsetLeft - (list.clientWidth - active.offsetWidth) / 2;
+  }, [slug]);
 
   return <div className="min-h-screen min-w-0 bg-[var(--background)] text-[var(--foreground)]" data-no-translate="true">
     <div className="sticky top-0 z-40" data-scrolled={scrolled ? "true" : "false"}>
     <header className="relative overflow-hidden border-b border-[var(--border)] bg-[var(--lw-dark-serpent)] text-white shadow-[0_10px_35px_rgba(19,48,32,0.16)]">
-      <div className="relative mx-auto flex min-h-[82px] w-full max-w-[1500px] flex-col items-start gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-7 lg:px-8">
+      <div className="shell-header-row relative mx-auto flex min-h-[82px] w-full max-w-[1500px] flex-col items-start gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-7 lg:px-8">
         <Link href="/user-guide" className="flex min-w-0 items-center gap-3" aria-label="LifeCiteAI user guide">
           <img src="/lifeciteai-logo.webp" alt="LifeCiteAI" className="h-11 w-auto max-w-none shrink-0 drop-shadow-[0_4px_8px_rgba(0,0,0,0.35)] sm:h-12" />
         </Link>
         <div className="shell-collapsible shell-controls">
           <Link href="/home" className="shell-pill"><ArrowLeft size={13} aria-hidden="true" />{text({ en: "Back to Platform", zh: "返回平台" })}</Link>
           <><LanguageToggle /><ThemeToggle /></>
-          <Link href="/user-guide" className="shell-pill shell-pill-glow"><BookOpen size={13} aria-hidden="true" />{text({ en: "User Guide", zh: "用户指南" })}</Link>
         </div>
       </div>
     </header>
@@ -82,6 +88,15 @@ function GuideContent({ slug }: { slug: string }) {
           {previous ? <Link href={href(previous)} className="guide-pager-link"><span><ArrowLeft size={14} aria-hidden="true" />{text({ en: "Previous", zh: "上一页" })}</span>{text(previous.title)}</Link> : <span />}
           {next ? <Link href={href(next)} className="guide-pager-link guide-pager-next"><span>{text({ en: "Next", zh: "下一页" })}<ArrowRight size={14} aria-hidden="true" /></span>{text(next.title)}</Link> : <span />}
         </div>
+
+        <nav aria-label={text({ en: "User guide pages (bottom)", zh: "用户指南目录（底部）" })} className="guide-nav-bottom">
+          <p className="guide-nav-label">{text({ en: "Guide contents", zh: "指南目录" })}</p>
+          <ul className="guide-nav" ref={bottomNavRef}>
+            {guidePages.map((item) => <li key={item.slug || "overview"}>
+              <Link href={href(item)} aria-current={item.slug === slug ? "page" : undefined} className={"guide-nav-item" + (item.slug === slug ? " is-active" : "")}>{text(item.title)}</Link>
+            </li>)}
+          </ul>
+        </nav>
       </main>
     </div>
   </div>;

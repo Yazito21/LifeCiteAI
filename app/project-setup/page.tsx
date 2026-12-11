@@ -118,7 +118,7 @@ export default function ProjectSetupPage() {
 
   return <div className="min-h-screen min-w-0 bg-[var(--background)] text-[var(--foreground)]">
     <header className="platform-shell-chrome sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--lw-dark-serpent)] text-white">
-      <div className="mx-auto flex min-h-[82px] w-full max-w-[1000px] flex-col items-start gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-7 sm:py-4">
+      <div className="shell-header-row mx-auto flex min-h-[82px] w-full max-w-[1000px] flex-col items-start gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-7 sm:py-4">
         <Link href="/home" aria-label="LifeCiteAI home"><img src="/lifeciteai-logo.webp" alt="LifeCiteAI" className="h-11 w-auto"/></Link>
         <div className="shell-controls"><Link href="/home" className="shell-pill"><ArrowLeft size={13} aria-hidden="true"/>All Projects</Link><LanguageToggle/><ThemeToggle/></div>
       </div>

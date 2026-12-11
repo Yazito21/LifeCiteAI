@@ -124,15 +124,15 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
       <div className="pointer-events-none absolute inset-0 opacity-25 [background-image:linear-gradient(rgba(255,255,255,.055)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.055)_1px,transparent_1px)] [background-size:28px_28px]" />
       <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[var(--lw-saffaron)]/10 blur-3xl" />
       <div className="relative mx-auto w-full max-w-[1500px] px-4 sm:px-7 lg:px-8">
-        <div className="flex min-h-[82px] flex-col items-stretch gap-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-3.5">
+        <div className="shell-header-row flex min-h-[82px] flex-col items-stretch gap-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-3.5">
           <div className="min-w-0 sm:flex-1">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="inline-flex h-12 min-w-12 max-w-[55%] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/20 bg-white !bg-white shadow-sm sm:h-14 sm:min-w-14 sm:max-w-[240px]">
+              <div className="inline-flex h-10 min-w-10 max-w-[55%] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/20 bg-white !bg-white shadow-sm sm:h-14 sm:min-w-14 sm:max-w-[240px]">
                 {project.company_logo_url
-                  ? <img src={project.company_logo_url} alt="" className="h-full w-auto max-w-full object-contain p-1.5" />
+                  ? <img src={project.company_logo_url} alt={project.company_name} className="h-full w-auto max-w-full object-contain p-1.5" />
                   : <span className="font-black text-[var(--lw-castleton-green)]">AI</span>}
               </div>
-              <div className="min-w-0">
+              <div className="hidden min-w-0 sm:block">
                 <h1 className="text-sm font-semibold leading-tight tracking-tight line-clamp-2 sm:truncate sm:text-lg">{project.company_name}</h1>
                 <div className="mt-0.5 flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-white/50 sm:text-[10px]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[var(--lw-saffaron)]" />
