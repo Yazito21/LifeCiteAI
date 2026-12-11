@@ -121,21 +121,20 @@ export default function ProjectsPage(){
           {query.trim()&&<p className="mt-3 text-sm text-[var(--muted-foreground)]" aria-live="polite">{visibleProjects.length} of {projects.length} {projects.length===1?"project":"projects"}</p>}
           {visibleProjects.length===0&&<div className="mt-5 rounded-3xl border border-dashed border-[var(--line)] bg-[var(--card)] p-10 text-center"><Search className="mx-auto text-[var(--muted-foreground)]" size={30}/><h3 className="mt-3 text-lg font-semibold">No matching projects</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Nothing matches “{query.trim()}”. Try a different name.</p><button type="button" onClick={()=>setQuery("")} className="platform-btn mt-4">Clear search</button></div>}
           <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {visibleProjects.map(project=><article key={project.id} className="platform-card group flex cursor-pointer flex-col p-6 transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)]" role="link" tabIndex={0} aria-label={"Open " + project.company_name + " project"} onClick={() => router.push("/project/" + project.id)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); router.push("/project/" + project.id); } }}>
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-white/70 bg-white font-black text-lg text-[var(--primary)] shadow-sm">{project.company_logo_url?<img src={project.company_logo_url} alt="" className="h-full w-full bg-white object-contain p-1.5"/>:"AI"}</div>
-                <ArrowRight className="text-[#c3ccc6] transition group-hover:translate-x-1 group-hover:text-[var(--primary)]" size={19}/>
+            {visibleProjects.map(project=><article key={project.id} className="platform-card project-card group flex cursor-pointer flex-col focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)]" role="link" tabIndex={0} aria-label={"Open " + project.company_name + " project"} onClick={() => router.push("/project/" + project.id)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); router.push("/project/" + project.id); } }}>
+              <div className="project-card-head">
+                <div className="project-card-logo">{project.company_logo_url?<img src={project.company_logo_url} alt="" className="h-full w-full bg-white object-contain p-1.5"/>:"AI"}</div>
+                <h3 className="project-card-name">{project.company_name}</h3>
+                <span className="project-card-go" aria-hidden="true"><ArrowRight size={16}/></span>
               </div>
-              <h3 className="mt-6 text-lg font-semibold">{project.company_name}</h3>
-              <div className="min-h-5 flex-1" aria-hidden="true"/>
-              <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-[var(--line)] pt-4">
-                <div><dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--muted-foreground)]">Last Tracked</dt><dd className="mt-1 text-sm font-semibold">{latest[project.id]?.date??"Not yet"}</dd></div>
-                <div><dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--muted-foreground)]">Overall Score</dt><dd className="mt-1 text-sm font-semibold">{latest[project.id]?.score!=null?latest[project.id].score!.toFixed(1)+"%":"N/A"}</dd></div>
-                <div><dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--muted-foreground)]">Overall Rank</dt><dd className="mt-1 text-sm font-semibold">{latest[project.id]?.rank.text??"N/A"}</dd></div>
+              <dl className="project-card-stats">
+                <div className="project-stat"><dt>Last Tracked</dt><dd>{latest[project.id]?.date??"Not yet"}</dd></div>
+                <div className="project-stat project-stat-score"><dt>Overall Score</dt><dd>{latest[project.id]?.score!=null?latest[project.id].score!.toFixed(1)+"%":"N/A"}</dd></div>
+                <div className="project-stat"><dt>Overall Rank</dt><dd>{latest[project.id]?.rank.text??"N/A"}</dd></div>
               </dl>
-              <div className="mt-5 flex items-center justify-between gap-3">
-                <span className="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-[var(--primary)]">{latest[project.id]?"Tracked":"Active"}</span>
-                <span className="text-xs font-medium text-[var(--muted-foreground)]">Open workspace <ArrowRight size={14} className="ml-1 inline transition group-hover:translate-x-1"/></span>
+              <div className="project-card-foot">
+                <span className={"project-badge"+(latest[project.id]?" is-tracked":"")}><span aria-hidden="true"/>{latest[project.id]?"Tracked":"Active"}</span>
+                <span className="project-card-open">Open workspace <ArrowRight size={14} aria-hidden="true"/></span>
               </div>
             </article>)}
           </div>

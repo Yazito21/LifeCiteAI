@@ -1212,3 +1212,28 @@ a.shell-pill-glow:hover { background:rgba(255,179,71,.32); border-color:rgba(255
 }
 .guide-nav-bottom { margin-top:2rem; }
 @media (min-width:1024px) { .guide-nav-bottom { display:none; } }
+
+/* Home project cards */
+.project-card { position:relative; overflow:hidden; padding:1.25rem 1.25rem 1.1rem; transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.project-card::before { content:""; position:absolute; inset:0 0 auto 0; height:4px; background:linear-gradient(90deg, var(--primary), var(--orange)); opacity:.9; }
+.project-card:hover { transform:translateY(-3px); box-shadow:0 14px 34px rgba(19,48,32,.14); border-color:var(--primary); }
+.project-card-head { display:flex; align-items:center; gap:.85rem; margin-top:.35rem; }
+.project-card-logo { flex:0 0 auto; display:flex; align-items:center; justify-content:center; width:3.75rem; height:3.75rem; overflow:hidden; border-radius:1rem; border:1px solid var(--line); background:#fff; color:var(--primary); font-weight:900; box-shadow:0 2px 8px rgba(19,48,32,.08); }
+.project-card-name { flex:1 1 auto; min-width:0; font-size:1.05rem; font-weight:700; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.project-card-go { flex:0 0 auto; display:flex; align-items:center; justify-content:center; width:2rem; height:2rem; border-radius:999px; background:var(--muted); color:var(--muted-foreground); transition:.18s ease; }
+.project-card:hover .project-card-go { background:var(--primary); color:var(--primary-foreground); transform:translateX(2px); }
+.project-card-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; margin-top:1.1rem; }
+.project-stat { display:flex; flex-direction:column; justify-content:space-between; gap:.3rem; min-width:0; padding:.6rem .7rem; border-radius:.8rem; background:var(--muted); }
+.project-stat dt { font-size:.6rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--muted-foreground); }
+.project-stat dd { margin-top:0; font-size:.85rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.project-stat-score { background:color-mix(in srgb, var(--primary) 11%, var(--card)); }
+.project-stat-score dd { font-size:1.2rem; line-height:1.15; color:var(--primary); }
+.project-card-foot { display:flex; align-items:center; justify-content:space-between; gap:.75rem; margin-top:1rem; padding-top:.8rem; border-top:1px dashed var(--line); }
+.project-badge { display:inline-flex; align-items:center; gap:.4rem; border-radius:999px; background:var(--muted); padding:.25rem .7rem; font-size:.72rem; font-weight:700; color:var(--muted-foreground); }
+.project-badge > span { width:.5rem; height:.5rem; border-radius:999px; background:var(--orange); }
+.project-badge.is-tracked { background:color-mix(in srgb, var(--primary) 12%, var(--card)); color:var(--primary); }
+.project-badge.is-tracked > span { background:var(--primary); box-shadow:0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent); }
+.project-card-open { display:inline-flex; align-items:center; gap:.3rem; font-size:.75rem; font-weight:600; color:var(--muted-foreground); transition:.18s ease; }
+.project-card:hover .project-card-open { color:var(--primary); }
+.project-card:hover .project-card-open svg { transform:translateX(3px); }
+.project-card-open svg { transition:transform .18s ease; }
