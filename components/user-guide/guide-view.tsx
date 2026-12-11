@@ -43,7 +43,7 @@ function GuideContent({ slug }: { slug: string }) {
   return <div className="min-h-screen min-w-0 bg-[var(--background)] text-[var(--foreground)]" data-no-translate="true">
     <div className="sticky top-0 z-40" data-scrolled={scrolled ? "true" : "false"}>
     <header className="relative overflow-hidden border-b border-[var(--border)] bg-[var(--lw-dark-serpent)] text-white shadow-[0_10px_35px_rgba(19,48,32,0.16)]">
-      <div className="relative mx-auto flex min-h-[82px] w-full max-w-[1500px] flex-col items-start gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-7 lg:px-8">
+      <div className="shell-header-row relative mx-auto flex min-h-[82px] w-full max-w-[1500px] flex-col items-start gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-7 lg:px-8">
         <Link href="/user-guide" className="flex min-w-0 items-center gap-3" aria-label="LifeCiteAI user guide">
           <img src="/lifeciteai-logo.webp" alt="LifeCiteAI" className="h-11 w-auto max-w-none shrink-0 drop-shadow-[0_4px_8px_rgba(0,0,0,0.35)] sm:h-12" />
         </Link>

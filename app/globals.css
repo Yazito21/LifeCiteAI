@@ -1111,7 +1111,7 @@ html.dark .lc-logo-tile {
 .project-tab-active, .project-tab-active:hover { color: var(--primary-foreground); }
 
 /* Pinned header: on phones, fold the secondary rows away once the page is scrolled. */
-@media (max-width:639px) { [data-scrolled="true"] .shell-collapsible { display:none; } [data-scrolled="true"] .platform-shell-chrome > div:last-child > div { min-height:0; } }
+@media (max-width:639px) { [data-scrolled="true"] .shell-controls > .shell-pill, [data-scrolled="true"] .shell-header-row::after { display:none; } [data-scrolled="true"] .platform-shell-chrome > div:last-child > div { min-height:0; } }
 
 /* Header controls: buttons, toggles and labels all share one width and height. */
 :root { --shell-control-h: 34px; --shell-control-w: 9.5rem; }
@@ -1195,3 +1195,18 @@ a.shell-pill-glow:hover { background:rgba(255,179,71,.32); border-color:rgba(255
 .report-notes.is-expanded { position:fixed; z-index:71; top:50%; left:50%; transform:translate(-50%,-50%); width:min(46rem, calc(100vw - 2rem)); height:min(44rem, calc(100vh - 2rem)); flex:none; box-shadow:0 24px 80px rgba(0,0,0,.35); }
 @media (min-width:1024px) { .report-notes.is-expanded { height:min(44rem, calc(100vh - 2rem)); flex:none; } }
 .report-notes.is-expanded .report-notes-list { font-size:.9rem; }
+
+/* Phones: EN and icon-only toggles. The toggles sit beside the logo; the header buttons fill the row below, two to a row or one across the whole bar. */
+.tg-short { display:none; }
+@media (max-width:639px) {
+  .tg-long, .tg-label { display:none; }
+  .tg-short { display:inline; }
+  .shell-control, .shell-controls .shell-control, .auth-topbar .shell-control { width:4.5rem; }
+  .shell-header-row { display:flex; flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:.5rem; }
+  .shell-header-row::after { content:""; order:2; flex:0 0 100%; height:0; margin-top:-.5rem; }
+  .shell-header-row > :first-child { flex:1 1 0; min-width:0; }
+  .shell-header-row > :first-child > img, .shell-header-row img[alt="LifeCiteAI"] { height:auto; max-height:2.25rem; max-width:100%; object-fit:contain; object-position:left center; }
+  .shell-header-row .shell-controls { display:contents; }
+  .shell-header-row .shell-controls > .shell-control { order:1; flex:0 0 auto; }
+  .shell-header-row .shell-controls > .shell-pill { order:3; flex:1 1 calc(50% - .25rem); width:auto; min-width:0; }
+}

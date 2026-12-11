@@ -2314,13 +2314,13 @@ export function ThemeToggle() {
         aria-label={language === "zh" ? "切换到浅色模式" : "Switch to light mode"}
         data-header-toggle-option="true"
         className={`platform-header-toggle-option relative z-10 flex h-full flex-1 items-center justify-center gap-1 rounded-full px-1 transition-colors ${theme === "light" ? "is-selected" : ""}`}>
-        <Sun size={12} />{labels[0]}
+        <Sun size={12} /><span className="tg-label">{labels[0]}</span>
       </button>
       <button type="button" onClick={() => setTheme("dark")} aria-pressed={theme === "dark"}
         aria-label={language === "zh" ? "切换到深色模式" : "Switch to dark mode"}
         data-header-toggle-option="true"
         className={`platform-header-toggle-option relative z-10 flex h-full flex-1 items-center justify-center gap-1 rounded-full px-1 transition-colors ${theme === "dark" ? "is-selected" : ""}`}>
-        <Moon size={12} />{labels[1]}
+        <Moon size={12} /><span className="tg-label">{labels[1]}</span>
       </button>
     </div>
   );
@@ -2348,7 +2348,7 @@ export function LanguageToggle({ compact = false }: { compact?: boolean }) {
         aria-label={language === "en" ? "English selected" : "切换到英语"}
         data-header-toggle-option="true"
         className={`platform-header-toggle-option relative z-10 flex h-full flex-1 items-center justify-center rounded-full px-1 transition-colors duration-200 ${language === "en" ? "is-selected" : ""}`}
-      >English</button>
+      ><span className="tg-long">English</span><span className="tg-short" aria-hidden="true">EN</span></button>
       <button
         type="button"
         onClick={() => setLanguage("zh")}
