@@ -5,7 +5,7 @@ import { ArrowRight, BookOpen, FolderKanban, LogOut, Plus, Search, ShieldCheck, 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { LanguageToggle, ThemeToggle } from "@/components/language-provider";
+import { LanguageToggle, ThemeToggle, usePlatformLanguage } from "@/components/language-provider";
 import { useScrolled } from "@/components/use-scrolled";
 import { rankDisplay, type RankDisplay } from "@/lib/rank-snapshot";
 
@@ -13,6 +13,8 @@ type Project={id:string;company_name:string;company_description:string|null;comp
 
 export default function ProjectsPage(){
   const router=useRouter();
+  const {language}=usePlatformLanguage();
+  const framework=language==="zh"?"/aeo-geo-framework-zh.webp":"/aeo-geo-framework-en.webp";
   const scrolled=useScrolled();
   const [projects,setProjects]=useState<Project[]>([]);
   const [latest,setLatest]=useState<Record<string,{date:string;score:number|null;rank:RankDisplay}>>({});
@@ -85,12 +87,20 @@ export default function ProjectsPage(){
       <header className="flex flex-col gap-5 border-b border-[var(--line)] pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="page-title">Home</h2>
-          <p className="page-description mt-2">Your company projects in one place. Review each project’s latest AI visibility score and rank, then open a workspace for detailed analytics, citations, competitor comparisons and reports.</p>
+          <p className="page-description mt-2">This page is the starting point for your AI visibility work. It first sets out the AEO and GEO framework that guides how we improve a brand’s presence in AI-generated answers, and then lists your projects. Open a project to review its latest visibility score and rank, together with detailed analytics, citations, competitor comparisons and reports.</p>
         </div>
         <div className="flex flex-col gap-2 sm:items-end">
           <button onClick={signOut} className="platform-btn sm:hidden"><LogOut size={16}/> Log out</button>
         </div>
       </header>
+
+      <section className="mt-8" aria-labelledby="framework-title">
+        <h2 id="framework-title" className="text-3xl font-semibold tracking-tight">AEO &amp; GEO Framework</h2>
+        <p className="mt-1 text-sm text-[var(--muted-foreground)]">How we help a brand be found, understood, mentioned and cited in AI-generated answers. Select the poster to open it full size.</p>
+        <a href={framework} target="_blank" rel="noopener noreferrer" className="framework-poster mt-5 block overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)] shadow-sm transition hover:shadow-lg">
+          <img src={framework} alt={language==="zh"?"AEO 与 GEO 框架":"AEO and GEO framework"} width={2560} height={1440} className="block h-auto w-full" data-no-translate="true"/>
+        </a>
+      </section>
 
       {error&&<div className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">{error}</div>}
       {loading?<div className="mt-8 flex min-h-40 items-center justify-center rounded-3xl border border-[var(--line)] bg-[var(--card)] text-sm text-[var(--muted-foreground)]">Loading workspaces…</div>:
@@ -117,7 +127,7 @@ export default function ProjectsPage(){
                 <ArrowRight className="text-[#c3ccc6] transition group-hover:translate-x-1 group-hover:text-[var(--primary)]" size={19}/>
               </div>
               <h3 className="mt-6 text-lg font-semibold">{project.company_name}</h3>
-              <p className="mt-2 flex-1 text-sm leading-6 text-[var(--muted-foreground)]">{project.company_description||"Company workspace for AI visibility monitoring, citations, competitors and prompt tracking."}</p>
+              <div className="min-h-5 flex-1" aria-hidden="true"/>
               <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-[var(--line)] pt-4">
                 <div><dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--muted-foreground)]">Last Tracked</dt><dd className="mt-1 text-sm font-semibold">{latest[project.id]?.date??"Not yet"}</dd></div>
                 <div><dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--muted-foreground)]">Overall Score</dt><dd className="mt-1 text-sm font-semibold">{latest[project.id]?.score!=null?latest[project.id].score!.toFixed(1)+"%":"N/A"}</dd></div>
