@@ -5,7 +5,7 @@ import { ArrowRight, BookOpen, FolderKanban, LogOut, Plus, Search, ShieldCheck, 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { LanguageToggle, ThemeToggle } from "@/components/language-provider";
+import { LanguageToggle, ThemeToggle, usePlatformLanguage } from "@/components/language-provider";
 import { useScrolled } from "@/components/use-scrolled";
 import { rankDisplay, type RankDisplay } from "@/lib/rank-snapshot";
 
@@ -13,6 +13,8 @@ type Project={id:string;company_name:string;company_description:string|null;comp
 
 export default function ProjectsPage(){
   const router=useRouter();
+  const {language}=usePlatformLanguage();
+  const framework=language==="zh"?"/aeo-geo-framework-zh.webp":"/aeo-geo-framework-en.webp";
   const scrolled=useScrolled();
   const [projects,setProjects]=useState<Project[]>([]);
   const [latest,setLatest]=useState<Record<string,{date:string;score:number|null;rank:RankDisplay}>>({});
@@ -85,47 +87,54 @@ export default function ProjectsPage(){
       <header className="flex flex-col gap-5 border-b border-[var(--line)] pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="page-title">Home</h2>
-          <p className="page-description mt-2">Your company projects in one place. Review each project’s latest AI visibility score and rank, then open a workspace for detailed analytics, citations, competitor comparisons and reports.</p>
+          <p className="page-description mt-2">This page is the starting point for your AI visibility work. It first sets out the AEO and GEO framework that guides how we improve a brand’s presence in AI-generated answers, and then lists your projects. Open a project to review its latest visibility score and rank, together with detailed analytics, citations, competitor comparisons and reports.</p>
         </div>
         <div className="flex flex-col gap-2 sm:items-end">
-          <button onClick={signOut} className="platform-btn sm:hidden"><LogOut size={16}/> Log out</button>
+          <button onClick={signOut} className="home-logout"><LogOut size={13} aria-hidden="true"/> Log out</button>
         </div>
       </header>
+
+      <section className="mt-8" aria-labelledby="framework-title">
+        <h2 id="framework-title" className="text-3xl font-semibold tracking-tight">AEO &amp; GEO Framework</h2>
+        <p className="mt-1 text-sm text-[var(--muted-foreground)]">How we help a brand be found, understood, mentioned and cited in AI-generated answers. Select the poster to open it full size.</p>
+        <a href={framework} target="_blank" rel="noopener noreferrer" className="framework-poster mt-5 block overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)] shadow-sm transition hover:shadow-lg">
+          <img src={framework} alt={language==="zh"?"AEO 与 GEO 框架":"AEO and GEO framework"} width={2560} height={1440} className="block h-auto w-full" data-no-translate="true"/>
+        </a>
+      </section>
 
       {error&&<div className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">{error}</div>}
       {loading?<div className="mt-8 flex min-h-40 items-center justify-center rounded-3xl border border-[var(--line)] bg-[var(--card)] text-sm text-[var(--muted-foreground)]">Loading workspaces…</div>:
       projects.length===0?<div className="mt-8 rounded-3xl border border-dashed border-[var(--line)] bg-[var(--card)] p-12 text-center"><FolderKanban className="mx-auto text-[var(--primary)]" size={38}/><h3 className="mt-4 text-xl font-semibold">No projects available</h3><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--muted-foreground)]">{role==="superadmin"?"Create the first company project to begin tracking AI visibility.":"No projects have been assigned to your account yet. Ask a project administrator to grant you access."}</p>{canCreate&&<button onClick={()=>router.push("/project-setup")} className="platform-btn platform-btn-primary mt-5"><Plus size={16}/> Create project</button>}</div>:
       <>
-        <section className="mt-8">
+        <section className="home-projects mt-8">
           <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-4">
             <div><h2 className="text-3xl font-semibold tracking-tight">Projects</h2><p className="mt-1 text-sm text-[var(--muted-foreground)]">Select a project to open its AI visibility workspace.</p></div>
             <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto sm:flex-nowrap">
-            <div className="relative w-full min-w-0 sm:w-72 lg:w-80">
+            <div className="home-search relative w-full min-w-0 sm:w-72">
               <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]"/>
               <input type="search" value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==="Escape")setQuery("")}} placeholder="Search projects" aria-label="Search projects" className="platform-input home-search-input w-full [&::-webkit-search-cancel-button]:hidden"/>
               {query&&<button type="button" onClick={()=>setQuery("")} aria-label="Clear search" className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[var(--muted-foreground)] transition hover:bg-[var(--accent)] hover:text-[var(--foreground)]"><X size={15}/></button>}
             </div>
-              {canCreate&&<button onClick={()=>router.push("/project-setup")} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-3 text-sm font-semibold text-[var(--primary-foreground)] transition hover:opacity-90"><Plus size={17}/> New project</button>}
+              {canCreate&&<button onClick={()=>router.push("/project-setup")} className="home-new-btn inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-3 text-sm font-semibold text-[var(--primary-foreground)] transition hover:opacity-90"><Plus size={17}/> New project</button>}
             </div>
           </div>
           {query.trim()&&<p className="mt-3 text-sm text-[var(--muted-foreground)]" aria-live="polite">{visibleProjects.length} of {projects.length} {projects.length===1?"project":"projects"}</p>}
           {visibleProjects.length===0&&<div className="mt-5 rounded-3xl border border-dashed border-[var(--line)] bg-[var(--card)] p-10 text-center"><Search className="mx-auto text-[var(--muted-foreground)]" size={30}/><h3 className="mt-3 text-lg font-semibold">No matching projects</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Nothing matches “{query.trim()}”. Try a different name.</p><button type="button" onClick={()=>setQuery("")} className="platform-btn mt-4">Clear search</button></div>}
           <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {visibleProjects.map(project=><article key={project.id} className="platform-card group flex cursor-pointer flex-col p-6 transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)]" role="link" tabIndex={0} aria-label={"Open " + project.company_name + " project"} onClick={() => router.push("/project/" + project.id)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); router.push("/project/" + project.id); } }}>
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-white/70 bg-white font-black text-lg text-[var(--primary)] shadow-sm">{project.company_logo_url?<img src={project.company_logo_url} alt="" className="h-full w-full bg-white object-contain p-1.5"/>:"AI"}</div>
-                <ArrowRight className="text-[#c3ccc6] transition group-hover:translate-x-1 group-hover:text-[var(--primary)]" size={19}/>
+            {visibleProjects.map(project=><article key={project.id} className="platform-card project-card group flex cursor-pointer flex-col focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)]" role="link" tabIndex={0} aria-label={"Open " + project.company_name + " project"} onClick={() => router.push("/project/" + project.id)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); router.push("/project/" + project.id); } }}>
+              <div className="project-card-head">
+                <div className="project-card-logo">{project.company_logo_url?<img src={project.company_logo_url} alt="" className="h-full w-full bg-white object-contain p-1.5"/>:"AI"}</div>
+                <h3 className="project-card-name">{project.company_name}</h3>
+                <span className="project-card-go" aria-hidden="true"><ArrowRight size={16}/></span>
               </div>
-              <h3 className="mt-6 text-lg font-semibold">{project.company_name}</h3>
-              <p className="mt-2 flex-1 text-sm leading-6 text-[var(--muted-foreground)]">{project.company_description||"Company workspace for AI visibility monitoring, citations, competitors and prompt tracking."}</p>
-              <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-[var(--line)] pt-4">
-                <div><dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--muted-foreground)]">Last Tracked</dt><dd className="mt-1 text-sm font-semibold">{latest[project.id]?.date??"Not yet"}</dd></div>
-                <div><dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--muted-foreground)]">Overall Score</dt><dd className="mt-1 text-sm font-semibold">{latest[project.id]?.score!=null?latest[project.id].score!.toFixed(1)+"%":"N/A"}</dd></div>
-                <div><dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--muted-foreground)]">Overall Rank</dt><dd className="mt-1 text-sm font-semibold">{latest[project.id]?.rank.text??"N/A"}</dd></div>
+              <dl className="project-card-stats">
+                <div className="project-stat"><dt>Last Tracked</dt><dd>{latest[project.id]?.date??"Not yet"}</dd></div>
+                <div className="project-stat project-stat-score"><dt>Overall Score</dt><dd>{latest[project.id]?.score!=null?latest[project.id].score!.toFixed(1)+"%":"N/A"}</dd></div>
+                <div className="project-stat"><dt>Overall Rank</dt><dd>{latest[project.id]?.rank.text??"N/A"}</dd></div>
               </dl>
-              <div className="mt-5 flex items-center justify-between gap-3">
-                <span className="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-[var(--primary)]">{latest[project.id]?"Tracked":"Active"}</span>
-                <span className="text-xs font-medium text-[var(--muted-foreground)]">Open workspace <ArrowRight size={14} className="ml-1 inline transition group-hover:translate-x-1"/></span>
+              <div className="project-card-foot">
+                <span className={"project-badge"+(latest[project.id]?" is-tracked":"")}><span aria-hidden="true"/>{latest[project.id]?"Tracked":"Active"}</span>
+                <span className="project-card-open">Open workspace <ArrowRight size={14} aria-hidden="true"/></span>
               </div>
             </article>)}
           </div>
