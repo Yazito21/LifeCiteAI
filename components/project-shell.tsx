@@ -129,10 +129,10 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
             <div className="flex min-w-0 items-center gap-3">
               <div className="inline-flex h-10 min-w-10 max-w-[55%] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/20 bg-white !bg-white shadow-sm sm:h-14 sm:min-w-14 sm:max-w-[240px]">
                 {project.company_logo_url
-                  ? <img src={project.company_logo_url} alt="" className="h-full w-auto max-w-full object-contain p-1.5" />
+                  ? <img src={project.company_logo_url} alt={project.company_name} className="h-full w-auto max-w-full object-contain p-1.5" />
                   : <span className="font-black text-[var(--lw-castleton-green)]">AI</span>}
               </div>
-              <div className="min-w-0">
+              <div className="hidden min-w-0 sm:block">
                 <h1 className="text-sm font-semibold leading-tight tracking-tight line-clamp-2 sm:truncate sm:text-lg">{project.company_name}</h1>
                 <div className="mt-0.5 flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-white/50 sm:text-[10px]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[var(--lw-saffaron)]" />
