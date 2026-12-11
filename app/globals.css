@@ -1237,3 +1237,14 @@ a.shell-pill-glow:hover { background:rgba(255,179,71,.32); border-color:rgba(255
 .project-card:hover .project-card-open { color:var(--primary); }
 .project-card:hover .project-card-open svg { transform:translateX(3px); }
 .project-card-open svg { transition:transform .18s ease; }
+
+/* Home: Log out matches the header buttons (shape, height, width). New project is half a project card wide; on desktop the search bar is twice that, i.e. one card wide. */
+.home-logout { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; box-sizing:border-box; width:var(--shell-control-w); height:var(--shell-control-h); padding:0 .75rem; border:1px solid var(--border); border-radius:9999px; background:var(--card); color:var(--foreground); font-size:11px; font-weight:600; white-space:nowrap; transition:.15s ease; }
+.home-logout:hover { background:var(--accent); }
+@media (max-width:639px) { .home-logout { width:100%; } }
+.home-projects { container-type:inline-size; }
+@media (min-width:640px) { .home-new-btn { box-sizing:border-box; width:max(8.5rem, calc((100cqw - 1.25rem) / 4)); } }
+@media (min-width:1024px) {
+  .home-new-btn { width:max(8.5rem, calc((100cqw - 2.5rem) / 6)); }
+  .home-search { width:max(17rem, calc((100cqw - 2.5rem) / 3)); }
+}
