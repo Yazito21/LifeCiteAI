@@ -140,7 +140,7 @@ export function draftIssues(f: AuditFacts, lang: Lang): Draft[] {
 
   // Content
   const repeated = f.repeated[0];
-  if (repeated) add({ id: "repeated_copy", severity: "medium", category: "content", phase: 3, effort: "project", params: { sentence: repeated.sentence, pages: repeated.pages } });
+  if (repeated) add({ id: "repeated_copy", severity: "low", category: "content", phase: 3, effort: "project", params: { sentence: repeated.sentence, pages: repeated.pages } });
   const scored = f.citability.filter((p) => p.passages > 0);
   if (scored.length) {
     const average = Math.round(scored.reduce((sum, p) => sum + p.score, 0) / scored.length);
