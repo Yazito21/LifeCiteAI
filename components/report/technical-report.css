@@ -101,3 +101,57 @@
 .tr-compare h5 { margin: 0 0 0.25rem; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #4b6f5a; }
 .tr-compare h5 small { text-transform: none; letter-spacing: 0; font-weight: 600; color: #617064; margin-left: 0.4rem; }
 .tr-code { margin: 0.4rem 0; padding: 0.6rem 0.75rem; border-radius: 8px; background: #17251c; color: #e9efe6; font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: 10.5px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ---------- geo-skill style layout ---------- */
+.tr-cover h1 { font-size: 34px; overflow-wrap: anywhere; }
+.tr-cover-headline { margin: 0.5rem 0 0 !important; max-width: 24rem; font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, 0.85); }
+.tr-cover-meta { gap: 0.35rem; }
+.tr-cover-meta p { display: flex; gap: 0.6rem; }
+.tr-cover-meta span { flex: none; min-width: 6.5rem; }
+.tr-subnum { margin-right: 0.55rem; color: #8a9a8e; font-weight: 700; }
+.tr-toc ol { gap: 0.15rem; }
+.tr-toc .tr-toc-main { font-weight: 800; background: #f5f1e6; }
+.tr-toc ul { list-style: none; margin: 0.1rem 0 0.35rem; padding: 0 0 0 1.6rem; display: grid; gap: 0.05rem; }
+.tr-toc ul a { background: none; padding: 0.1rem 0.6rem; font-size: 12px; color: #3e4c43; }
+.tr-toc ul a span { color: #8a9a8e; font-weight: 600; }
+
+.tr-sumcard { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1.1rem; align-items: center; padding: 1rem 1.1rem; margin: 0.4rem 0 1rem; border-radius: 12px; background: #f9f7f2; border: 1px solid #ece6d6; break-inside: avoid; }
+.tr-scorecard { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0.9rem 0.5rem; border-radius: 12px; background: #133020; color: #fff; text-align: center; }
+.tr-scorecard b { font-size: 46px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tr-scorecard span { font-size: 11px; color: rgba(255, 255, 255, 0.65); }
+.tr-scorecard em { margin-top: 0.4rem; font-style: normal; font-size: 11px; font-weight: 800; padding: 2px 10px; border-radius: 999px; background: #ffc370; color: #133020; }
+.tr-scorecard.is-good em { background: #5dd39e; } .tr-scorecard.is-poor em { background: #ff8f84; }
+.tr-minibars { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.tr-minibars li { display: grid; grid-template-columns: 11rem 1fr 2rem; gap: 0.6rem; align-items: center; font-size: 12px; }
+.tr-minibars b { text-align: right; font-variant-numeric: tabular-nums; }
+.tr-secure { margin: 0.8rem 0; padding: 0.7rem 0.9rem; border-radius: 10px; border: 1px solid #efc9a1; border-left: 5px solid #c4473b; background: #fff6ec; font-size: 12.5px; break-inside: avoid; }
+.tr-secure b { color: #a13f35; }
+
+.tr-issue { border-left-width: 5px; padding: 0.8rem 1rem; background: #fffdf9; }
+.tr-issue-head { align-items: center; flex-wrap: wrap; }
+.tr-issue-head h4 { flex: 1 1 100%; order: 5; margin-top: 0.15rem; }
+.tr-sev { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; border-radius: 4px; padding: 1px 7px; color: #fff; background: #999; }
+.tr-sev.is-critical { background: #c4473b; } .tr-sev.is-high { background: #e08a2e; } .tr-sev.is-medium { background: #b89420; } .tr-sev.is-low { background: #5f9a7a; }
+.tr-issue-body { margin: 0.35rem 0 0.5rem; }
+.tr-fixbox { padding: 0.5rem 0.75rem; border-radius: 8px; background: #f2f7ef; border: 1px solid #dbe8d4; font-size: 12.5px; }
+.tr-fixbox b { color: #046241; margin-right: 0.3rem; }
+.tr-owner { color: #046241; font-weight: 700; margin-right: 0.3rem; }
+.tr-issue-meta { margin: 0.4rem 0 0; font-size: 11px; color: #617064; }
+.tr-quotes { margin: 0 0 0.5rem; }
+
+.tr-pill { display: inline-block; font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+.tr-pill.is-present { background: #fbe4df; color: #a13f35; }
+.tr-pill.is-fixed { background: #dff3e7; color: #046241; }
+.tr-subtitle { margin: 1rem 0 0.3rem; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #4b6f5a; break-after: avoid; }
+.tr-excerpt { color: #3e4c43; font-style: italic; }
+.tr-topics { list-style: none; margin: 0.4rem 0 0.8rem; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem 1rem; }
+.tr-topics li { display: flex; align-items: baseline; gap: 0.45rem; font-size: 12px; break-inside: avoid; }
+.tr-topics li span { font-weight: 800; }
+.tr-topics li.is-covered span { color: #046241; } .tr-topics li.is-missing span { color: #c4473b; }
+.tr-topics small { margin-left: auto; color: #8a9a8e; }
+.tr-inline { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; }
+@media (max-width: 640px) {
+  .tr-sumcard { grid-template-columns: 1fr; }
+  .tr-minibars li { grid-template-columns: 8rem 1fr 2rem; }
+  .tr-topics { grid-template-columns: 1fr; }
+}

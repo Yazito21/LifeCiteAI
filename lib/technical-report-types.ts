@@ -16,6 +16,7 @@ export type TechIssue = {
   fix: string;
   impact: string;
   pages: string[];
+  owner?: "developer" | "marketing" | "content" | "operations";
 };
 
 export type TechReport = {
@@ -52,6 +53,19 @@ export type TechReport = {
   manualCheckLinks: { platform: string; url: string }[];
   pages: { url: string; status: number; title: string | null; wordCount: number; flags: string[] }[];
   notices: string[];
+  /** Added with the geo-style layout; older reports do not have these. */
+  profile?: { businessType: string; businessLabel: string; platform: string | null };
+  topics?: { key: string; label: string; covered: boolean }[];
+  schemaChecks?: { type: string; present: boolean; impact: Severity; note: string }[];
+  passages?: { best: PassageRow[]; weakest: PassageRow[] };
+  progress?: TechProgress | null;
+};
+
+export type PassageRow = { url: string; heading: string | null; excerpt: string; score: number; strongest: string; weakest: string };
+export type TechProgress = {
+  previousDate: string; previousScore: number | null; daysSince: number; fixed: number; remaining: number;
+  rows: { id: string; title: string; severity: Severity; status: "fixed" | "present" }[];
+  newIssues: { id: string; title: string; severity: Severity }[];
 };
 
 export type TechReportRow = {

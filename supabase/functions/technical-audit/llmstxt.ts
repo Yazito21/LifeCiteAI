@@ -23,6 +23,19 @@ function groupOf(url: string): Group {
   return "other";
 }
 
+/** Pages an AI guide should not point to: sign-in, carts and legal boilerplate. */
+const UTILITY = /\/(?:login|log-in|signin|sign-in|signup|sign-up|register|member|account|cart|checkout|basket|thank-?you|privacy|privacy-policy|terms|terms-and-conditions|terms-of-service|cookie|cookies|search)(?:\/|$)/i;
+
+/** "our-story" -> "Our story", for pages whose own title is shared with other pages. */
+function nameFromPath(url: string): string {
+  try {
+    const last = decodeURIComponent(new URL(url).pathname.replace(/\/+$/, "").split("/").filter(Boolean).slice(-2).join(" ")).replace(/[-_]+/g, " ").trim();
+    return last ? last.charAt(0).toUpperCase() + last.slice(1) : url;
+  } catch {
+    return url;
+  }
+}
+
 function cleanTitle(title: string | null, company: string, url: string): string {
   let out = (title ?? "").trim();
   const suffix = out.match(NAME_SUFFIX)?.[0];
@@ -39,16 +52,30 @@ export function draftLlmsTxt(company: string, pages: FetchedHtml[], current: Llm
   const homeCheck = checkPage(home);
   const summary = homeCheck.metaDescription ? trimTo(homeCheck.metaDescription.replace(/\s+/g, " "), 240) : cleanTitle(homeCheck.title, company, home.url);
 
+  const checks = new Map(pages.map((page) => [page.url, checkPage(page)]));
+  const sharedTitles = new Map<string, number>();
+  const sharedMetas = new Map<string, number>();
+  for (const c of checks.values()) {
+    if (c.title) sharedTitles.set(c.title, (sharedTitles.get(c.title) ?? 0) + 1);
+    if (c.metaDescription) sharedMetas.set(c.metaDescription, (sharedMetas.get(c.metaDescription) ?? 0) + 1);
+  }
+
   const groups = new Map<Group, string[]>();
   const seen = new Set<string>();
   let count = 0;
   for (const page of pages.slice(1)) {
-    if (count >= MAX_LINKS || page.status !== 200 || seen.has(page.url)) continue;
-    seen.add(page.url);
-    const check = checkPage(page);
-    const description = check.metaDescription ? ": " + trimTo(check.metaDescription.replace(/\s+/g, " "), 160) : "";
+    let key = page.url;
+    try { key = new URL(page.url).hostname.replace(/^www\./, "") + new URL(page.url).pathname.replace(/\/+$/, ""); } catch { /* keep url */ }
+    if (count >= MAX_LINKS || page.status !== 200 || seen.has(key) || UTILITY.test(page.url)) continue;
+    seen.add(key);
+    const check = checks.get(page.url)!;
+    // A title or description that every page shares says nothing about this page, so it is replaced or left out.
+    const titleShared = !!check.title && (sharedTitles.get(check.title) ?? 0) > 1;
+    const metaShared = !!check.metaDescription && (sharedMetas.get(check.metaDescription) ?? 0) > 1;
+    const name = titleShared || !check.title ? nameFromPath(page.url) : cleanTitle(check.title, company, page.url);
+    const description = check.metaDescription && !metaShared ? ": " + trimTo(check.metaDescription.replace(/\s+/g, " "), 160) : "";
     const list = groups.get(groupOf(page.url)) ?? [];
-    list.push(`- [${cleanTitle(check.title, company, page.url)}](${page.url})${description}`);
+    list.push(`- [${name.replace(/[\[\]]/g, "")}](${page.url})${description}`);
     groups.set(groupOf(page.url), list);
     count++;
   }

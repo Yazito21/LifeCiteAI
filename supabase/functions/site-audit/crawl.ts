@@ -34,15 +34,17 @@ export function pickKeyPages(homepageUrl: string, candidates: string[], max = 10
   const home = new URL(homepageUrl);
   const host = home.hostname.replace(/^www\./, "");
   const homeKey = home.origin + "/";
-  const seen = new Set<string>();
+  const seen = new Set<string>([host]); // the homepage on either host
   const pool: string[] = [];
   for (const candidate of candidates) {
     const url = normalise(candidate);
     if (!url) continue;
     const parsed = new URL(url);
     if (parsed.hostname.replace(/^www\./, "") !== host || parsed.search || ASSET.test(parsed.pathname)) continue;
-    if (parsed.origin + parsed.pathname === homeKey || seen.has(url)) continue;
-    seen.add(url);
+    // The same page on the www and bare host (or with a trailing slash) is one page.
+    const key = parsed.hostname.replace(/^www\./, "") + parsed.pathname.replace(/\/+$/, "");
+    if (parsed.origin + parsed.pathname === homeKey || seen.has(key)) continue;
+    seen.add(key);
     pool.push(url);
   }
   const picked: string[] = [];

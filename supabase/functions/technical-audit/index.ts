@@ -15,11 +15,14 @@ import type { EeatResult } from "../site-audit/types.ts";
 import {
   duplicateValues, extraPageFacts, findExposedSecrets, type ImageWeight, imageWeights, pageFlags, repeatedSentences, securityHeaders, siteSignals,
 } from "./checks.ts";
+import { capEeat, contentFacts, schemaChecklist } from "./content-checks.ts";
 import { type FixesContext, type FixesDeps, runFixes } from "./fixes.ts";
 import { buildIssues, countBySeverity } from "./issues.ts";
 import { allowedNumbers, eeatMessages, fallbackSummary, parseSummary, summaryMessages, type Summary } from "./narrative.ts";
 import { actionPlan, quickWins } from "./plan.ts";
+import { buildProgress, passageTables, type PreviousReport } from "./report-extras.ts";
 import { GEO_WEIGHTS, scoreWebsite } from "./scoring.ts";
+import { BUSINESS_TEXT, SCHEMA_NOTE, TOPIC_TEXT } from "./templates.ts";
 import { type AuditFacts, type Lang, LANGS } from "./types.ts";
 
 export type AuditContext = { reportId: string; companyName: string; website: string | null; language: Lang };
@@ -30,6 +33,8 @@ export type AuditDeps = {
   save: (patch: Record<string, unknown>) => Promise<void>;
   logUsage: (action: "audit_eeat" | "audit_narrative", result: OpenRouterResult) => Promise<void>;
   now: () => number;
+  /** The latest finished report for the same project, for the progress table. */
+  previous?: () => Promise<PreviousReport | null>;
 };
 
 export type HandlerDeps = {
@@ -132,13 +137,14 @@ export async function runAudit(ctx: AuditContext, deps: AuditDeps): Promise<void
     const company = { wikipedia, wikidata, social: findSocialProfiles(homepage?.html ?? "", schema.sameAs) };
 
     await deps.save({ step: "scoring_content" });
+    const content = contentFacts(htmlPages.map((page) => ({ url: page.url, html: page.html, headers: page.headers })), ctx.companyName, schema.types);
     let eeat: EeatResult | null = null;
     let aiFailure: string | null = null;
     const pageTexts = htmlPages.slice(0, 8).map((page) => ({ url: page.url, text: htmlToText(page.html, 8000) ?? "" })).filter((p) => p.text);
     if (pageTexts.length) {
       try {
         const result = await askJson(deps, remaining, "audit_eeat", eeatMessages(ctx.companyName, pageTexts, lang), 700, parseEeat);
-        eeat = result.value;
+        eeat = capEeat(result.value, content);
         aiCost += result.cost;
       } catch (error) {
         if (error instanceof Error && error.message === "AI_TIME_BUDGET") notices.push(SKIPPED.eeat[lang]);
@@ -156,17 +162,22 @@ export async function runAudit(ctx: AuditContext, deps: AuditDeps): Promise<void
       repeated: repeatedSentences(htmlPages),
       secrets: findExposedSecrets(htmlPages),
       heavyImages,
+      content,
     };
     const issues = buildIssues(facts, lang);
     const scored = scoreWebsite(facts, lang);
     const counts = countBySeverity(issues);
     const ratingText = scored.scores.geo === null ? "" : rating(scored.scores.geo);
+    const previous = await (deps.previous?.() ?? Promise.resolve(null)).catch(() => null);
+    const progress = crawl.reachable ? buildProgress(previous, issues, deps.now()) : null;
 
     await deps.save({ step: "writing" });
     const input = {
       company: ctx.companyName,
       facts: {
         website: crawl.reachable ? { address: crawl.origin, pagesAudited: pages.length } : { notAudited: crawl.error },
+        businessType: BUSINESS_TEXT[content.businessType][lang], platform: content.platform,
+        ...(progress ? { progress: { daysSincePreviousAudit: progress.daysSince, previousScore: progress.previousScore, findingsFixed: progress.fixed, findingsStillPresent: progress.remaining, newFindings: progress.newIssues.length } } : {}),
         scores: scored.scores, rating: ratingText, issueCounts: counts,
         topIssues: issues.slice(0, 8).map((i) => ({ severity: i.severity, title: i.title, evidence: i.evidence })),
         technicalAreas: scored.areas.map((a) => ({ area: a.key, score: a.score })),
@@ -225,6 +236,11 @@ export async function runAudit(ctx: AuditContext, deps: AuditDeps): Promise<void
       sitemapUrlCount: crawl.sitemapUrls.length,
       companyAuthority: company,
       manualCheckLinks: manualCheckLinks(ctx.companyName),
+      profile: { businessType: content.businessType, businessLabel: BUSINESS_TEXT[content.businessType][lang], platform: content.platform },
+      topics: content.topics.map((t) => ({ key: t.key, label: TOPIC_TEXT[t.key]?.[lang] ?? t.key, covered: t.covered })),
+      schemaChecks: schemaChecklist(content.businessType, schema.types, schema.sameAs.length).map((c) => ({ ...c, note: SCHEMA_NOTE[c.type]?.[lang] ?? "" })),
+      passages: passageTables(citability),
+      progress,
       pages: htmlPages.map((page, i) => ({
         url: page.url, status: page.status, title: pages[i].title, wordCount: pages[i].wordCount,
         flags: pageFlags(pages[i], extras[i], duplicateTitleUrls.has(page.url)).flags,
@@ -406,6 +422,15 @@ function liveDeps(): HandlerDeps {
           if (error) console.error("AI_USAGE_LOG_FAILED", error.message);
         },
         now: () => Date.now(),
+        previous: async () => {
+          if (!who?.projectId) return null;
+          const { data } = await admin.from("technical_audit_reports").select("report, completed_at, geo_score")
+            .eq("project_id", who.projectId).eq("status", "completed").neq("id", ctx.reportId)
+            .order("completed_at", { ascending: false }).limit(1).maybeSingle();
+          const report = data?.report as { generatedAt?: string; reachable?: boolean; issues?: { id: string; title: string; severity: "critical" | "high" | "medium" | "low" }[] } | null;
+          if (!data || !report?.reachable || !report.issues?.length) return null;
+          return { generatedAt: report.generatedAt ?? data.completed_at, geo: data.geo_score, issues: report.issues.map(({ id, title, severity }) => ({ id, title, severity })) };
+        },
       });
       if (typeof EdgeRuntime !== "undefined") EdgeRuntime.waitUntil(job);
     },

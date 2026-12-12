@@ -19,6 +19,9 @@ const COUNT_ZH = /(\d{1,6})\s*\+?\s*(?:位|名|家|间|个)?\s*(医生|专家|�
 const HOURS_EN = /\b(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\b[^.|\n]{0,45}?\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm)?\s*(?:-|–|—|to)\s*\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm)?/gi;
 const HOURS_ZH = /(?:周[一二三四五六日天]|星期[一二三四五六日天])[^。\n]{0,30}?\d{1,2}[:：]\d{2}\s*(?:-|–|—|至|到)\s*\d{1,2}[:：]\d{2}/g;
 
+/** Pages for a single outlet or clinic (/stores/x, /locations/x) legitimately differ from each other. */
+const LOCATION_PAGE = /\/(?:locations?|stores?|outlets?|branch(?:es)?|clinics?)\/[^/]+/i;
+
 const MAX_EVIDENCE = 4;
 const MAX_CANDIDATES = 10;
 
@@ -66,8 +69,26 @@ export function extractCandidates(pages: Page[]): Candidate[] {
         addValue(counts, m[2].toLowerCase(), m[1].replace(/,/g, ""), { url: page.url, text: around(text, m.index ?? 0, m[0].length) });
       }
     }
-    for (const re of [HOURS_EN, HOURS_ZH]) {
-      for (const m of text.matchAll(new RegExp(re.source, re.flags))) addValue(hours, "hours", m[0].toLowerCase().replace(/\s+/g, " ").trim(), { url: page.url, text: around(text, m.index ?? 0, m[0].length, 25) });
+    // Opening hours: compare the same day label across pages. A page that lists different hours for one day carries several
+    // locations (outlets, clinics), so its hours are not comparable and are skipped.
+    if (!LOCATION_PAGE.test(new URL(page.url).pathname)) {
+      const found = new Map<string, Map<string, Evidence>>();
+      for (const re of [HOURS_EN, HOURS_ZH]) {
+        for (const m of text.matchAll(new RegExp(re.source, re.flags))) {
+          const split = m[0].search(/\d/);
+          const day = m[0].slice(0, split).toLowerCase().replace(/[^a-z\u4e00-\u9fff]+/g, " ").trim();
+          const time = m[0].slice(split).toLowerCase().replace(/\s+/g, " ").trim();
+          if (!day) continue;
+          const times = found.get(day) ?? new Map<string, Evidence>();
+          if (!times.has(time)) times.set(time, { url: page.url, text: around(text, m.index ?? 0, m[0].length, 25) });
+          found.set(day, times);
+        }
+      }
+      for (const [day, times] of found) {
+        if (times.size > 1) continue;
+        const [[time, evidence]] = [...times];
+        addValue(hours, day, time, evidence);
+      }
     }
     for (const phone of schemaPhones(page.html)) if (!schemaSet.has(tail(phone))) schemaSet.set(tail(phone), { url: page.url, text: `telephone: ${phone}` });
     for (const phone of visiblePhones(page.html, text)) {
