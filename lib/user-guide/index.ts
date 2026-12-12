@@ -1,5 +1,6 @@
 import type { GuidePage } from "./types";
 import { overview } from "./pages/overview";
+import { aiVisibility } from "./pages/ai-visibility";
 import { gettingStarted } from "./pages/getting-started";
 import { dataCollection } from "./pages/data-collection";
 import { dataProcessing } from "./pages/data-processing";
@@ -13,7 +14,7 @@ import { glossary } from "./pages/glossary";
 
 /** Reading order. The sidebar and the previous/next links follow this list. */
 export const guidePages: GuidePage[] = [
-  overview, gettingStarted, dataCollection, dataProcessing, dataAnalysis,
+  overview, aiVisibility, gettingStarted, dataCollection, dataProcessing, dataAnalysis,
   workspaceTour, reportsAndAudits, interpretingResults, limitations, faq, glossary,
 ];
 

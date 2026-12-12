@@ -69,6 +69,7 @@ export const overview: GuidePage = {
       [{ en: "Anyone meeting a term for the first time", zh: "初次遇到某个术语的任何人" }, { en: "The [Glossary](/user-guide/glossary)", zh: "[术语表](/user-guide/glossary)" }],
     ] },
     { t: "cards", items: [
+      { title: { en: "AI Visibility, AEO and GEO", zh: "AI 可见度、AEO 与 GEO" }, text: { en: "Why answer engines matter, what AEO and GEO are, and the framework behind the work.", zh: "回答引擎为何重要、AEO 与 GEO 是什么，以及工作背后的框架。" }, href: "/user-guide/ai-visibility" },
       { title: { en: "Getting Started", zh: "快速入门" }, text: { en: "Roles, the Home page, creating a project and a map of the workspace.", zh: "角色、首页、创建项目，以及工作区导览。" }, href: "/user-guide/getting-started" },
       { title: { en: "Data Collection", zh: "数据收集" }, text: { en: "How prompts become stored AI answers.", zh: "提示词如何变成被保存的 AI 回答。" }, href: "/user-guide/data-collection" },
       { title: { en: "Data Processing", zh: "数据处理" }, text: { en: "How mentions and citations are extracted.", zh: "如何提取提及与引用。" }, href: "/user-guide/data-processing" },

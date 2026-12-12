@@ -1057,6 +1057,7 @@ html.dark .lc-logo-tile {
 .guide-figure { margin: 1.6rem 0 0; padding: 1.1rem 1.3rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); }
 .guide-figure-body { overflow-x: auto; }
 .guide-figure-body > svg { display: block; width: 100%; max-width: 1100px; min-width: 720px; height: auto; margin: 0 auto; }
+.guide-figure-body > img { display: block; width: 100%; max-width: 1100px; min-width: 720px; height: auto; margin: 0 auto; border-radius: .7rem; }
 .guide-figure figcaption { margin-top: .9rem; padding-top: .7rem; border-top: 1px dashed var(--line); font-size: .88rem; line-height: 1.65; color: var(--muted-foreground); }
 .guide-figure figcaption strong { color: var(--foreground); }
 .guide-figure svg text { fill: var(--foreground); font-size: 14px; font-family: inherit; }
