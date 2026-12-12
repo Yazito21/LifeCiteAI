@@ -51,7 +51,7 @@ export async function POST(req: Request) {
     const origin = new URL(req.url).origin;
     const t = TECH_LABELS[report.language];
     const html = await buildHtml(report, project.data?.company_logo_url ?? null, origin);
-    const pdf = await renderPdf(html, `${report.company} · ${t.coverTitle} · ${techDate(report.generatedAt, report.language)}`);
+    const pdf = await renderPdf(html, `${report.company} · GEO Technical Audit Report · ${report.generatedAt.slice(0, 10)}`);
     const upload = await supabase.storage.from(BUCKET).upload(objectPath, pdf, { contentType: "application/pdf", upsert: false });
     // A second request may have stored the same file a moment earlier; that is fine.
     if (upload.error && !/exists|duplicate/i.test(upload.error.message)) throw new Error(upload.error.message);

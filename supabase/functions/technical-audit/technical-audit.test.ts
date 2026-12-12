@@ -82,3 +82,13 @@ Deno.test("an unreachable website still produces a report", async () => {
   assertEquals((last.report as any).issues[0].id, "site_unreachable");
   assertEquals((last.report as any).scores.geo, null);
 });
+
+Deno.test("repeated sentences ignore Title Case menus and footers but keep real repeated copy", async () => {
+  const { repeatedSentences } = await import("./checks.ts");
+  const nav = "<footer>Connect With Us Services Skin Mind Longevity All Services Explore Knowledge Centre In The News About Us Doctors Location.</footer>";
+  const copy = "<p>Lorem ipsum dolor sit amet, we will update this text with the real details of our treatment soon.</p>";
+  const pages = ["a", "b", "c"].map((u) => ({ url: `/${u}`, html: `<main>${nav}${copy}</main>` }));
+  const found = repeatedSentences(pages);
+  assertEquals(found.length, 1);
+  assertEquals(found[0].sentence.startsWith("Lorem ipsum"), true);
+});

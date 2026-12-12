@@ -8,11 +8,18 @@ export type SchemaResult = {
   contentTypes: string[];
 };
 
-const ORGANIZATION_TYPES = new Set(["Organization", "LocalBusiness", "Corporation", "ProfessionalService", "NGO", "EducationalOrganization"]);
+// schema.org subtypes of Organization / LocalBusiness that do not end in "Business" or "Organization".
+const ORGANIZATION_TYPES = new Set([
+  "Organization", "LocalBusiness", "Corporation", "ProfessionalService", "NGO", "EducationalOrganization",
+  "MedicalClinic", "Dentist", "Physician", "Hospital", "Pharmacy", "Optician", "DiagnosticLab", "VeterinaryCare",
+  "BeautySalon", "DaySpa", "HairSalon", "NailSalon", "HealthClub", "Store", "Restaurant", "CafeOrCoffeeShop", "Hotel",
+  "LegalService", "Attorney", "Notary", "AccountingService", "RealEstateAgent", "TravelAgency", "School", "CollegeOrUniversity",
+  "SportsClub", "GolfCourse", "Library", "Museum", "AutoRepair", "Bakery", "BarOrPub", "FastFoodRestaurant",
+]);
 const CONTENT_TYPES = ["Article", "BlogPosting", "Product", "Service", "FAQPage", "HowTo", "BreadcrumbList", "Review"];
 
 function isOrganization(type: string): boolean {
-  return ORGANIZATION_TYPES.has(type) || type.endsWith("Business") || type.endsWith("Organization");
+  return ORGANIZATION_TYPES.has(type) || type.endsWith("Business") || type.endsWith("Organization") || type.endsWith("Clinic") || type.endsWith("Store");
 }
 
 function collectNodes(value: unknown, out: Record<string, unknown>[]) {

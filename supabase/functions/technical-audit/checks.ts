@@ -140,8 +140,11 @@ function sentencesOf(text: string): string[] {
     // Only whole sentences: they end with punctuation. Long unpunctuated runs are menus and navigation, not copy.
     if (!/[.!?。！？]$/.test(s)) return false;
     if (CJK.test(s)) return s.length >= 16 && s.length <= 140;
-    const words = s.split(" ").length;
-    return words >= SENTENCE_MIN_WORDS && words <= 45;
+    const parts = s.split(" ");
+    if (parts.length < SENTENCE_MIN_WORDS || parts.length > 45) return false;
+    // Menus and footers read like Title Case word lists; real copy is mostly lower case.
+    const capitalised = parts.filter((w) => /^[A-Z]/.test(w)).length;
+    return capitalised / parts.length <= 0.5;
   });
 }
 
