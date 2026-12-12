@@ -43,8 +43,8 @@ export const dataCollection: GuidePage = {
       zh: "平台通过各服务商的编程接口（API），使用贵机构在**设置**中提供的 API 密钥向每个引擎提问。密钥保存在服务器上，保存后只会显示最后四位字符。可在设置中为每个引擎选择模型，选择会立即保存并应用于之后的运行。",
     } },
     { t: "p", text: {
-      en: "In every case the engine is instructed to use its **web search** capability. This matters for two reasons: the answer then reflects what is currently on the web rather than only what the model memorised, and the engine returns the list of web pages it relied on, which is the raw material for the citation figures.",
-      zh: "在所有情况下，引擎都会被要求使用其**网络搜索**功能。这有两个原因：回答因此反映的是网络上的最新内容，而不仅是模型记忆的内容；同时引擎会返回其所依据的网页列表，这正是引用数据的原始材料。",
+      en: "Seven of the eight engines are given their **web search** capability and are instructed to use it. This matters for two reasons: the answer then reflects what is currently on the web rather than only what the model memorised, and most of these engines return the list of web pages they relied on, which is the raw material for the citation figures. The exception is DeepSeek, which the platform calls without web search, so it answers from stored knowledge alone. How each engine produces its answer is explained in [Understanding the AI Engines](/user-guide/ai-engines).",
+      zh: "八个引擎中有七个被赋予**网络搜索**功能，并被要求使用它。这有两个原因：回答因此反映的是网络上的最新内容，而不仅是模型记忆的内容；同时其中大多数引擎会返回其所依据的网页列表，这正是引用数据的原始材料。例外是 DeepSeek：平台调用它时不启用网络搜索，因此它仅凭已存储的知识作答。各引擎如何生成回答，参见[了解 AI 引擎](/user-guide/ai-engines)。",
     } },
 
     { t: "h2", id: "location", text: { en: "Tracking Location", zh: "追踪地区" } },

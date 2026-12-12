@@ -35,8 +35,8 @@ export const overview: GuidePage = {
     } },
     { t: "pipeline", steps: [
       { title: { en: "Collect", zh: "收集" }, href: "/user-guide/data-collection", text: {
-        en: "Prompts are sent to an AI answer engine, with web search switched on, for a chosen location. Each complete answer is stored.",
-        zh: "提示词在开启网络搜索的情况下，针对选定地区发送给 AI 回答引擎，每条完整回答都会被保存。" } },
+        en: "Prompts are sent to an AI answer engine, with web search switched on wherever the engine supports it, for a chosen location. Each complete answer is stored.",
+        zh: "提示词在引擎支持的情况下开启网络搜索，并针对选定地区发送给 AI 回答引擎，每条完整回答都会被保存。" } },
       { title: { en: "Process", zh: "处理" }, href: "/user-guide/data-processing", text: {
         en: "Each answer is checked for validity. Company names are matched in the text, and cited web pages are recorded and attributed to companies by website.",
         zh: "检查每条回答是否有效；在文本中匹配公司名称；记录被引用的网页，并按网站归属到相应公司。" } },
@@ -70,6 +70,7 @@ export const overview: GuidePage = {
     ] },
     { t: "cards", items: [
       { title: { en: "AI Visibility, AEO and GEO", zh: "AI 可见度、AEO 与 GEO" }, text: { en: "Why answer engines matter, what AEO and GEO are, and the framework behind the work.", zh: "回答引擎为何重要、AEO 与 GEO 是什么，以及工作背后的框架。" }, href: "/user-guide/ai-visibility" },
+      { title: { en: "Understanding the AI Engines", zh: "了解 AI 引擎" }, text: { en: "How each engine answers: stored knowledge, web search, or both.", zh: "各引擎如何作答：已存储的知识、网络搜索，还是两者兼用。" }, href: "/user-guide/ai-engines" },
       { title: { en: "Getting Started", zh: "快速入门" }, text: { en: "Roles, the Home page, creating a project and a map of the workspace.", zh: "角色、首页、创建项目，以及工作区导览。" }, href: "/user-guide/getting-started" },
       { title: { en: "Data Collection", zh: "数据收集" }, text: { en: "How prompts become stored AI answers.", zh: "提示词如何变成被保存的 AI 回答。" }, href: "/user-guide/data-collection" },
       { title: { en: "Data Processing", zh: "数据处理" }, text: { en: "How mentions and citations are extracted.", zh: "如何提取提及与引用。" }, href: "/user-guide/data-processing" },

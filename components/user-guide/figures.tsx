@@ -709,6 +709,104 @@ function FrameworkImageFigure() {
   );
 }
 
+/* 21. Where the eight engines get their answers ---------------------------------------------- */
+function EngineSpectrumFigure() {
+  const t = useT();
+  const chip = (x: number, y: number, w: number, label: string, solid = false) => (
+    <g key={label}>
+      <rect x={x} y={y} width={w} height={26} rx={13} className={solid ? "acc" : "box"} />
+      <text x={x + w / 2} y={y + 18} className={"c s b" + (solid ? " acc-t" : "")}>{label}</text>
+    </g>
+  );
+  return (
+    <Svg w={960} h={372}>
+      <path d="M40 22 H920" className="arr" />
+      <text x={480} y={14} className="c m s">{t("Increasing reliance on live web search", "对实时网络搜索的依赖逐渐增强")}</text>
+
+      <rect x={10} y={40} width={280} height={320} rx={14} className="soft" />
+      <text x={150} y={72} className="c b" style={{ fontSize: 17 }}>{t("Stored knowledge only", "仅凭已存储的知识")}</text>
+      <text x={150} y={96} className="c m s">{t("No search tool is provided.", "不提供搜索工具。")}</text>
+      <text x={150} y={113} className="c m s">{t("The answer rests on what the model", "回答完全依据模型在训练中")}</text>
+      <text x={150} y={130} className="c m s">{t("learned during training.", "所学到的内容。")}</text>
+      {chip(75, 152, 150, "DeepSeek", true)}
+      <rect x={30} y={290} width={240} height={52} rx={10} className="box" />
+      <text x={150} y={312} className="c s b">{t("Source list recorded?", "是否记录来源列表？")}</text>
+      <text x={150} y={330} className="c m s">{t("No", "否")}</text>
+
+      <rect x={310} y={40} width={400} height={320} rx={14} className="box" />
+      <text x={510} y={72} className="c b" style={{ fontSize: 17 }}>{t("Stored knowledge plus live web search", "已存储的知识加实时网络搜索")}</text>
+      <text x={510} y={96} className="c m s">{t("A search tool is provided and the engine is", "引擎获得搜索工具，并被要求使用它；")}</text>
+      <text x={510} y={113} className="c m s">{t("asked to use it; the engine decides how.", "具体如何搜索由引擎自行决定。")}</text>
+      {chip(340, 138, 110, "ChatGPT")}{chip(460, 138, 110, "Gemini")}{chip(580, 138, 110, "Claude")}
+      {chip(340, 174, 110, t("Doubao", "豆包"))}{chip(460, 174, 110, t("Qwen", "通义千问"))}{chip(580, 174, 110, "Kimi")}
+      <rect x={330} y={290} width={360} height={52} rx={10} className="soft" />
+      <text x={510} y={312} className="c s b">{t("Source list recorded?", "是否记录来源列表？")}</text>
+      <text x={510} y={330} className="c m s">{t("Yes, except Kimi, which returns none", "是，Kimi 除外（不返回来源）")}</text>
+
+      <rect x={730} y={40} width={220} height={320} rx={14} className="soft" />
+      <text x={840} y={72} className="c b" style={{ fontSize: 17 }}>{t("Search-led", "以搜索为主导")}</text>
+      <text x={840} y={96} className="c m s">{t("Search is built into the", "搜索内置于引擎本身，")}</text>
+      <text x={840} y={113} className="c m s">{t("engine; answers are composed", "回答由检索到的")}</text>
+      <text x={840} y={130} className="c m s">{t("from the pages retrieved.", "网页组合而成。")}</text>
+      {chip(775, 152, 130, "Perplexity", true)}
+      <rect x={750} y={290} width={180} height={52} rx={10} className="box" />
+      <text x={840} y={312} className="c s b">{t("Source list recorded?", "是否记录来源列表？")}</text>
+      <text x={840} y={330} className="c m s">{t("Yes", "是")}</text>
+    </Svg>
+  );
+}
+
+/* 22. One request, one answer ---------------------------------------------------------------- */
+function EngineRequestFigure() {
+  const t = useT();
+  return (
+    <Svg w={960} h={330}>
+      <rect x={10} y={20} width={210} height={290} rx={14} className="box" />
+      <text x={115} y={48} className="c b" style={{ fontSize: 16 }}>{t("What the platform sends", "平台发送的内容")}</text>
+      {[
+        [t("Your prompt", "您的提示词"), t("exactly as written", "按原文发送")],
+        [t("Standing instruction", "固定指令"), t("impartial, uses sources", "中立，并使用来源")],
+        [t("Location signal", "地区信息"), t("where supported", "在支持的引擎中")],
+      ].map((row, i) => (
+        <g key={i}>
+          <rect x={26} y={66 + i * 76} width={178} height={62} rx={10} className="soft" />
+          <text x={115} y={92 + i * 76} className="c b s">{row[0]}</text>
+          <text x={115} y={112 + i * 76} className="c m s">{row[1]}</text>
+        </g>
+      ))}
+      <path d="M224 165 H266" className="arr" />
+
+      <rect x={270} y={20} width={420} height={290} rx={14} className="box" />
+      <text x={480} y={48} className="c b" style={{ fontSize: 16 }}>{t("Inside the answer engine", "回答引擎内部")}</text>
+      <text x={480} y={66} className="c m s">{t("A fresh request: no chat history, no account memory", "全新的请求：没有聊天记录，也没有账户记忆")}</text>
+      <rect x={290} y={86} width={380} height={86} rx={10} className="soft" />
+      <text x={480} y={112} className="c b s">{t("Live web search (when the engine searches)", "实时网络搜索（当引擎进行搜索时）")}</text>
+      <text x={480} y={132} className="c m s">{t("Pages are found and read at the moment of the question", "在提问当下查找并读取网页")}</text>
+      <text x={480} y={150} className="c m s">{t("The sources used can be listed with the answer", "所用来源可随回答一并列出")}</text>
+      <rect x={290} y={184} width={380} height={86} rx={10} className="soft" />
+      <text x={480} y={210} className="c b s">{t("Stored knowledge (always available)", "已存储的知识（始终可用）")}</text>
+      <text x={480} y={230} className="c m s">{t("What the model learned in training", "模型在训练中所学到的内容")}</text>
+      <text x={480} y={248} className="c m s">{t("Broad, but fixed at a point in time", "范围广，但停留在某个时间点")}</text>
+      <text x={480} y={296} className="c s b">{t("The two are combined into one written answer", "两者合并为一段文字回答")}</text>
+      <path d="M694 165 H736" className="arr" />
+
+      <rect x={740} y={20} width={210} height={290} rx={14} className="box" />
+      <text x={845} y={48} className="c b" style={{ fontSize: 16 }}>{t("What the platform stores", "平台保存的内容")}</text>
+      {[
+        [t("The answer text", "回答文本"), t("mentions are found here", "提及从中识别")],
+        [t("Sources", "来源"), t("cited and consulted pages", "被引用和被查阅的网页")],
+        [t("Model and settings", "模型与设置"), t("for every response", "随每条回答保存")],
+      ].map((row, i) => (
+        <g key={i}>
+          <rect x={756} y={66 + i * 76} width={178} height={62} rx={10} className="soft" />
+          <text x={845} y={92 + i * 76} className="c b s">{row[0]}</text>
+          <text x={845} y={112 + i * 76} className="c m s">{row[1]}</text>
+        </g>
+      ))}
+    </Svg>
+  );
+}
+
 export const FIGURES: Record<FigureId, () => ReactNode> = {
   pipeline: PipelineFigure,
   "run-flow": RunFlowFigure,
@@ -730,4 +828,6 @@ export const FIGURES: Record<FigureId, () => ReactNode> = {
   "five-pillars": FivePillarsFigure,
   "improvement-cycle": ImprovementCycleFigure,
   "framework-image": FrameworkImageFigure,
+  "engine-spectrum": EngineSpectrumFigure,
+  "engine-request": EngineRequestFigure,
 };

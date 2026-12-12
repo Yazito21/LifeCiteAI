@@ -23,7 +23,7 @@ export const limitations: GuidePage = {
 
     { t: "h2", id: "representativeness", text: { en: "Representativeness of the Answers", zh: "回答的代表性" } },
     { t: "ul", items: [
-      { en: "The platform asks engines through their programming interfaces, with web search on and a neutral instruction. This is a controlled, repeatable condition, but it is not identical to what a person sees in a consumer chat app, which may add personalisation, conversation history or other features.", zh: "平台通过引擎的编程接口提问，开启网络搜索并使用中立指令。这是受控且可重复的条件，但与普通人在消费级聊天应用中看到的并不完全相同，后者可能包含个性化、对话历史或其他功能。" },
+      { en: "The platform asks engines through their programming interfaces, with web search on wherever the engine supports it, and a neutral instruction. This is a controlled, repeatable condition, but it is not identical to what a person sees in a consumer chat app, which may add personalisation, conversation history or other features.", zh: "平台通过引擎的编程接口提问，在引擎支持时开启网络搜索并使用中立指令。这是受控且可重复的条件，但与普通人在消费级聊天应用中看到的并不完全相同，后者可能包含个性化、对话历史或其他功能。" },
       { en: "Location is communicated as an approximate country. It does not reproduce a particular city, device or user.", zh: "地区以大致的国家形式传达，并不能复现某个具体的城市、设备或用户。" },
       { en: "Prompts are a **chosen** set of questions. The figures describe visibility for those questions, not for everything customers might ask.", zh: "提示词是**选定**的一组问题。数据描述的是这些问题上的可见度，而非客户可能提出的所有问题。" },
       { en: "Results are tied to the model selected at the time. A change of model can change the results, and the model is recorded with each response so that this can be traced.", zh: "结果与当时所选的模型相关。更换模型可能改变结果，每条回答都记录了所用模型，以便追溯。" },
