@@ -50,3 +50,8 @@ Deno.test("mergeSchema unions pages", () => {
   assertEquals(m.contentTypes, ["Product"]);
   assertEquals(m.sameAs, ["https://x.com/a"]);
 });
+
+Deno.test("MedicalClinic counts as organization markup", () => {
+  assertEquals(extractSchema(ld('{"@type":"MedicalClinic","name":"C"}')).hasOrganization, true);
+  assertEquals(extractSchema(ld('{"@type":["WebPage","Dentist"],"name":"C"}')).hasOrganization, true);
+});
