@@ -61,6 +61,13 @@ export function parseRewrites(text: string, passages: PassageCandidate[]): Rewri
     if (!after || after === source.text || !longEnough(after, source.language) && after.length < 40) continue;
     const known = new Set(numberTokens(source.text));
     if (numberTokens(after).some((n) => !known.has(n))) continue;
+    // Facts must not be dropped or swapped either: every number in the original (address unit, phone, hours) must survive.
+    const kept = new Set(numberTokens(after));
+    if ([...known].some((n) => !kept.has(n))) continue;
+    // The rewrite must stay in the passage's own language.
+    const cjk = (after.match(/[\u4e00-\u9fff]/g) ?? []).length;
+    const letters = (after.match(/[A-Za-z]/g) ?? []).length;
+    if (source.language === "zh" ? cjk < letters : cjk > letters) continue;
     const afterScore = scorePassage(after, source.heading, source.language).total;
     if (afterScore <= source.score) continue;
     out.push({ url: source.url, heading: source.heading, language: source.language, before: source.text, after, why: r.why.trim(), beforeScore: source.score, afterScore });
