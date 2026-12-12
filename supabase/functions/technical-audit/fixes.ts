@@ -4,6 +4,7 @@ import { analyzeLlmsTxt } from "../site-audit/llms-txt.ts";
 import { mergeSchema, extractSchema } from "../site-audit/schema.ts";
 import { type Candidate, extractCandidates, judgeMessages, parseVerdicts, ruleBasedContradictions } from "./contradictions.ts";
 import type { Contradiction, Fixes, Rewrite } from "./fixes-types.ts";
+import { detectBusinessType } from "./content-checks.ts";
 import { draftJsonLd } from "./jsonld.ts";
 import { draftLlmsTxt } from "./llmstxt.ts";
 import { parseRewrites, pickPassages, rewriteMessages } from "./rewrites.ts";
@@ -70,7 +71,7 @@ export async function runFixes(ctx: FixesContext, deps: FixesDeps): Promise<void
     }
 
     const schema = mergeSchema(pages.map((p) => extractSchema(p.html)));
-    const jsonld = draftJsonLd(ctx.companyName, crawl.origin, pages, schema, lang);
+    const jsonld = draftJsonLd(ctx.companyName, crawl.origin, pages, schema, lang, detectBusinessType(pages));
     const llmsTxt = draftLlmsTxt(ctx.companyName, pages, analyzeLlmsTxt(crawl.llmsText), lang);
 
     const candidates: Candidate[] = extractCandidates(pages);
@@ -99,6 +100,14 @@ export async function runFixes(ctx: FixesContext, deps: FixesDeps): Promise<void
     if (rewriteResult.status === "fulfilled") {
       rewrites = rewriteResult.value.value;
       cost += rewriteResult.value.cost;
+      if (!rewrites.length && passages.length) {
+        // Every rewrite was rejected by the guards: ask once more, with the reasons.
+        try {
+          const again = await ask(deps, start, [...rewriteMessages(ctx.companyName, passages, lang), { role: "user", content: "Your earlier rewrites were rejected: each must keep every number from the original, add nothing new, and be clearly more specific and self-contained. Try again, merging any repeated sentences into one." }], 1800, (text) => parseRewrites(text, passages));
+          rewrites = again.value;
+          cost += again.cost;
+        } catch { /* keep the empty list; the report says nothing could be improved */ }
+      }
     } else {
       notices.push(NOTICE.rewrites[lang]);
     }

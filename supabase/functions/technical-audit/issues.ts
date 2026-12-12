@@ -124,7 +124,7 @@ export function draftIssues(f: AuditFacts, lang: Lang): Draft[] {
 
   // Headers, speed, images
   if (f.headers.missing.length >= 2) add({ id: "security_headers", severity: "medium", category: "security", phase: 2, effort: "quick", params: { list: f.headers.missing.join(", ") } });
-  if (f.headers.poweredBy && /\d/.test(f.headers.poweredBy)) add({ id: "powered_by_leak", severity: "low", category: "security", phase: 4, effort: "quick", params: { value: f.headers.poweredBy.slice(0, 60) } });
+  if (f.headers.poweredBy && /\d/.test(f.headers.poweredBy)) add({ id: "powered_by_leak", severity: "low", category: "security", phase: 2, effort: "quick", params: { value: f.headers.poweredBy.slice(0, 60) } });
   const heavy = f.heavyImages.filter((i) => i.bytes > 500_000).sort((a, b) => b.bytes - a.bytes);
   if (heavy.length) add({ id: "heavy_images", severity: "medium", category: "performance", phase: 2, effort: "quick", params: { n: heavy.length, name: fileName(heavy[0].url), size: kb(heavy[0].bytes) } });
   const imgTotal = f.extras.reduce((sum, e) => sum + e.images.total, 0);
@@ -134,7 +134,7 @@ export function draftIssues(f: AuditFacts, lang: Lang): Draft[] {
   if (noAlt > 0) add({ id: "alt_missing", severity: imgTotal && noAlt / imgTotal > 0.5 ? "medium" : "low", category: "content", phase: 3, effort: "medium", params: { n: noAlt, total: imgTotal } });
   const home = f.extras[0];
   if (home && (home.blockingScripts > 2 || home.stylesheets > 5)) add({ id: "blocking_resources", severity: "medium", category: "performance", phase: 2, effort: "medium", params: { scripts: home.blockingScripts, styles: home.stylesheets } });
-  if (f.headers.htmlNeverCached && f.headers.cacheControl) add({ id: "html_not_cached", severity: "low", category: "performance", phase: 4, effort: "medium", params: { value: f.headers.cacheControl.slice(0, 80) } });
+  if (f.headers.htmlNeverCached && f.headers.cacheControl) add({ id: "html_not_cached", severity: "low", category: "performance", phase: 2, effort: "medium", params: { value: f.headers.cacheControl.slice(0, 80) } });
   const mixed = f.extras.reduce((sum, e) => sum + e.mixedContent, 0);
   if (mixed) add({ id: "mixed_content", severity: "medium", category: "security", phase: 2, effort: "quick", params: { n: mixed } });
   if (home && !home.ogImage) add({ id: "no_og_image", severity: "low", category: "seo", phase: 4, effort: "quick" });
@@ -151,7 +151,7 @@ export function draftIssues(f: AuditFacts, lang: Lang): Draft[] {
     add({ id: "unfinished_sections", severity: "medium", category: "content", phase: 1, effort: "quick", params: { phrase: c.unfinished[0].phrase, pages: pagesOf(c.unfinished.flatMap((p) => p.pages)) }, pages: c.unfinished.flatMap((p) => p.pages) });
   }
   if (c.claims.length) {
-    add({ id: "unsupported_claims", severity: "medium", category: "content", phase: 3, effort: "medium", params: { claim: c.claims.slice(0, 2).map((x) => x.text).join("\" / \""), pages: pagesOf(c.claims.map((x) => x.page)) }, pages: c.claims.map((x) => x.page) });
+    add({ id: "unsupported_claims", severity: "medium", category: "content", phase: 3, effort: "medium", params: { claim: c.claims.slice(0, 2).map((x) => x.text).join("\" / \""), pages: pagesOf(c.claims.map((x) => x.page)) }, pages: [...new Set(c.claims.map((x) => x.page))] });
   }
   if (c.deadSocial.count) {
     add({ id: "dead_social_links", severity: "medium", category: "authority", phase: 2, effort: "quick", params: { n: c.deadSocial.count, pages: pagesOf(c.deadSocial.pages) }, pages: c.deadSocial.pages });

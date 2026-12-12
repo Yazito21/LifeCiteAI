@@ -143,7 +143,7 @@ export async function runAudit(ctx: AuditContext, deps: AuditDeps): Promise<void
     const pageTexts = htmlPages.slice(0, 8).map((page) => ({ url: page.url, text: htmlToText(page.html, 8000) ?? "" })).filter((p) => p.text);
     if (pageTexts.length) {
       try {
-        const result = await askJson(deps, remaining, "audit_eeat", eeatMessages(ctx.companyName, pageTexts, lang), 700, parseEeat);
+        const result = await askJson(deps, remaining, "audit_eeat", eeatMessages(ctx.companyName, pageTexts, lang, new Date(deps.now()).toISOString().slice(0, 10)), 700, parseEeat);
         eeat = capEeat(result.value, content);
         aiCost += result.cost;
       } catch (error) {

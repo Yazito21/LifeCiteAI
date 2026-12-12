@@ -37,6 +37,7 @@ export function rewriteMessages(company: string, passages: PassageCandidate[], l
         "(a clear answer or definition); make it self-contained by naming the organisation instead of saying we or our; keep it factual and specific; " +
         "length 40 to 90 words (or 80 to 220 characters for Chinese). " +
         "Use ONLY facts, names, numbers and claims that are in the original passage. Never add a new fact, number, year, award, credential, price or promise. " +
+        "If the passage repeats the same sentence several times, say it once. Name the organisation and the topic in the first sentence. " +
         "Keep each rewrite in the same language as its original passage. " +
         `Write each "why" in ${reportLanguage}: one sentence under 25 words on what makes the rewrite easier to quote. ` +
         'Reply with JSON only: {"rewrites":[{"id":string,"after":string,"why":string}]}.',

@@ -113,6 +113,14 @@ function find(pages: Page[], patterns: RegExp[]): { phrase: string; pages: strin
 const CLAIM = /\b(?:no\.?\s?1|number\s+one|#\s?1|world'?s\s+(?:first|best|largest|leading|finest)|best\s+(?:[a-z-]+\s+){0,3}(?:in|of)\s+(?:the\s+)?[A-Z][\w&. ]{2,30}|award[- ]winning|1st\s+[a-z-]+)\b|第一(?:名|品牌)?|首家|全球首|最好的|唯一/gi;
 const PROOF = /(?:according to|ranked|rated|awarded|voted|survey|source:|certified|recognised|recognized|by the|根据|评选|荣获|认证)/i;
 
+/** A slice of text widened to whole words, so a quote never starts or ends mid-word. */
+function wordSpan(source: string, from: number, to: number): string {
+  let a = from, b = to;
+  while (a > 0 && /\S/.test(source[a - 1] ?? " ") && /\S/.test(source[a] ?? " ")) a--;
+  while (b < source.length && /\S/.test(source[b - 1] ?? " ") && /\S/.test(source[b] ?? " ")) b++;
+  return source.slice(a, b).replace(/\s+/g, " ").trim();
+}
+
 function claimsIn(pages: Page[]): { text: string; page: string }[] {
   const out: { text: string; page: string }[] = [];
   const seen = new Set<string>();
@@ -124,7 +132,7 @@ function claimsIn(pages: Page[]): { text: string; page: string }[] {
         const index = m.index ?? 0;
         const around = source.slice(Math.max(0, index - 100), index + m[0].length + 100);
         if (PROOF.test(around)) continue;
-        const claim = short(source.slice(Math.max(0, index - 12), index + m[0].length + 24).replace(/\s+/g, " ").trim(), 70);
+        const claim = short(wordSpan(source, Math.max(0, index - 12), index + m[0].length + 24), 70);
         const key = m[0].toLowerCase();
         if (seen.has(key)) continue;
         seen.add(key);
