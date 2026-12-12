@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   // The PDF route runs a headless browser; keep it out of the bundle and ship the files it reads at run time.
   serverExternalPackages: ["@sparticuz/chromium", "puppeteer-core"],
   outputFileTracingIncludes: {
-    "/api/technical-report-pdf": ["./components/report/technical-report.css", "./node_modules/@sparticuz/chromium/bin/**"],
+    "/api/technical-report-pdf": ["./components/report/technical-report.css", "./node_modules/@sparticuz/chromium/bin/**", "./public/lifewood-logo-color.png", "./node_modules/react-dom/**", "./node_modules/react/**", "./node_modules/scheduler/**"],
   },
   async headers() {
     // Images in public/ are otherwise re-checked on every visit.

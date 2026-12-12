@@ -51,7 +51,7 @@ export function TechnicalReportDocument({ report, logoUrl }: { report: TechRepor
     <section className="tr-cover">
       <header className="tr-cover-top">
         <span className="tr-client-mark">{logoUrl ? <img src={logoUrl} alt={report.company} /> : <span>{report.company.slice(0, 1).toUpperCase()}</span>}</span>
-        {!isLifewood && <img className="tr-lifewood" src="/lifewood-logo.svg" alt="Lifewood" />}
+        {!isLifewood && <span className="tr-lifewood-chip"><img className="tr-lifewood" src="/lifewood-logo-color.png" alt="Lifewood" /></span>}
       </header>
       <div className="tr-cover-main">
         <p className="tr-eyebrow">{report.company}</p>

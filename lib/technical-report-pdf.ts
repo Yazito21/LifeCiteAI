@@ -27,7 +27,9 @@ export async function buildHtml(report: TechReport, logoUrl: string | null, orig
   const css = await readFile(path.join(process.cwd(), "components/report/technical-report.css"), "utf8");
   let body = renderMarkup(createElement(TechnicalReportDocument, { report, logoUrl }));
   // The Lifewood logo lives in public/; point it at this deployment so the browser can load it.
-  body = body.replace('src="/lifewood-logo.svg"', `src="${origin}/lifewood-logo.svg"`);
+  // Embedded so the render never depends on the deployment being publicly reachable (preview protection).
+  const logo = await readFile(path.join(process.cwd(), "public/lifewood-logo-color.png"));
+  body = body.replace('src="/lifewood-logo-color.png"', `src="data:image/png;base64,${logo.toString("base64")}"`);
   const fonts = FONT_CSS.map((href) => `<link rel="stylesheet" href="${href}">`).join("");
   return `<!doctype html><html lang="${report.language === "zh" ? "zh-CN" : "en"}"><head><meta charset="utf-8">${fonts}` +
     `<style>${css}

@@ -11,7 +11,8 @@
 .tr-client-mark { display: inline-flex; align-items: center; justify-content: center; height: 38px; min-width: 38px; border-radius: 8px; background: #f5eedb; overflow: hidden; }
 .tr-client-mark img { height: 100%; width: auto; max-width: 150px; object-fit: contain; padding: 3px; background: #fff; }
 .tr-client-mark span { font-weight: 800; color: #046241; font-size: 18px; }
-.tr-lifewood { height: 26px; width: auto; filter: brightness(0) invert(1); }
+.tr-lifewood-chip { display: inline-flex; align-items: center; height: 38px; padding: 0 12px; border-radius: 8px; background: #fff; }
+.tr-lifewood { height: 22px; width: auto; }
 .tr-cover-main { flex: 1; display: flex; flex-direction: column; justify-content: center; position: relative; z-index: 1; }
 .tr-eyebrow { font-size: 14px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #ffc370; }
 .tr-cover h1 { margin: 0.5rem 0 0; font-size: 38px; line-height: 1.12; font-weight: 800; letter-spacing: -0.01em; }
