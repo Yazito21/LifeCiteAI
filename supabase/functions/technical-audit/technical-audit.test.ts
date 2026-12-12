@@ -110,3 +110,9 @@ Deno.test("repeated sentences skip call-to-action banners", async () => {
   const html = "<p>Book a Consultation Doctor-led care for a healthier, better you, across Skin, Mind and Longevity.</p>";
   assertEquals(repeatedSentences(["a", "b", "c"].map((u) => ({ url: `/${u}`, html }))).length, 0);
 });
+
+Deno.test("repeated sentences skip Chinese call-to-action banners", async () => {
+  const { repeatedSentences } = await import("./checks.ts");
+  const html = "<p>预约咨询 医生主导的护理，助您在皮肤、身心与长效抗老方面拥有更健康、更美好的自己。</p>";
+  assertEquals(repeatedSentences(["a", "b", "c"].map((u) => ({ url: `/${u}`, html }))).length, 0);
+});
