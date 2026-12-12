@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { SCORE_ORDER, TECH_LABELS, techDate, techRatingTone } from "@/lib/technical-report-labels";
-import type { Severity, TechIssue, TechReport } from "@/lib/technical-report-types";
+import type { Severity, TechFixes, TechIssue, TechReport } from "@/lib/technical-report-types";
 
 const SEVERITIES: Severity[] = ["critical", "high", "medium", "low"];
 const CRAWLER_ORDER = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "PerplexityBot", "Google-Extended"];
@@ -32,7 +32,53 @@ function IssueCard({ issue, index, report }: { issue: TechIssue; index: number; 
 }
 
 /** The Technical Audit Report as a flowing A4 document. Everything shown comes from the website audit; there is no tracking data. */
-export function TechnicalReportDocument({ report, logoUrl }: { report: TechReport; logoUrl: string | null }) {
+function FixesSection({ fixes, number, language }: { fixes: TechFixes; number: number; language: "en" | "zh" }) {
+  const t = TECH_LABELS[language].fx;
+  const llms = fixes.llmsTxt;
+  return <Section id="tr-fixes-body" number={number} title={t.title}>
+    <p className="tr-muted">{t.intro}</p>
+    {fixes.notices.length > 0 && <div className="tr-notice">{fixes.notices.join(" ")}</div>}
+
+    <h3 className="tr-h3">{t.contradictions.title}</h3>
+    <p className="tr-muted">{t.contradictions.intro}</p>
+    {!fixes.contradictions.checked && <p className="tr-muted">{t.contradictions.unchecked}</p>}
+    {fixes.contradictions.items.length === 0 ? <p>{t.contradictions.none}</p> : fixes.contradictions.items.map((c) => <article key={c.id} className="tr-fix">
+      <h4>{c.title}</h4>
+      <p>{c.summary}</p>
+      <ul className="tr-list tr-mono">{c.evidence.map((e, i) => <li key={i}><b>{e.url.replace(/^https?:\/\//, "")}</b> — {e.text}</li>)}</ul>
+    </article>)}
+
+    <h3 className="tr-h3">{t.rewrites.title}</h3>
+    <p className="tr-muted">{t.rewrites.intro}</p>
+    {fixes.rewrites.length === 0 ? <p>{t.rewrites.none}</p> : fixes.rewrites.map((r, i) => <article key={i} className="tr-fix">
+      <p className="tr-muted tr-mono">{r.url.replace(/^https?:\/\//, "")}{r.heading ? ` · ${r.heading}` : ""}</p>
+      <div className="tr-compare">
+        <div><h5>{t.rewrites.before} <small>{t.rewrites.score}: {r.beforeScore}</small></h5><p>{r.before}</p></div>
+        <div className="is-after"><h5>{t.rewrites.after} <small>{t.rewrites.score}: {r.afterScore}</small></h5><p>{r.after}</p></div>
+      </div>
+      <p className="tr-muted"><b>{t.rewrites.why}:</b> {r.why}</p>
+    </article>)}
+
+    <h3 className="tr-h3">{t.jsonld.title}</h3>
+    <p className="tr-muted">{t.jsonld.intro}</p>
+    {fixes.jsonld.length === 0 ? <p>{t.jsonld.none}</p> : fixes.jsonld.map((d) => <article key={d.id} className="tr-fix">
+      <h4>{d.type}</h4>
+      <p>{d.reason}</p>
+      <p className="tr-muted tr-mono">{t.jsonld.placeOn}: {d.url.replace(/^https?:\/\//, "")}</p>
+      <pre className="tr-code">{d.code}</pre>
+    </article>)}
+
+    <h3 className="tr-h3">{t.llms.title}</h3>
+    <p className="tr-muted">{t.llms.intro}</p>
+    {llms.state === "ok" || !llms.content ? <p>{t.llms.ok}</p> : <article className="tr-fix">
+      <p>{llms.state === "invalid" ? t.llms.invalid : t.llms.missing}</p>
+      <p className="tr-muted tr-mono">{t.llms.saveAs}: /llms.txt · {llms.pages} {t.llms.basedOn}</p>
+      <pre className="tr-code">{llms.content}</pre>
+    </article>}
+  </Section>;
+}
+
+export function TechnicalReportDocument({ report, logoUrl, fixes = null }: { report: TechReport; logoUrl: string | null; fixes?: TechFixes | null }) {
   const t = TECH_LABELS[report.language];
   const lang = report.language;
   const geo = report.scores.geo;
@@ -41,7 +87,7 @@ export function TechnicalReportDocument({ report, logoUrl }: { report: TechRepor
   const byId = new Map(report.issues.map((issue) => [issue.id, issue]));
   const sections = [
     ["summary", t.summary], ["scores", t.scoreBreakdown], ...(report.summary.working.length ? [["working", t.working]] : []),
-    ["issues", t.issues], ["deep", t.deepDive], ["quick", t.quickWins], ["plan", t.plan], ["appendix", t.appendix], ["method", t.methodology],
+    ["issues", t.issues], ["deep", t.deepDive], ["quick", t.quickWins], ["plan", t.plan], ...(fixes ? [["fixes", TECH_LABELS[report.language].fx.title]] : []), ["appendix", t.appendix], ["method", t.methodology],
   ] as [string, string][];
   let n = 0;
   const next = () => ++n;
@@ -187,6 +233,8 @@ export function TechnicalReportDocument({ report, logoUrl }: { report: TechRepor
         })}</ul>
       </div>)}
     </Section></div>
+
+    {fixes && <div id="tr-fixes"><FixesSection fixes={fixes} number={next()} language={lang} /></div>}
 
     <div id="tr-appendix"><Section id="tr-appendix-body" number={next()} title={t.appendix}>
       <table className="tr-table tr-compact tr-pages">

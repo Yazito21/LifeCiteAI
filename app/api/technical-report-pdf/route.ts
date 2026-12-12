@@ -1,14 +1,16 @@
 import { createClient } from "@supabase/supabase-js";
 import { buildHtml, renderPdf } from "@/lib/technical-report-pdf";
 import { TECH_LABELS, techDate } from "@/lib/technical-report-labels";
-import type { TechReport } from "@/lib/technical-report-types";
+import type { TechFixes, TechReport } from "@/lib/technical-report-types";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
 const BUCKET = "technical-reports";
 // Bump when the report design changes, so older cached PDFs are not served.
+// A report with ready-to-use fixes is a different document, so it is stored under the next number.
 const PDF_VERSION = 1;
+const PDF_VERSION_WITH_FIXES = 2;
 const SIGNED_URL_SECONDS = 120;
 
 function json(body: unknown, status = 200) {
@@ -34,12 +36,14 @@ export async function POST(req: Request) {
   // Everything below runs as the signed-in user, so database and storage permissions apply to them.
   const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: { Authorization: `Bearer ${token}` } } });
   const { data: row, error } = await supabase.from("technical_audit_reports")
-    .select("id,project_id,language,status,report,created_at").eq("id", reportId).maybeSingle();
+    .select("id,project_id,language,status,report,fixes,fixes_status,created_at").eq("id", reportId).maybeSingle();
   if (error || !row) return json({ error: "This report was not found." }, 404);
   if (row.status !== "completed" || !row.report) return json({ error: "The report is not ready yet." }, 409);
+  if (row.fixes_status === "running") return json({ error: "The fixes are still being prepared. Try again in a minute." }, 409);
   const report = row.report as TechReport;
+  const fixes = row.fixes_status === "completed" ? (row.fixes as TechFixes | null) : null;
 
-  const objectPath = `${row.project_id}/${row.id}-v${PDF_VERSION}.pdf`;
+  const objectPath = `${row.project_id}/${row.id}-v${fixes ? PDF_VERSION_WITH_FIXES : PDF_VERSION}.pdf`;
   const fileName = `GEO-Technical-Audit-${safeName(report.company)}-${new Date(report.generatedAt).toISOString().slice(0, 10)}${report.language === "zh" ? "-ZH" : ""}.pdf`;
   const sign = () => supabase.storage.from(BUCKET).createSignedUrl(objectPath, SIGNED_URL_SECONDS, { download: fileName });
 
@@ -50,7 +54,7 @@ export async function POST(req: Request) {
     const [project] = await Promise.all([supabase.from("projects").select("company_logo_url").eq("id", row.project_id).maybeSingle()]);
     const origin = new URL(req.url).origin;
     const t = TECH_LABELS[report.language];
-    const html = await buildHtml(report, project.data?.company_logo_url ?? null, origin);
+    const html = await buildHtml(report, project.data?.company_logo_url ?? null, origin, fixes);
     const pdf = await renderPdf(html, `${report.company} · GEO Technical Audit Report · ${report.generatedAt.slice(0, 10)}`);
     const upload = await supabase.storage.from(BUCKET).upload(objectPath, pdf, { contentType: "application/pdf", upsert: false });
     // A second request may have stored the same file a moment earlier; that is fine.

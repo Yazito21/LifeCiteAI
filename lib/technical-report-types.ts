@@ -62,9 +62,29 @@ export type TechReportRow = {
   status: "queued" | "running" | "completed" | "failed";
   step: string | null;
   report: TechReport | null;
+  fixes: TechFixes | null;
+  fixes_status: "pending" | "running" | "completed" | "failed" | null;
+  fixes_error: string | null;
   geo_score: number | null;
   error: string | null;
   created_at: string;
   updated_at: string;
   completed_at: string | null;
+};
+
+export type FixEvidence = { url: string; text: string };
+export type TechContradiction = { id: string; kind: "founded" | "count" | "hours" | "phone_schema"; title: string; summary: string; evidence: FixEvidence[] };
+export type TechRewrite = { url: string; heading: string | null; language: "en" | "zh"; before: string; after: string; why: string; beforeScore: number; afterScore: number };
+export type TechJsonLd = { id: string; type: string; url: string; reason: string; code: string };
+
+/** Ready-to-use fixes drafted from the website (supabase/functions/technical-audit/fixes.ts). */
+export type TechFixes = {
+  version: 1;
+  language: TechLang;
+  generatedAt: string;
+  contradictions: { checked: boolean; items: TechContradiction[] };
+  rewrites: TechRewrite[];
+  jsonld: TechJsonLd[];
+  llmsTxt: { state: "missing" | "invalid" | "ok"; content: string; pages: number };
+  notices: string[];
 };

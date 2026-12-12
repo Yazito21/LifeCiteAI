@@ -15,6 +15,7 @@ import type { EeatResult } from "../site-audit/types.ts";
 import {
   duplicateValues, extraPageFacts, findExposedSecrets, type ImageWeight, imageWeights, pageFlags, repeatedSentences, securityHeaders, siteSignals,
 } from "./checks.ts";
+import { type FixesContext, type FixesDeps, runFixes } from "./fixes.ts";
 import { buildIssues, countBySeverity } from "./issues.ts";
 import { allowedNumbers, eeatMessages, fallbackSummary, parseSummary, summaryMessages, type Summary } from "./narrative.ts";
 import { actionPlan, quickWins } from "./plan.ts";
@@ -38,6 +39,9 @@ export type HandlerDeps = {
   expireStale: (projectId: string) => Promise<void>;
   insertReport: (row: Record<string, unknown>) => Promise<{ id: string } | { conflict: true } | { error: string }>;
   startAudit: (ctx: AuditContext) => void;
+  report: (reportId: string) => Promise<{ id: string; project_id: string; status: string; language: Lang; website: string | null; ai_cost_usd: number | null } | null>;
+  claimFixes: (reportId: string) => Promise<boolean>;
+  startFixes: (ctx: FixesContext, projectId: string) => void;
 };
 
 // Supabase Free plan stops a function after 150 s; the job keeps 15 s in reserve.
@@ -230,11 +234,29 @@ export async function runAudit(ctx: AuditContext, deps: AuditDeps): Promise<void
     await deps.save({
       status: "completed", step: "saving", report, geo_score: scored.scores.geo,
       ai_cost_usd: Math.round(aiCost * 1e6) / 1e6, completed_at: new Date().toISOString(),
+      fixes_status: crawl.reachable ? "pending" : null,
     });
   } catch (error) {
     console.error("TECHNICAL_AUDIT_FAILED", error);
     await deps.save({ status: "failed", error: "The report could not be generated. Try again." }).catch(() => {});
   }
+}
+
+function canEditProject(roles: { profileRole: string | null; memberRole: string | null }, createdBy: string | null | undefined, userId: string): boolean {
+  return roles.profileRole === "superadmin" || ["superadmin", "admin"].includes(roles.memberRole ?? "") || (roles.profileRole === "admin" && createdBy === userId);
+}
+
+/** Starts the second stage (ready-to-use fixes) for a finished report. */
+async function handleFixes(reportId: string, userId: string, deps: HandlerDeps): Promise<Response> {
+  if (!reportId) return json({ error: "INVALID_REQUEST", message: "Missing report." }, 400);
+  const row = await deps.report(reportId);
+  if (!row) return json({ error: "REPORT_NOT_FOUND" }, 404);
+  const [roles, project] = await Promise.all([deps.roles(userId, row.project_id), deps.project(row.project_id)]);
+  if (!canEditProject(roles, project?.created_by, userId)) return json({ error: "Not authorized." }, 403);
+  if (row.status !== "completed") return json({ error: "REPORT_NOT_READY", message: "The report is not finished yet." }, 409);
+  if (!(await deps.claimFixes(reportId))) return json({ error: "FIXES_RUNNING", message: "The fixes are already being prepared or are done." }, 409);
+  deps.startFixes({ reportId, companyName: project?.company_name ?? "", website: row.website, language: row.language, previousCostUsd: Number(row.ai_cost_usd ?? 0) }, row.project_id);
+  return json({ report_id: reportId });
 }
 
 export async function handleRequest(req: Request, deps: HandlerDeps): Promise<Response> {
@@ -252,16 +274,14 @@ export async function handleRequest(req: Request, deps: HandlerDeps): Promise<Re
     } catch {
       return json({ error: "INVALID_REQUEST", message: "The request is not valid JSON." }, 400);
     }
+    if (body?.action === "fixes") return await handleFixes(String(body.report_id ?? ""), userId, deps);
     const projectId = String(body?.project_id ?? "");
     if (body?.action !== "start" || !projectId) return json({ error: "INVALID_REQUEST", message: "Missing project or action." }, 400);
     const language = body.language as Lang;
     if (!LANGS.includes(language)) return json({ error: "INVALID_REQUEST", message: "Choose English or Chinese." }, 400);
 
     const [roles, project] = await Promise.all([deps.roles(userId, projectId), deps.project(projectId)]);
-    const canEdit = roles.profileRole === "superadmin" ||
-      ["superadmin", "admin"].includes(roles.memberRole ?? "") ||
-      (roles.profileRole === "admin" && project?.created_by === userId);
-    if (!canEdit) return json({ error: "Not authorized." }, 403);
+    if (!canEditProject(roles, project?.created_by, userId)) return json({ error: "Not authorized." }, 403);
     if (!project) return json({ error: "PROJECT_NOT_FOUND" }, 404);
 
     await deps.expireStale(projectId);
@@ -333,6 +353,41 @@ function liveDeps(): HandlerDeps {
       if (error?.code === "23505") return { conflict: true };
       if (error || !data) return { error: error?.message ?? "insert failed" };
       return { id: data.id };
+    },
+    report: async (reportId) => {
+      const { data } = await admin.from("technical_audit_reports").select("id,project_id,status,language,website,ai_cost_usd").eq("id", reportId).maybeSingle();
+      return data ?? null;
+    },
+    claimFixes: async (reportId) => {
+      const cutoff = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+      const { data, error } = await admin.from("technical_audit_reports")
+        .update({ fixes_status: "running", fixes_error: null })
+        .eq("id", reportId).eq("status", "completed")
+        .or(`fixes_status.is.null,fixes_status.in.(pending,failed),and(fixes_status.eq.running,updated_at.lt.${cutoff})`)
+        .select("id");
+      if (error) console.error("CLAIM_FIXES_FAILED", error.message);
+      return !error && (data?.length ?? 0) > 0;
+    },
+    startFixes: (ctx, projectId) => {
+      const who = requester;
+      const deps: FixesDeps = {
+        fetch,
+        callAi: (messages, maxTokens, timeoutMs, retry) => callOpenRouter(messages, maxTokens, { timeoutMs, retry, temperature: 0.1 }),
+        save: async (patch) => {
+          const { error } = await admin.from("technical_audit_reports").update(patch).eq("id", ctx.reportId);
+          if (error) throw new Error("REPORT_SAVE_FAILED: " + error.message);
+        },
+        logUsage: async (action, result) => {
+          const { error } = await admin.from("ai_usage_log").insert({
+            project_id: projectId, user_id: who?.userId, action, model: result.model,
+            prompt_tokens: result.promptTokens, completion_tokens: result.completionTokens, cost_usd: result.cost,
+          });
+          if (error) console.error("AI_USAGE_LOG_FAILED", error.message);
+        },
+        now: () => Date.now(),
+      };
+      const job = runFixes(ctx, deps);
+      if (typeof EdgeRuntime !== "undefined") EdgeRuntime.waitUntil(job);
     },
     startAudit: (ctx) => {
       const who = requester;

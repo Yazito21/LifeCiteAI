@@ -200,8 +200,8 @@ function textOf(html: string): string {
     .trim();
 }
 
-/** Content blocks under each heading (non-content elements removed), each scored for citability. */
-export function scorePageCitability(html: string): PageCitability {
+/** Content blocks under each heading (non-content elements removed), each scored for citability, with the full passage text. */
+export function scoredPassages(html: string): { passages: (CitablePassage & { language: PassageLanguage })[]; skipped: number } {
   const cleaned = html
     .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/<(script|style|nav|footer|header|aside|form)\b[\s\S]*?<\/\1>/gi, " ");
@@ -225,13 +225,20 @@ export function scorePageCitability(html: string): PageCitability {
   flush();
 
   const pageLang = html.match(/<html[^>]+lang\s*=\s*["']([^"']+)["']/i)?.[1] ?? null;
-  const scored: CitablePassage[] = [];
+  const passages: (CitablePassage & { language: PassageLanguage })[] = [];
   let skipped = 0;
   for (const block of blocks) {
     const language = passageLanguage(block.content, pageLang);
     if (language === "other") skipped++;
-    else scored.push({ heading: block.heading, text: block.content, score: scorePassage(block.content, block.heading, language).total });
+    else passages.push({ heading: block.heading, text: block.content, score: scorePassage(block.content, block.heading, language).total, language });
   }
+  return { passages, skipped };
+}
+
+/** Content blocks under each heading (non-content elements removed), each scored for citability. */
+export function scorePageCitability(html: string): PageCitability {
+  const { passages, skipped } = scoredPassages(html);
+  const scored: CitablePassage[] = passages.map(({ heading, text, score }) => ({ heading, text, score }));
   const unmeasured = skipped ? { unmeasured: skipped } : {};
   if (!scored.length) return { score: 0, passages: 0, best: [], worst: [], ...unmeasured };
   const trim = (p: CitablePassage): CitablePassage => ({ ...p, text: p.text.length > 300 ? p.text.slice(0, 297) + "..." : p.text });

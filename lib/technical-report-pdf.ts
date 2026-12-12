@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import chromium from "@sparticuz/chromium";
 import puppeteer from "puppeteer-core";
 import { TechnicalReportDocument } from "@/components/report/technical-report-document";
-import type { TechReport } from "@/lib/technical-report-types";
+import type { TechFixes, TechReport } from "@/lib/technical-report-types";
 
 const FONT_CSS = [
   "https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/400.css",
@@ -23,9 +23,9 @@ function renderMarkup(el: unknown): string {
   return mod.renderToStaticMarkup(el);
 }
 
-export async function buildHtml(report: TechReport, logoUrl: string | null, origin: string): Promise<string> {
+export async function buildHtml(report: TechReport, logoUrl: string | null, origin: string, fixes: TechFixes | null = null): Promise<string> {
   const css = await readFile(path.join(process.cwd(), "components/report/technical-report.css"), "utf8");
-  let body = renderMarkup(createElement(TechnicalReportDocument, { report, logoUrl }));
+  let body = renderMarkup(createElement(TechnicalReportDocument, { report, logoUrl, fixes }));
   // The Lifewood logo lives in public/; point it at this deployment so the browser can load it.
   // Embedded so the render never depends on the deployment being publicly reachable (preview protection).
   const logo = await readFile(path.join(process.cwd(), "public/lifewood-logo-color.png"));
@@ -49,7 +49,7 @@ export async function renderPdf(html: string, footerLabel: string): Promise<Buff
     const page = await browser.newPage();
     await page.setContent(html, { waitUntil: "load", timeout: 30_000 });
     await page.evaluate(() => document.fonts.ready);
-    const footer = `<div style="width:100%;font-size:8px;color:#617064;padding:0 14mm;display:flex;justify-content:space-between;font-family:sans-serif"><span>${footerLabel}</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`;
+    const footer = `<div style="width:100%;font-size:8px;color:#617064;padding:0 14mm;display:flex;justify-content:space-between;font-family:sans-serif"><span>${footerLabel.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[c] as string)}</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`;
     const pdf = await page.pdf({
       preferCSSPageSize: true, printBackground: true, displayHeaderFooter: true, headerTemplate: "<span></span>", footerTemplate: footer,
     });

@@ -19,6 +19,13 @@ type Labels = {
   methodologyText: string[]; limitations: string[]; noIssues: string; fallbackNotice: string; page: string;
   language: string; generate: string; status: Record<string, string>; steps: Record<string, string>;
   unreachableTitle: string;
+  fx: {
+    title: string; intro: string; review: string; where: string;
+    contradictions: { title: string; intro: string; none: string; unchecked: string; evidence: string };
+    rewrites: { title: string; intro: string; none: string; before: string; after: string; score: string; why: string };
+    jsonld: { title: string; intro: string; none: string; placeOn: string };
+    llms: { title: string; intro: string; ok: string; invalid: string; missing: string; saveAs: string; basedOn: string };
+  };
 };
 
 const EN: Labels = {
@@ -58,12 +65,21 @@ const EN: Labels = {
     "Platform readiness shows how well the website meets each platform's requirements. It does not show whether the brand actually appears in that platform's answers.",
     "Off-site signals such as backlinks, news coverage and Reddit or Quora discussions are not measured; use the manual links in the entity section.",
     "Pages that need a login, or sites that block automated visitors, cannot be audited.",
+    "Ready-to-use fixes are drafts written from the website's own text and details. They need a person's review before they are published.",
   ],
   noIssues: "No issues were found.", fallbackNotice: "Some text in this report is a plain list of findings because AI-written text was not available.", page: "Page",
   language: "Report language", generate: "Generate report",
   status: { queued: "Queued", running: "Generating…", completed: "Ready", failed: "Failed" },
   steps: { crawling: "Crawling the website", checking: "Running technical checks", scoring_content: "Scoring content quality (E-E-A-T)", writing: "Writing the summary", saving: "Saving the report" },
   unreachableTitle: "The website could not be audited",
+  fx: {
+    title: "Ready-to-Use Fixes", intro: "Drafts made from your own website's text and details. Nothing here is invented, but a person should read each item before it goes live.",
+    review: "Draft for review", where: "Where",
+    contradictions: { title: "Contradictions", intro: "Places where your pages state the same fact differently. AI engines that see both versions may quote either, or neither.", none: "No contradicting facts were found in the pages checked.", unchecked: "The AI check could not run, so only clear-cut differences are listed.", evidence: "Found on" },
+    rewrites: { title: "Suggested Rewrites", intro: "The weakest passages, rewritten to be easier for AI to quote. Each rewrite uses only the facts already in the original. The score uses the same passage check as the report.", none: "No passage needed a rewrite, or none could be improved without adding new facts.", before: "Before", after: "Suggested", score: "Quotability score", why: "Why it is better" },
+    jsonld: { title: "Structured Data (JSON-LD)", intro: "Markup for what is missing. Paste each block into the page shown. Add details the site does not state yet, such as the address and opening hours.", none: "No structured data is missing from the pages checked.", placeOn: "Add to" },
+    llms: { title: "llms.txt Draft", intro: "A short guide to your most important pages for AI tools.", ok: "The site already has a complete llms.txt, so no draft is needed.", invalid: "The site has an llms.txt that is incomplete. Replace it with this draft or merge the missing parts.", missing: "The site has no llms.txt. Save this draft as llms.txt at the top level of the website.", saveAs: "Save as", basedOn: "pages listed" },
+  },
 };
 
 const ZH: Labels = {
@@ -103,12 +119,21 @@ const ZH: Labels = {
     "平台就绪度反映网站满足各平台要求的程度，并不表示品牌是否真的出现在该平台的回答中。",
     "反向链接、新闻报道以及 Reddit、Quora 讨论等站外信号未被测量；请使用实体部分的人工检查链接。",
     "需要登录的页面或屏蔽自动访问的网站无法审计。",
+    "可直接使用的修复方案是根据网站自身文字和信息撰写的草稿，发布前需要专人审阅。",
   ],
   noIssues: "未发现问题。", fallbackNotice: "由于无法生成 AI 文字，本报告部分内容为简要结论列表。", page: "页",
   language: "报告语言", generate: "生成报告",
   status: { queued: "排队中", running: "生成中…", completed: "已完成", failed: "失败" },
   steps: { crawling: "正在抓取网站", checking: "正在运行技术检查", scoring_content: "正在评估内容质量（E-E-A-T）", writing: "正在撰写摘要", saving: "正在保存报告" },
   unreachableTitle: "无法审计该网站",
+  fx: {
+    title: "可直接使用的修复方案", intro: "以下草稿均根据贵网站自身的文字和信息生成，没有凭空添加内容；但上线前仍应由专人逐项审阅。",
+    review: "草稿，待审阅", where: "位置",
+    contradictions: { title: "信息矛盾", intro: "不同页面对同一事实的说法不一致。AI 引擎看到两种说法时，可能引用其中一个，也可能都不引用。", none: "在已检查的页面中未发现相互矛盾的信息。", unchecked: "未能运行 AI 检查，因此仅列出明确的差异。", evidence: "出现在" },
+    rewrites: { title: "改写建议", intro: "对最薄弱的段落进行改写，使其更便于 AI 引用。每条改写只使用原文中已有的事实。评分采用与报告相同的段落检测方法。", none: "没有需要改写的段落，或无法在不添加新信息的前提下改进。", before: "原文", after: "建议改写", score: "可引用性评分", why: "改进之处" },
+    jsonld: { title: "结构化数据（JSON-LD）", intro: "为缺失的部分提供标记。请将每段代码粘贴到所示页面。网站尚未说明的信息（例如地址和营业时间）请自行补充。", none: "在已检查的页面中没有缺失的结构化数据。", placeOn: "添加到" },
+    llms: { title: "llms.txt 草稿", intro: "面向 AI 工具的简明导览，列出最重要的页面。", ok: "网站已有完整的 llms.txt，无需草稿。", invalid: "网站的 llms.txt 内容不完整。请用此草稿替换，或补全缺失的部分。", missing: "网站没有 llms.txt。请将此草稿保存为网站根目录下的 llms.txt。", saveAs: "保存为", basedOn: "个页面已列出" },
+  },
 };
 
 export const TECH_LABELS: Record<TechLang, Labels> = { en: EN, zh: ZH };

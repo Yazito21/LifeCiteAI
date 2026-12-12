@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Check, Download, Loader2, RotateCcw } from "lucide-react";
+import { ArrowLeft, Check, Download, Loader2, RotateCcw, Wand2 } from "lucide-react";
 import "@/components/report/technical-report.css";
-import { startTechnicalAudit } from "@/components/report/start-technical-audit";
+import { startTechnicalAudit, startTechnicalFixes } from "@/components/report/start-technical-audit";
 import { TechnicalReportDocument } from "@/components/report/technical-report-document";
 import { supabase } from "@/lib/supabase";
 import { canEditProject, effectiveStatus } from "@/lib/report-view";
@@ -39,6 +39,8 @@ export default function TechnicalAuditReportPage() {
   const [retrying, setRetrying] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
   const [pdfError, setPdfError] = useState("");
+  const [fixesError, setFixesError] = useState("");
+  const fixesStarted = useRef(false);
 
   const load = useCallback(async () => {
     const { data, error: loadError } = await supabase.from("technical_audit_reports").select("*").eq("id", reportId).maybeSingle();
@@ -71,7 +73,8 @@ export default function TechnicalAuditReportPage() {
       const latest = await load();
       if (!alive || !latest) return;
       const status = effectiveStatus(latest);
-      if (status === "queued" || status === "running") timer = setTimeout(tick, POLL_MS);
+      const fixesWorking = status === "completed" && (latest.fixes_status === "running" || latest.fixes_status === "pending");
+      if (status === "queued" || status === "running" || fixesWorking) timer = setTimeout(tick, POLL_MS);
     };
     void tick();
     return () => { alive = false; if (timer) clearTimeout(timer); };
@@ -91,6 +94,28 @@ export default function TechnicalAuditReportPage() {
 
   const status = row ? effectiveStatus(row) : null;
   const report = row && status === "completed" ? row.report : null;
+  const fixesStatus = row?.fixes_status ?? null;
+  const fixes = row && fixesStatus === "completed" ? row.fixes : null;
+  const fixesWorking = fixesStatus === "running" || fixesStatus === "pending";
+
+  // Drafts the ready-to-use fixes (a second background step). A report waiting for them starts them on its own.
+  const requestFixes = useCallback(async () => {
+    setFixesError("");
+    try {
+      await startTechnicalFixes(reportId);
+      await load();
+      setTimeout(() => { void load(); }, 1500);
+    } catch (cause) {
+      fixesStarted.current = false;
+      setFixesError(cause instanceof Error ? cause.message : "The fixes could not be started. Try again.");
+    }
+  }, [reportId, load]);
+
+  useEffect(() => {
+    if (!report || !canEdit || fixesStatus !== "pending" || fixesStarted.current) return;
+    fixesStarted.current = true;
+    void requestFixes();
+  }, [report, canEdit, fixesStatus, requestFixes]);
 
   // Asks the server for a download link; it creates and stores the PDF the first time and reuses it afterwards.
   const requestPdf = useCallback(async (): Promise<{ url: string; fileName: string }> => {
@@ -107,9 +132,9 @@ export default function TechnicalAuditReportPage() {
 
   // Make the PDF as soon as the report is ready, so the download button responds at once.
   useEffect(() => {
-    if (!report) return;
+    if (!report || fixesWorking) return;
     void requestPdf().catch(() => {});
-  }, [report, requestPdf]);
+  }, [report, fixesWorking, fixesStatus, requestPdf]);
 
   async function downloadPdf() {
     setPdfError(""); setPdfBusy(true);
@@ -128,11 +153,21 @@ export default function TechnicalAuditReportPage() {
   return <div className="ops-page">
     <div className="report-toolbar flex flex-wrap items-center justify-between gap-3">
       <Link href={`/project/${projectId}/reports?type=technical_audit`} className="platform-btn"><ArrowLeft size={16} /> Back to reports</Link>
-      {report && <button type="button" className="platform-btn platform-btn-primary" onClick={() => void downloadPdf()} disabled={pdfBusy}>
-        {pdfBusy ? <><Loader2 size={16} className="animate-spin" /> Preparing PDF…</> : <><Download size={16} /> Download PDF</>}
-      </button>}
+      <div className="flex flex-wrap items-center gap-2">
+        {report && canEdit && (fixesStatus === null || fixesStatus === "failed") && <button type="button" className="platform-btn" onClick={() => { fixesStarted.current = true; void requestFixes(); }}>
+          <Wand2 size={16} /> Generate fixes
+        </button>}
+        {report && <button type="button" className="platform-btn platform-btn-primary" onClick={() => void downloadPdf()} disabled={pdfBusy || fixesStatus === "running"}>
+          {pdfBusy || fixesStatus === "running" ? <><Loader2 size={16} className="animate-spin" /> Preparing PDF…</> : <><Download size={16} /> Download PDF</>}
+        </button>}
+      </div>
     </div>
     {pdfError && <div role="alert" className="report-toolbar mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{pdfError}</div>}
+    {fixesError && <div role="alert" className="report-toolbar mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{fixesError}</div>}
+    {report && fixesStatus === "failed" && !fixesError && <div role="alert" className="report-toolbar mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{row?.fixes_error ?? "The fixes could not be generated. Try again."}</div>}
+    {report && fixesWorking && <div className="report-toolbar mt-5 flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-4 py-3 text-sm text-[var(--muted-foreground)]">
+      <Loader2 size={16} className="animate-spin text-[var(--primary)]" /> Preparing the ready-to-use fixes. This takes about a minute, and they will appear in the report when done.
+    </div>}
     {error && <div role="alert" className="report-toolbar mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
     {!row && !error && <p className="mt-6 text-sm text-[var(--muted-foreground)]">Loading…</p>}
     {row && (status === "queued" || status === "running") && <Progress step={row.step} language={row.language} />}
@@ -143,6 +178,6 @@ export default function TechnicalAuditReportPage() {
         {retrying ? <><Loader2 size={16} className="animate-spin" /> Starting…</> : <><RotateCcw size={16} /> Retry</>}
       </button>}
     </section>}
-    {report && <div className="mt-6"><TechnicalReportDocument report={report} logoUrl={company.logoUrl} /></div>}
+    {report && <div className="mt-6"><TechnicalReportDocument report={report} logoUrl={company.logoUrl} fixes={fixes} /></div>}
   </div>;
 }
