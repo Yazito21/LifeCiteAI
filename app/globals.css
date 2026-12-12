@@ -700,7 +700,7 @@ h3.normal-case { text-transform: none; }
 @media(max-width:1100px){.monthly-editor-layout{grid-template-columns:1fr}.monthly-slide-nav{position:static;display:flex;max-height:none;gap:.25rem;overflow-x:auto}.monthly-slide-nav>p{display:none}.monthly-slide-nav button{width:auto;min-width:max-content}.monthly-slide-nav button.is-active{box-shadow:inset 0 -3px var(--primary)}}
 @media(max-width:760px){.monthly-workspace{grid-template-columns:1fr}.monthly-form-panel{max-height:none;order:2}.monthly-preview-panel{order:1}.monthly-slide-preview{max-width:100%}.monthly-slide-top,.monthly-slide-footer{font-size:5px}.monthly-slide-heading h3{font-size:clamp(9px,2.1vw,15px)}.monthly-slide-content{font-size:clamp(6px,1.1vw,8px)}.monthly-kpi>span{font-size:5px}.monthly-kpi>strong{font-size:clamp(10px,2.3vw,17px)}.monthly-area-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}.monthly-area-grid section:nth-child(4),.monthly-area-grid section:nth-child(5){grid-column:span 1}}
 @media print{
-  body *{visibility:hidden!important}
+  body:has(.monthly-print) *{visibility:hidden!important}
   .monthly-print,.monthly-print *{visibility:visible!important}
   .monthly-print{position:absolute!important;left:0!important;top:0!important;width:100%!important;display:flex!important;flex-direction:column!important;gap:0!important}
   .monthly-print .monthly-slide{width:297mm!important;height:167mm!important;max-width:none!important;aspect-ratio:auto!important;border-radius:0!important;box-shadow:none!important;break-after:page!important;page-break-after:always!important}
@@ -1333,6 +1333,10 @@ a.shell-pill-glow:hover { background:rgba(255,179,71,.32); border-color:rgba(255
 
 @page tr { size: A4; margin: 12mm; }
 @media print {
+  /* Print only the report: hide everything that is neither the report nor one of its ancestors, so no blank sheet comes first. */
+  body:has(.tr-document) *:not(:has(.tr-document)):not(.tr-document):not(.tr-document *) { display: none !important; }
+  html:has(.tr-document), body:has(.tr-document) { height: auto !important; overflow: visible !important; }
+  body:has(.tr-document) :has(> .tr-document) { display: block !important; height: auto !important; overflow: visible !important; padding: 0 !important; margin: 0 !important; max-width: none !important; }
   .tr-document { box-shadow: none; border-radius: 0; padding: 0; max-width: none; width: auto; font-size: 11.5px; }
   .tr-cover { height: 250mm; }
 }
