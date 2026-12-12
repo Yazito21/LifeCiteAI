@@ -72,7 +72,7 @@ export function parseSummary(text: string, allowed: Set<string>): Summary {
 
 const FALLBACK: Record<string, Record<Lang, string>> = {
   score: {
-    en: "{company}'s website scores {geo}/100 for AI search readiness ({rating}). {critical} critical and {high} high-priority issues were found across {pages} pages.",
+    en: "{company}'s website scores {geo}/100 for AI search readiness ({rating}). {critical} critical and {high} high-priority issues were found across {pages} {pageWord}.",
     zh: "{company} 网站的 AI 搜索就绪度得分为 {geo}/100（{rating}）。在 {pages} 个页面中共发现 {critical} 个严重问题和 {high} 个高优先级问题。",
   },
   first: {
@@ -99,7 +99,7 @@ export const CATEGORY_LABELS: Record<Exclude<keyof ScoreSet, "geo">, Record<Lang
 /** Plain text used when the AI call fails; every figure comes straight from the measurements. */
 export function fallbackSummary(company: string, scores: ScoreSet, ratingText: string, counts: { critical: number; high: number }, pages: number, issues: Issue[], lang: Lang): Summary {
   const ratingShown = lang === "zh" ? RATING_ZH[ratingText] ?? ratingText : ratingText;
-  const paragraphs = [fill(FALLBACK.score[lang], { company, geo: scores.geo ?? 0, rating: ratingShown, critical: counts.critical, high: counts.high, pages })];
+  const paragraphs = [fill(FALLBACK.score[lang], { company, geo: scores.geo ?? 0, rating: ratingShown, critical: counts.critical, high: counts.high, pages, pageWord: pages === 1 ? "page" : "pages" })];
   if (issues[0]) paragraphs.push(fill(FALLBACK.first[lang], { title: issues[0].title }));
   const working = (Object.keys(CATEGORY_LABELS) as (keyof typeof CATEGORY_LABELS)[])
     .filter((key) => (scores[key] ?? 0) >= 70)

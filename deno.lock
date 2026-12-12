@@ -59,6 +59,7 @@
   "workspace": {
     "packageJson": {
       "dependencies": [
+        "npm:@sparticuz/chromium@^158.0.1",
         "npm:@supabase/supabase-js@^2.110.5",
         "npm:@tailwindcss/postcss@4",
         "npm:@types/node@20",
@@ -71,6 +72,7 @@
         "npm:jszip@^3.10.2",
         "npm:lucide-react@0.468",
         "npm:next@16.2.10",
+        "npm:puppeteer-core@^26.1.0",
         "npm:react-dom@19.2.4",
         "npm:react@19.2.4",
         "npm:tailwindcss@4",

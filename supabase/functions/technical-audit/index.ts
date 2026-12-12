@@ -27,6 +27,16 @@ import { type AuditFacts, type Lang, LANGS } from "./types.ts";
 
 export type AuditContext = { reportId: string; companyName: string; website: string | null; language: Lang };
 
+/** Hosts that belong to a marketplace or social network, never to the company's own website. */
+const THIRD_PARTY = /(?:^|\.)(?:grab\.com|grabfood\.com|foodpanda\.[a-z.]+|shopee\.[a-z.]+|lazada\.[a-z.]+|taobao\.com|tmall\.com|jd\.com|amazon\.[a-z.]+|facebook\.com|instagram\.com|linkedin\.com|tiktok\.com|youtube\.com|x\.com|twitter\.com|weibo\.com|xiaohongshu\.com|wikipedia\.org|github\.com|google\.com|linktr\.ee)$/i;
+
+/** The company's own website: the first listed domain that is not a marketplace or social profile. */
+export function pickWebsite(domains: string[] | null | undefined): string | null {
+  const list = (domains ?? []).map((d) => d.trim()).filter(Boolean);
+  const host = (d: string) => d.replace(/^https?:\/\//i, "").replace(/[/?#].*$/, "").replace(/^www\./i, "");
+  return list.find((d) => !THIRD_PARTY.test(host(d))) ?? list[0] ?? null;
+}
+
 export type AuditDeps = {
   fetch: typeof fetch;
   callAi: (messages: ChatMessage[], maxTokens: number, timeoutMs: number, retry: boolean) => Promise<OpenRouterResult>;
@@ -301,7 +311,7 @@ export async function handleRequest(req: Request, deps: HandlerDeps): Promise<Re
     if (!project) return json({ error: "PROJECT_NOT_FOUND" }, 404);
 
     await deps.expireStale(projectId);
-    const website = project.company_domains?.[0] ?? null;
+    const website = pickWebsite(project.company_domains);
     const inserted = await deps.insertReport({
       project_id: projectId, requested_by: userId, language, website, status: "running", step: "crawling",
     });

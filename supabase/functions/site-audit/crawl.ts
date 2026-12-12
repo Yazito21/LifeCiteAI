@@ -146,7 +146,11 @@ export async function crawlSite(domain: string, deps: Deps = {}): Promise<CrawlR
     return unreachable(origin, home.reason === "http_error" ? `The website returned HTTP ${home.status}.` : FAILURE_TEXT[home.reason]);
   }
   if (!home.contentType.includes("html")) return unreachable(origin, "The website did not return a web page.");
-  if (looksBlocked(home.body)) return unreachable(origin, "The website blocks automated visitors (bot protection), so it could not be audited.");
+  if (looksBlocked(home.body)) {
+    return unreachable(origin, CHALLENGE.test(home.body.slice(0, 20_000))
+      ? "The website blocks automated visitors (bot protection), so it could not be audited."
+      : "The homepage shows no readable text without JavaScript, so there was nothing to audit. Serving the content as HTML would fix this.");
+  }
   const homeOrigin = new URL(home.url).origin;
   const homepage: FetchedHtml = { url: home.url, status: home.status, html: home.body, ms: 0, headers: auditedHeaders(home.headers) };
 
