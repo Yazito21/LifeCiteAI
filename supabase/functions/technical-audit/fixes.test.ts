@@ -150,3 +150,16 @@ Deno.test("fixes action needs edit rights, a finished report, and a free claim",
   assertEquals((await call(handlerDeps({ ...editor, claimFixes: () => Promise.resolve(false) }))).status, 409);
   assertEquals((await call(handlerDeps({ ...editor, report: () => Promise.resolve(null) }))).status, 404);
 });
+
+Deno.test("rewrites keep every original number and the passage language", () => {
+  const src = "Our clinic is at Unit 8, Level 2, Wisma Care, 59200 Kuala Lumpur. Call 012 705 5571 on weekdays from 10 AM to 7 PM, and we welcome every patient who walks in, because our doctors take real care of the community they serve each day of the year.";
+  const passages = pickPassages([{ url: "https://a.test/", html: page(`<h2>Visit us</h2><p>${src}</p>`) }]);
+  assertEquals(passages.length, 1);
+  const run = (after: string) => parseRewrites(JSON.stringify({ rewrites: [{ id: "p1", after, why: "x" }] }), passages).length;
+  const dropsUnit = "Acme Clinic is at Unit 2, Level 2, Wisma Care, 59200 Kuala Lumpur. Call 012 705 5571 on weekdays from 10 AM to 7 PM; every patient is welcome and the doctors care for the community.";
+  assertEquals(run(dropsUnit), 0);
+  const english = "Acme Clinic is at Unit 8, Level 2, Wisma Care, 59200 Kuala Lumpur. Call 012 705 5571 on weekdays from 10 AM to 7 PM; every patient is welcome and the doctors care for the community.";
+  assertEquals(run(english), 1);
+  const chinese = "这家诊所位于吉隆坡 Wisma Care 2楼8室，邮编 59200。电话 012 705 5571，周一至周五上午 10 点至晚上 7 点，欢迎每一位患者前来就诊，医生用心照顾社区。";
+  assertEquals(run(chinese), 0); // an English passage may not turn into Chinese
+});
