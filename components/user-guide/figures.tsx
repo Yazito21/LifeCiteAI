@@ -32,9 +32,9 @@ function Svg({ w, h, children }: { w: number; h: number; children: ReactNode }) 
 function PipelineFigure() {
   const t = useT();
   const stages = [
-    { title: t("Collect", "收集"), lines: [t("Every prompt is sent to", "每条提示词发送给"), t("each chosen AI engine", "所选的 AI 引擎")], out: t("Stored responses", "已保存的回答") },
+    { title: t("Collect", "收集"), lines: [t("Every prompt is sent to", "每条提示词发送给"), t("each chosen AI engine", "所选的 AI 引擎")], out: t("Stored Responses", "已保存的回答") },
     { title: t("Process", "处理"), lines: [t("Mentions and cited pages", "提取公司提及"), t("are extracted", "与被引用网页")], out: t("Evidence", "每条回答的证据") },
-    { title: t("Analyse", "分析"), lines: [t("Scores, ranks and shares", "计算得分、排名"), t("are calculated", "与份额")], out: t("Daily metrics", "每日指标") },
+    { title: t("Analyse", "分析"), lines: [t("Scores, ranks and shares", "计算得分、排名"), t("are calculated", "与份额")], out: t("Daily Metrics", "每日指标") },
     { title: t("Act", "行动"), lines: [t("Trends are read, compared", "解读趋势、对比"), t("and turned into action", "并转化为行动")], out: t("Decisions", "决策") },
   ];
   return (
@@ -125,7 +125,7 @@ function MentionFigure() {
   const t = useT();
   return (
     <div>
-      <p className="fg-mention-label">{t("Answer text", "回答文本")}</p>
+      <p className="fg-mention-label">{t("Answer Text", "回答文本")}</p>
       <p className="fg-mention-text">
         <mark className="fg-hit">Lifewood</mark>
         {t(" is a data services company ", " 是一家数据服务公司 ")}
@@ -143,7 +143,7 @@ function MentionFigure() {
       </div>
       <div className="guide-table-wrap">
         <table className="guide-table">
-          <thead><tr><th>{t("Company", "公司")}</th><th>{t("Presence", "出现")}</th><th>{t("Mention count", "提及次数")}</th></tr></thead>
+          <thead><tr><th>{t("Company", "公司")}</th><th>{t("Presence", "出现")}</th><th>{t("Mention Count", "提及次数")}</th></tr></thead>
           <tbody>
             <tr><td>Lifewood</td><td>1</td><td>2</td></tr>
             <tr><td>Acme</td><td>1</td><td>1</td></tr>
@@ -327,8 +327,8 @@ function CitationsFigure() {
   const t = useT();
   const tiles = [
     { y: 10, label: t("Occurrences", "引用次数"), sub: t("a + b (response 1) + a (response 2)", "a + b（回答 1）+ a（回答 2）"), n: 3 },
-    { y: 82, label: t("Unique pages", "唯一页面数"), sub: "example.com/a, example.com/b", n: 2 },
-    { y: 154, label: t("Unique domains", "唯一域名数"), sub: "example.com", n: 1 },
+    { y: 82, label: t("Unique Pages", "唯一页面数"), sub: "example.com/a, example.com/b", n: 2 },
+    { y: 154, label: t("Unique Domains", "唯一域名数"), sub: "example.com", n: 1 },
   ];
   return (
     <Svg w={960} h={230}>
@@ -383,9 +383,9 @@ function LeaderboardFigure() {
       <circle cx={210} cy={12} r={6} className="sun" />
       <text x={222} y={16} className="s">{t("Competitor", "竞争对手")}</text>
       <rect x={620} y={16} width={340} height={214} rx={14} className="soft" />
-      <text x={640} y={48} className="b">{t("Company mean", "公司平均值")}</text>
+      <text x={640} y={48} className="b">{t("Company Mean", "公司平均值")}</text>
       <text x={640} y={70} className="m s">(30 + 40 + 35) ÷ 3 = 35.0</text>
-      <text x={640} y={110} className="b">{t("Competitor mean", "竞争对手平均值")}</text>
+      <text x={640} y={110} className="b">{t("Competitor Mean", "竞争对手平均值")}</text>
       <text x={640} y={132} className="m s">(40 + 50) ÷ 2 = 45.0</text>
       <text x={640} y={150} className="m s">{t("the day with no data is skipped", "无数据的那一天被跳过")}</text>
       <text x={640} y={198} className="b">{t("45.0 > 35.0: the competitor ranks higher", "45.0 > 35.0：竞争对手排名更高")}</text>
@@ -397,12 +397,12 @@ function LeaderboardFigure() {
 function GeoWeightsFigure() {
   const t = useT();
   const cats = [
-    { w: 25, lines: [t("AI citability", "AI 可引用性")] },
-    { w: 20, lines: [t("Company authority", "公司权威性")] },
+    { w: 25, lines: [t("AI Citability", "AI 可引用性")] },
+    { w: 20, lines: [t("Company Authority", "公司权威性")] },
     { w: 20, lines: [t("Content E-E-A-T", "内容 E-E-A-T")] },
     { w: 15, lines: [t("Technical GEO", "技术 GEO")] },
-    { w: 10, lines: [t("Structured", "结构化"), t("data", "数据")] },
-    { w: 10, lines: [t("Platform", "平台"), t("visibility", "可见度")] },
+    { w: 10, lines: [t("Structured", "结构化"), t("Data", "数据")] },
+    { w: 10, lines: [t("Platform", "平台"), t("Visibility", "可见度")] },
   ];
   let x = 40;
   return (
@@ -431,19 +431,19 @@ function GeoWeightsFigure() {
 function WorkspaceMapFigure() {
   const t = useT();
   const groups = [
-    { title: t("Read results", "查看结果"), tabs: [
+    { title: t("Read Results", "查看结果"), tabs: [
       [t("Dashboard", "仪表板"), t("Latest scores, run tracking", "最新得分、运行追踪")],
       [t("Analytics", "分析"), t("Trends and engine comparison", "趋势与引擎对比")],
       [t("Citations", "引用"), t("Pages the engines cite", "引擎引用的页面")],
       [t("Leaderboards", "排行榜"), t("You versus competitors", "公司与竞争对手对比")],
       [t("Responses", "回答"), t("The answers themselves", "引擎给出的回答")],
     ] },
-    { title: t("Manage inputs", "管理输入"), tabs: [
+    { title: t("Manage Inputs", "管理输入"), tabs: [
       [t("Competitors", "竞争对手"), t("Companies you compare with", "用于比较的公司")],
       [t("Prompts", "提示词"), t("Questions put to the engines", "向引擎提出的问题")],
       [t("Settings", "设置"), t("Company, sites, engines", "公司、网站、引擎")],
     ] },
-    { title: t("Produce outputs", "产出成果"), tabs: [
+    { title: t("Produce Outputs", "产出成果"), tabs: [
       [t("Samples", "样本"), t("Test runs, nothing stored", "测试运行，不保存")],
       [t("Reports", "报告"), t("Downloads, notes, reports", "下载、备注、报告")],
     ] },
@@ -473,6 +473,340 @@ function WorkspaceMapFigure() {
   );
 }
 
+/* 14. Search versus answer ------------------------------------------------------------------- */
+function SearchVsAnswerFigure() {
+  const t = useT();
+  return (
+    <Svg w={960} h={330}>
+      {/* left: traditional search */}
+      <rect x={10} y={10} width={450} height={310} rx={14} className="box" />
+      <text x={235} y={42} className="c b" style={{ fontSize: 17 }}>{t("Traditional Search", "传统搜索")}</text>
+      <rect x={40} y={58} width={390} height={30} rx={15} className="soft" />
+      <text x={235} y={78} className="c s">{t("“best project management software”", "“最好的项目管理软件”")}</text>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <g key={i}>
+          <rect x={40} y={102 + i * 31} width={390} height={25} rx={6} className="box" />
+          <text x={52} y={119 + i * 31} className="s b">{i + 1}</text>
+          <rect x={72} y={110 + i * 31} width={150 + ((i * 37) % 90)} height={8} rx={4} className="grey" />
+        </g>
+      ))}
+      <text x={235} y={278} className="c s b">{t("A ranked list of links", "一份按排名排列的链接列表")}</text>
+      <text x={235} y={298} className="c m s">{t("The reader chooses a page and clicks", "读者自行挑选网页并点击")}</text>
+
+      {/* right: answer engine */}
+      <rect x={500} y={10} width={450} height={310} rx={14} className="box" />
+      <text x={725} y={42} className="c b" style={{ fontSize: 17 }}>{t("AI Answer Engine", "AI 回答引擎")}</text>
+      <rect x={530} y={58} width={390} height={30} rx={15} className="soft" />
+      <text x={725} y={78} className="c s">{t("“best project management software”", "“最好的项目管理软件”")}</text>
+      <rect x={530} y={102} width={390} height={116} rx={10} className="box" />
+      <rect x={546} y={116} width={300} height={7} rx={3.5} className="grey" />
+      <rect x={546} y={132} width={250} height={7} rx={3.5} className="grey" />
+      <rect x={546} y={152} width={108} height={24} rx={12} className="acc" />
+      <text x={600} y={168} className="c s b acc-t">{t("Your company", "您的公司")}</text>
+      <rect x={664} y={156} width={174} height={7} rx={3.5} className="grey" />
+      <rect x={546} y={186} width={330} height={7} rx={3.5} className="grey" />
+      <rect x={546} y={200} width={200} height={7} rx={3.5} className="grey" />
+      <text x={546} y={240} className="s m">{t("Sources", "来源")}</text>
+      {[t("Website", "官网"), t("Directory", "目录平台"), t("News", "新闻")].map((label, i) => (
+        <g key={i}>
+          <rect x={604 + i * 92} y={226} width={82} height={20} rx={10} className="soft" />
+          <text x={645 + i * 92} y={240} className="c s">{label}</text>
+        </g>
+      ))}
+      <text x={725} y={278} className="c s b">{t("One written answer that names a few companies", "一段直接点名少数公司的文字回答")}</text>
+      <text x={725} y={298} className="c m s">{t("The reader often stops reading here", "读者往往读到这里就不再继续")}</text>
+    </Svg>
+  );
+}
+
+/* 15. The four levels of AI visibility ------------------------------------------------------- */
+function VisibilityLadderFigure() {
+  const t = useT();
+  const steps = [
+    { name: t("Found", "被发现"), line: [t("The engine can reach", "引擎能够抓取"), t("and read your pages", "并读取您的网页")], gauge: t("Precondition", "前提条件"), tool: t("Website Audit", "网站审计") },
+    { name: t("Understood", "被理解"), line: [t("The engine describes", "引擎对公司的描述"), t("the company correctly", "准确无误")], gauge: t("Precondition", "前提条件"), tool: t("Read the responses", "阅读回答原文") },
+    { name: t("Mentioned", "被提及"), line: [t("The company is named", "公司在回答文本中"), t("in the answer text", "被点名")], gauge: t("Measured", "可衡量"), tool: t("Visibility score · Share of voice · Position", "可见度得分 · 声量份额 · 位置") },
+    { name: t("Cited", "被引用"), line: [t("Your pages are listed", "您的网页被列为"), t("as a source", "答案来源")], gauge: t("Measured", "可衡量"), tool: t("Citations", "引用") },
+  ];
+  return (
+    <Svg w={960} h={360}>
+      {steps.map((st, i) => {
+        const x = 20 + i * 235;
+        const h = 90 + i * 40;
+        const top = 230 - h + 40;
+        const measured = i >= 2;
+        return (
+          <g key={i}>
+            <rect x={x} y={top} width={215} height={h} rx={12} className={measured ? "acc" : "soft"} />
+            <text x={x + 107} y={top + 32} className={"c b" + (measured ? " acc-t" : "")} style={{ fontSize: 19 }}>{i + 1}. {st.name}</text>
+            <text x={x + 107} y={top + 56} className={"c s" + (measured ? " acc-t" : " m")}>{st.line[0]}</text>
+            <text x={x + 107} y={top + 73} className={"c s" + (measured ? " acc-t" : " m")}>{st.line[1]}</text>
+            <rect x={x} y={285} width={215} height={62} rx={10} className="box" />
+            <text x={x + 107} y={306} className="c s b">{st.gauge}</text>
+            <text x={x + 107} y={326} className="c m s">{st.tool.split(" · ")[0]}</text>
+            {st.tool.includes(" · ") && <text x={x + 107} y={341} className="c m s">{st.tool.split(" · ").slice(1).join(" · ")}</text>}
+          </g>
+        );
+      })}
+      <path d="M40 22 H920" className="arr" />
+      <text x={480} y={14} className="c m s">{t("Each level depends on the one before it", "每一层都依赖于前一层")}</text>
+    </Svg>
+  );
+}
+
+/* 16. How an answer engine builds an answer -------------------------------------------------- */
+function AnswerAnatomyFigure() {
+  const t = useT();
+  return (
+    <Svg w={960} h={300}>
+      <rect x={10} y={100} width={170} height={100} rx={12} className="soft" />
+      <text x={95} y={138} className="c b">{t("The question", "问题")}</text>
+      <text x={95} y={160} className="c m s">{t("A prompt typed by", "由真实用户")}</text>
+      <text x={95} y={177} className="c m s">{t("a real customer", "输入的提示词")}</text>
+      <path d="M184 150 H250" className="arr" />
+
+      <rect x={254} y={14} width={300} height={272} rx={14} className="box" />
+      <text x={404} y={42} className="c b" style={{ fontSize: 16 }}>{t("The Answer Engine", "回答引擎")}</text>
+      <rect x={276} y={58} width={256} height={92} rx={10} className="soft" />
+      <text x={404} y={86} className="c b s">{t("Learned Knowledge", "已学到的知识")}</text>
+      <text x={404} y={106} className="c m s">{t("Patterns absorbed while the", "语言模型在训练期间")}</text>
+      <text x={404} y={122} className="c m s">{t("language model was trained", "所吸收的规律")}</text>
+      <rect x={276} y={162} width={256} height={92} rx={10} className="soft" />
+      <text x={404} y={190} className="c b s">{t("Live Web Search", "实时网络搜索")}</text>
+      <text x={404} y={210} className="c m s">{t("Pages found and read at the", "提问当下查找并读取的")}</text>
+      <text x={404} y={226} className="c m s">{t("moment the question is asked", "网页")}</text>
+      <text x={404} y={274} className="c m s">{t("Combined into one written answer", "合并为一段文字回答")}</text>
+      <path d="M558 150 H624" className="arr" />
+
+      <rect x={628} y={14} width={322} height={272} rx={14} className="box" />
+      <text x={789} y={42} className="c b" style={{ fontSize: 16 }}>{t("What the Reader Sees", "读者看到的内容")}</text>
+      <rect x={648} y={58} width={282} height={116} rx={10} className="soft" />
+      <rect x={664} y={74} width={230} height={7} rx={3.5} className="grey" />
+      <rect x={664} y={92} width={92} height={22} rx={11} className="acc" />
+      <text x={710} y={107} className="c s b acc-t">{t("Mention", "提及")}</text>
+      <rect x={766} y={96} width={128} height={7} rx={3.5} className="grey" />
+      <rect x={664} y={126} width={250} height={7} rx={3.5} className="grey" />
+      <rect x={664} y={142} width={180} height={7} rx={3.5} className="grey" />
+      <rect x={648} y={190} width={282} height={84} rx={10} className="soft" />
+      <text x={789} y={214} className="c b s">{t("Citations", "引用")}</text>
+      {[t("Page A", "网页 A"), t("Page B", "网页 B"), t("Page C", "网页 C")].map((label, i) => (
+        <g key={i}>
+          <rect x={664 + i * 90} y={228} width={80} height={22} rx={11} className="box" />
+          <text x={704 + i * 90} y={243} className="c s">{label}</text>
+        </g>
+      ))}
+      <text x={789} y={266} className="c m s">{t("Pages the answer relied on", "答案所依据的网页")}</text>
+    </Svg>
+  );
+}
+
+/* 17. SEO, AEO and GEO ----------------------------------------------------------------------- */
+function SeoAeoGeoFigure() {
+  const t = useT();
+  return (
+    <Svg w={960} h={400}>
+      <circle cx={430} cy={150} r={118} className="grey" style={{ fillOpacity: 0.55 }} />
+      <circle cx={550} cy={150} r={118} className="acc" style={{ fillOpacity: 0.35 }} />
+      <circle cx={490} cy={255} r={118} className="sun" style={{ fillOpacity: 0.45 }} />
+      <text x={385} y={128} className="c b" style={{ fontSize: 22 }}>SEO</text>
+      <text x={595} y={128} className="c b" style={{ fontSize: 22 }}>AEO</text>
+      <text x={490} y={335} className="c b" style={{ fontSize: 22 }}>GEO</text>
+      <text x={490} y={160} className="c b s">{t("Clear, credible,", "清晰、可信、")}</text>
+      <text x={490} y={176} className="c b s">{t("well-structured", "结构良好的")}</text>
+      <text x={490} y={192} className="c b s">{t("content", "内容")}</text>
+
+      <text x={30} y={86} className="b" style={{ fontSize: 16 }}>{t("Search Engine Optimisation", "搜索引擎优化")}</text>
+      <text x={30} y={110} className="m s">{t("Goal: rank high in the list of links.", "目标：在链接列表中排名靠前。")}</text>
+      <text x={30} y={128} className="m s">{t("Measured by rankings and clicks.", "以排名和点击量衡量。")}</text>
+
+      <text x={690} y={86} className="b" style={{ fontSize: 16 }}>{t("Answer Engine Optimisation", "答案引擎优化")}</text>
+      <text x={690} y={110} className="m s">{t("Goal: be the information an engine", "目标：成为引擎在用户提问时")}</text>
+      <text x={690} y={128} className="m s">{t("picks when a person asks a question.", "所选取的信息。")}</text>
+
+      <text x={690} y={300} className="b" style={{ fontSize: 16 }}>{t("Generative Engine Optimisation", "生成式引擎优化")}</text>
+      <text x={690} y={324} className="m s">{t("Goal: improve the content, evidence and", "目标：优化内容、证据和信号，")}</text>
+      <text x={690} y={342} className="m s">{t("signals that help AI understand and cite you.", "帮助 AI 理解并引用您。")}</text>
+    </Svg>
+  );
+}
+
+/* 18. The framework: one setup stage and five pillars ---------------------------------------- */
+function FivePillarsFigure() {
+  const t = useT();
+  const pillars = [
+    { n: 1, name: t("Website", "网站"), goal: [t("Easy to crawl,", "易于抓取、"), t("understand and cite", "理解和引用")], tool: t("Technical Audit", "技术审计") },
+    { n: 2, name: t("Knowledge", "知识"), goal: [t("Fill gaps with", "用有价值的资源"), t("useful resources", "填补知识空白")], tool: t("Prompts · Citations", "提示词 · 引用") },
+    { n: 3, name: t("Branding", "品牌"), goal: [t("Strengthen authority", "在全网强化"), t("across the web", "品牌权威")], tool: t("Competitors · Citations", "竞争对手 · 引用") },
+    { n: 4, name: t("Community", "社群"), goal: [t("Join relevant", "参与相关的"), t("conversations", "行业对话")], tool: t("Done outside the platform", "在平台之外进行") },
+    { n: 5, name: t("Monitoring", "监测"), goal: [t("Measure visibility,", "衡量可见度，"), t("guide next actions", "指导下一步行动")], tool: t("Dashboard · Reports", "仪表板 · 报告") },
+  ];
+  return (
+    <Svg w={960} h={380}>
+      <rect x={10} y={8} width={940} height={74} rx={12} className="acc" />
+      <text x={480} y={36} className="c b acc-t" style={{ fontSize: 16 }}>{t("Stage 0 · Setup: build a reliable starting point", "阶段 0 · 准备：建立可靠的起点")}</text>
+      <text x={480} y={60} className="c s acc-t">{t("Verified brand profile · service categories · tracking prompts · competitor list · baseline measurement", "已核实的品牌档案 · 服务类别 · 追踪提示词 · 竞争对手清单 · 基线衡量")}</text>
+      {pillars.map((p, i) => {
+        const x = 10 + i * 190;
+        return (
+          <g key={i}>
+            <rect x={x} y={104} width={176} height={200} rx={12} className="box" />
+            <circle cx={x + 88} cy={134} r={16} className={i % 2 === 0 ? "acc" : "sun"} />
+            <text x={x + 88} y={140} className={"c b" + (i % 2 === 0 ? " acc-t" : "")}>{p.n}</text>
+            <text x={x + 88} y={176} className="c b" style={{ fontSize: 18 }}>{p.name}</text>
+            <text x={x + 88} y={204} className="c m s">{p.goal[0]}</text>
+            <text x={x + 88} y={221} className="c m s">{p.goal[1]}</text>
+            <rect x={x + 10} y={246} width={156} height={44} rx={10} className="soft" />
+            <text x={x + 88} y={264} className="c s b">{t("In the Platform", "平台中的位置")}</text>
+            <text x={x + 88} y={281} className="c m s" style={{ fontSize: 11 }}>{p.tool}</text>
+          </g>
+        );
+      })}
+      <path d="M850 308 V338 H100 V312" className="arr" />
+      <text x={475} y={362} className="c m s">{t("Monitoring feeds what it learns back into every pillar: the work is a continuous cycle, not a fixed sequence.", "监测所获的发现会反馈到每个支柱：工作是持续的循环，而不是固定的顺序。")}</text>
+    </Svg>
+  );
+}
+
+/* 19. The improvement cycle ------------------------------------------------------------------ */
+function ImprovementCycleFigure() {
+  const t = useT();
+  const nodes = [
+    { title: t("Measure", "衡量"), lines: [t("Run tracking and", "运行追踪，"), t("read the Dashboard", "查看仪表板")] },
+    { title: t("Diagnose", "诊断"), lines: [t("Find where and why using", "借助分析、引用、"), t("Analytics, Citations, Audit", "排行榜和审计找出原因")] },
+    { title: t("Act", "行动"), lines: [t("Improve the website, content", "改进网站、内容"), t("and presence across the web", "与全网形象")] },
+    { title: t("Re-measure", "再衡量"), lines: [t("Compare the same", "用相同的周期、"), t("period and engines", "引擎做对比")] },
+  ];
+  return (
+    <Svg w={960} h={250}>
+      {nodes.map((n, i) => {
+        const x = 10 + i * 240;
+        return (
+          <g key={i}>
+            <rect x={x} y={20} width={210} height={130} rx={14} className={i % 2 === 0 ? "soft" : "box"} />
+            <circle cx={x + 105} cy={46} r={15} className="acc" />
+            <text x={x + 105} y={51} className="c b acc-t">{i + 1}</text>
+            <text x={x + 105} y={86} className="c b" style={{ fontSize: 18 }}>{n.title}</text>
+            <text x={x + 105} y={110} className="c m s">{n.lines[0]}</text>
+            <text x={x + 105} y={127} className="c m s">{n.lines[1]}</text>
+            {i < 3 && <path d={`M${x + 214} 85 H${x + 236}`} className="arr" />}
+          </g>
+        );
+      })}
+      <path d="M865 156 V208 H115 V160" className="arr" />
+      <text x={490} y={232} className="c m s">{t("Changes take time to appear in AI answers, so judge a trend over weeks, not a single day.", "改动需要时间才会体现在 AI 回答中，请按数周的趋势而不是单日来判断。")}</text>
+    </Svg>
+  );
+}
+
+/* 20. The framework infographic -------------------------------------------------------------- */
+function FrameworkImageFigure() {
+  const { language } = usePlatformLanguage();
+  const zh = language === "zh";
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={zh ? "/aeo-geo-framework-zh.webp" : "/aeo-geo-framework-en.webp"} width={2560} height={1440} loading="lazy"
+      alt={zh ? "AEO 与 GEO 框架：一个准备阶段和五大支柱" : "The AEO and GEO framework: one setup stage and five pillars"} data-no-translate="true" />
+  );
+}
+
+/* 21. Where the eight engines get their answers ---------------------------------------------- */
+function EngineSpectrumFigure() {
+  const t = useT();
+  const chip = (x: number, y: number, w: number, label: string, solid = false) => (
+    <g key={label}>
+      <rect x={x} y={y} width={w} height={26} rx={13} className={solid ? "acc" : "box"} />
+      <text x={x + w / 2} y={y + 18} className={"c s b" + (solid ? " acc-t" : "")}>{label}</text>
+    </g>
+  );
+  return (
+    <Svg w={960} h={372}>
+      <path d="M40 22 H920" className="arr" />
+      <text x={480} y={14} className="c m s">{t("Increasing reliance on live web search", "对实时网络搜索的依赖逐渐增强")}</text>
+
+      <rect x={10} y={40} width={280} height={320} rx={14} className="soft" />
+      <text x={150} y={72} className="c b" style={{ fontSize: 17 }}>{t("Stored knowledge only", "仅凭已存储的知识")}</text>
+      <text x={150} y={96} className="c m s">{t("No search tool is provided.", "不提供搜索工具。")}</text>
+      <text x={150} y={113} className="c m s">{t("The answer rests on what the model", "回答完全依据模型在训练中")}</text>
+      <text x={150} y={130} className="c m s">{t("learned during training.", "所学到的内容。")}</text>
+      {chip(75, 152, 150, "DeepSeek", true)}
+      <rect x={30} y={290} width={240} height={52} rx={10} className="box" />
+      <text x={150} y={312} className="c s b">{t("Source list recorded?", "是否记录来源列表？")}</text>
+      <text x={150} y={330} className="c m s">{t("No", "否")}</text>
+
+      <rect x={310} y={40} width={400} height={320} rx={14} className="box" />
+      <text x={510} y={72} className="c b" style={{ fontSize: 17 }}>{t("Stored knowledge plus live web search", "已存储的知识加实时网络搜索")}</text>
+      <text x={510} y={96} className="c m s">{t("A search tool is provided and the engine is", "引擎获得搜索工具，并被要求使用它；")}</text>
+      <text x={510} y={113} className="c m s">{t("asked to use it; the engine decides how.", "具体如何搜索由引擎自行决定。")}</text>
+      {chip(340, 138, 110, "ChatGPT")}{chip(460, 138, 110, "Gemini")}{chip(580, 138, 110, "Claude")}
+      {chip(340, 174, 110, t("Doubao", "豆包"))}{chip(460, 174, 110, t("Qwen", "通义千问"))}{chip(580, 174, 110, "Kimi")}
+      <rect x={330} y={290} width={360} height={52} rx={10} className="soft" />
+      <text x={510} y={312} className="c s b">{t("Source list recorded?", "是否记录来源列表？")}</text>
+      <text x={510} y={330} className="c m s">{t("Yes, except Kimi, which returns none", "是，Kimi 除外（不返回来源）")}</text>
+
+      <rect x={730} y={40} width={220} height={320} rx={14} className="soft" />
+      <text x={840} y={72} className="c b" style={{ fontSize: 17 }}>{t("Search-led", "以搜索为主导")}</text>
+      <text x={840} y={96} className="c m s">{t("Search is built into the", "搜索内置于引擎本身，")}</text>
+      <text x={840} y={113} className="c m s">{t("engine; answers are composed", "回答由检索到的")}</text>
+      <text x={840} y={130} className="c m s">{t("from the pages retrieved.", "网页组合而成。")}</text>
+      {chip(775, 152, 130, "Perplexity", true)}
+      <rect x={750} y={290} width={180} height={52} rx={10} className="box" />
+      <text x={840} y={312} className="c s b">{t("Source list recorded?", "是否记录来源列表？")}</text>
+      <text x={840} y={330} className="c m s">{t("Yes", "是")}</text>
+    </Svg>
+  );
+}
+
+/* 22. One request, one answer ---------------------------------------------------------------- */
+function EngineRequestFigure() {
+  const t = useT();
+  return (
+    <Svg w={960} h={330}>
+      <rect x={10} y={20} width={210} height={290} rx={14} className="box" />
+      <text x={115} y={48} className="c b" style={{ fontSize: 16 }}>{t("What the platform sends", "平台发送的内容")}</text>
+      {[
+        [t("Your prompt", "您的提示词"), t("exactly as written", "按原文发送")],
+        [t("Standing instruction", "固定指令"), t("impartial, uses sources", "中立，并使用来源")],
+        [t("Location signal", "地区信息"), t("where supported", "在支持的引擎中")],
+      ].map((row, i) => (
+        <g key={i}>
+          <rect x={26} y={66 + i * 76} width={178} height={62} rx={10} className="soft" />
+          <text x={115} y={92 + i * 76} className="c b s">{row[0]}</text>
+          <text x={115} y={112 + i * 76} className="c m s">{row[1]}</text>
+        </g>
+      ))}
+      <path d="M224 165 H266" className="arr" />
+
+      <rect x={270} y={20} width={420} height={290} rx={14} className="box" />
+      <text x={480} y={48} className="c b" style={{ fontSize: 16 }}>{t("Inside the answer engine", "回答引擎内部")}</text>
+      <text x={480} y={66} className="c m s">{t("A fresh request: no chat history, no account memory", "全新的请求：没有聊天记录，也没有账户记忆")}</text>
+      <rect x={290} y={86} width={380} height={86} rx={10} className="soft" />
+      <text x={480} y={112} className="c b s">{t("Live web search (when the engine searches)", "实时网络搜索（当引擎进行搜索时）")}</text>
+      <text x={480} y={132} className="c m s">{t("Pages are found and read at the moment of the question", "在提问当下查找并读取网页")}</text>
+      <text x={480} y={150} className="c m s">{t("The sources used can be listed with the answer", "所用来源可随回答一并列出")}</text>
+      <rect x={290} y={184} width={380} height={86} rx={10} className="soft" />
+      <text x={480} y={210} className="c b s">{t("Stored knowledge (always available)", "已存储的知识（始终可用）")}</text>
+      <text x={480} y={230} className="c m s">{t("What the model learned in training", "模型在训练中所学到的内容")}</text>
+      <text x={480} y={248} className="c m s">{t("Broad, but fixed at a point in time", "范围广，但停留在某个时间点")}</text>
+      <text x={480} y={296} className="c s b">{t("The two are combined into one written answer", "两者合并为一段文字回答")}</text>
+      <path d="M694 165 H736" className="arr" />
+
+      <rect x={740} y={20} width={210} height={290} rx={14} className="box" />
+      <text x={845} y={48} className="c b" style={{ fontSize: 16 }}>{t("What the platform stores", "平台保存的内容")}</text>
+      {[
+        [t("The answer text", "回答文本"), t("mentions are found here", "提及从中识别")],
+        [t("Sources", "来源"), t("cited and consulted pages", "被引用和被查阅的网页")],
+        [t("Model and settings", "模型与设置"), t("for every response", "随每条回答保存")],
+      ].map((row, i) => (
+        <g key={i}>
+          <rect x={756} y={66 + i * 76} width={178} height={62} rx={10} className="soft" />
+          <text x={845} y={92 + i * 76} className="c b s">{row[0]}</text>
+          <text x={845} y={112 + i * 76} className="c m s">{row[1]}</text>
+        </g>
+      ))}
+    </Svg>
+  );
+}
+
 export const FIGURES: Record<FigureId, () => ReactNode> = {
   pipeline: PipelineFigure,
   "run-flow": RunFlowFigure,
@@ -487,4 +821,13 @@ export const FIGURES: Record<FigureId, () => ReactNode> = {
   leaderboard: LeaderboardFigure,
   "geo-weights": GeoWeightsFigure,
   "workspace-map": WorkspaceMapFigure,
+  "search-vs-answer": SearchVsAnswerFigure,
+  "visibility-ladder": VisibilityLadderFigure,
+  "answer-anatomy": AnswerAnatomyFigure,
+  "seo-aeo-geo": SeoAeoGeoFigure,
+  "five-pillars": FivePillarsFigure,
+  "improvement-cycle": ImprovementCycleFigure,
+  "framework-image": FrameworkImageFigure,
+  "engine-spectrum": EngineSpectrumFigure,
+  "engine-request": EngineRequestFigure,
 };

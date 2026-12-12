@@ -14,12 +14,12 @@ export const interpretingResults: GuidePage = {
       zh: "数据只有促成正确的决策才有价值。本页提供解读数字的方法、针对异常结果的简短排查流程，以及保持底层数据整洁的一些习惯。",
     } },
 
-    { t: "h2", id: "reading", text: { en: "Reading the numbers together", zh: "把数字放在一起解读" } },
+    { t: "h2", id: "reading", text: { en: "Reading the Figures Together", zh: "把数字放在一起解读" } },
     { t: "p", text: {
       en: "No single metric tells the whole story. Each answers a different question, and the useful insight often lies in how they differ.",
       zh: "没有任何单一指标能讲述全部故事。每个指标回答不同的问题，有价值的洞察往往来自它们之间的差异。",
     } },
-    { t: "table", head: [{ en: "If you see…", zh: "如果您看到…" }, { en: "It may mean…", zh: "可能意味着…" }], rows: [
+    { t: "table", head: [{ en: "If You See…", zh: "如果您看到…" }, { en: "It May Mean…", zh: "可能意味着…" }], rows: [
       [{ en: "High score, but a poor rank", zh: "得分高，排名却靠后" }, { en: "The company is often mentioned, but competitors are mentioned even more often. The whole category is visible; the company is not leading it.", zh: "公司经常被提到，但竞争对手被提到得更多。整个类别的可见度都高，公司并未处于领先地位。" }],
       [{ en: "Good score, but a high (poor) average position", zh: "得分不错，但平均位置数值偏高（较差）" }, { en: "The company appears, but late in the answer, after the engine has named others. Being named is not the same as being recommended first.", zh: "公司会出现，但在引擎先提到其他公司之后才被提到。被提及并不等于被优先推荐。" }],
       [{ en: "Share of voice is low but the score is decent", zh: "声量份额低但得分尚可" }, { en: "The company appears in many answers but is named briefly, while competitors are discussed at length.", zh: "公司出现在许多回答中，但只是被简短提及，而竞争对手被详细论述。" }],
@@ -27,7 +27,7 @@ export const interpretingResults: GuidePage = {
       [{ en: "One engine much higher than the others", zh: "某个引擎的得分远高于其他引擎" }, { en: "Engines draw on different sources. Look at the engine-by-engine cards on the Analytics page and read that engine's answers.", zh: "各引擎采用的来源不同。请查看分析页面中按引擎划分的卡片，并阅读该引擎的回答。" }],
     ] },
 
-    { t: "h2", id: "trends", text: { en: "Trends, not single days", zh: "看趋势，而不是单日" } },
+    { t: "h2", id: "trends", text: { en: "Trends Over Single Days", zh: "看趋势，而不是单日" } },
     { t: "ul", items: [
       { en: "Treat one day's figure as a sample. Wait for several runs before concluding that something has changed.", zh: "把单日数据当作一个样本。等多次运行之后，再判断是否真的发生了变化。" },
       { en: "Remember the granularity: with few responses in a category, one answer moves the score by several points. Compare **Overall**, which pools more answers, before reading much into a small category.", zh: "留意颗粒度：类别内回答较少时，一条回答就会使得分变动好几个百分点。在对小类别作出过多解读之前，先参考汇总了更多回答的**总体**数据。" },
@@ -35,7 +35,7 @@ export const interpretingResults: GuidePage = {
       { en: "A change in the **prompts**, **mention terms** or **competitor list** can move numbers without any change in how the engines behave. Note when you make such changes, and read the trend around them with care.", zh: "**提示词**、**提及词**或**竞争对手名单**的变动，可能在引擎行为没有任何改变的情况下使数字发生变化。请记录您做出此类更改的时间，并谨慎解读其前后的趋势。" },
     ] },
 
-    { t: "h2", id: "investigate", text: { en: "Investigating a surprising number", zh: "排查令人意外的数字" } },
+    { t: "h2", id: "investigate", text: { en: "Investigating Unexpected Figures", zh: "排查令人意外的数字" } },
     { t: "ol", items: [
       { en: "Open **Responses** for the same dates, category and engine. Read several of the actual answers.", zh: "打开**回答**页面，选择相同的日期、类别和引擎，阅读几条实际的回答。" },
       { en: "Check whether the “mentioned” label agrees with what you read. If the company is clearly named but not detected, a name variant is probably missing from the mention terms (see below).", zh: "核对“已提及”标签是否与您所读的内容一致。如果公司明明被点名却没有被识别，很可能是提及词中缺少某个名称变体（见下文）。" },
@@ -44,8 +44,8 @@ export const interpretingResults: GuidePage = {
       { en: "Use **Samples** to test a rewritten prompt without disturbing the official record.", zh: "使用**样本**测试改写后的提示词，而不会干扰正式记录。" },
     ] },
 
-    { t: "h2", id: "setup", text: { en: "Keeping the setup in good order", zh: "保持设置整洁" } },
-    { t: "h3", text: { en: "Mention terms and names", zh: "提及词与名称" } },
+    { t: "h2", id: "setup", text: { en: "Maintaining the Project Setup", zh: "保持设置整洁" } },
+    { t: "h3", text: { en: "Mention Terms and Names", zh: "提及词与名称" } },
     { t: "ul", items: [
       { en: "List every way the company is commonly written: full legal name, short name, product names that customers use, and names in other languages. Enter the websites too.", zh: "列出公司常见的所有写法：法定全称、简称、客户常用的产品名称，以及其他语言的名称，同时填入网站。" },
       { en: "Avoid terms that are also ordinary words or that belong to other organisations. A short or common term will produce false mentions. If a local name is doubtful, leave it out until you are sure.", zh: "避免使用同时是普通词汇或属于其他组织的名称。简短或常见的词会产生误判的提及。如果某个本地名称存疑，在确定之前先不要加入。" },
@@ -61,15 +61,15 @@ export const interpretingResults: GuidePage = {
     { t: "ul", items: [
       { en: "Register the competitors your customers genuinely consider, per category. A rank is only as meaningful as the list it is measured against.", zh: "按类别登记您的客户真正会考虑的竞争对手。排名的意义取决于它所比较的那份名单。" },
       { en: "Use *All Cited Pages* and the Samples page to discover outside names that engines mention often; consider whether any of them belongs on the list.", zh: "借助*所有被引用页面*和样本页面，发现引擎经常提到的外部名称，并考虑其中是否有应该加入名单的。" },
-      { en: "After changing the list, use **Recalculate now** if you want earlier days to reflect it.", zh: "更改名单后，如果希望更早的日期也反映这一变化，请使用**立即重新计算**。" },
+      { en: "After changing the list, use **Recalculate Now** if you want earlier days to reflect it.", zh: "更改名单后，如果希望更早的日期也反映这一变化，请使用**立即重新计算**。" },
     ] },
 
-    { t: "h2", id: "acting", text: { en: "Turning findings into action", zh: "把发现转化为行动" } },
+    { t: "h2", id: "acting", text: { en: "Translating Findings into Action", zh: "把发现转化为行动" } },
     { t: "ul", items: [
       { en: "**Low score in a category:** check whether the company's site has clear, citable pages on exactly those topics; consider creating or strengthening them.", zh: "**某类别得分低：** 检查公司网站上是否有针对这些主题的清晰、可被引用的页面；考虑新建或加强这些页面。" },
       { en: "**Competitor pages are cited, yours are not:** compare what those pages offer that yours do not (facts, structure, freshness, supporting evidence).", zh: "**被引用的是竞争对手的页面而非您的：** 比较这些页面具备而您的页面缺少的内容（事实、结构、时效性、佐证）。" },
       { en: "**Outside sites dominate the citations:** these are sources the engines trust. Reviews, directories, news and community sites in your field may be places where the company should be accurately represented.", zh: "**外部网站主导引用：** 这些是引擎信任的来源。您所在领域的评论、目录、新闻和社区网站，可能是公司应当得到准确呈现的地方。" },
-      { en: "**Audit weaknesses:** the technical audit lists concrete fixes, such as allowing AI crawlers, adding `llms.txt` or adding structured data. See [Reports and audits](/user-guide/reports-and-audits).", zh: "**审计发现的弱点：** 技术审计会列出具体的修复项，例如允许 AI 爬虫、添加 `llms.txt` 或添加结构化数据。详见[报告与审计](/user-guide/reports-and-audits)。" },
+      { en: "**Audit weaknesses:** the technical audit lists concrete fixes, such as allowing AI crawlers, adding `llms.txt` or adding structured data. See [Reports and Audits](/user-guide/reports-and-audits).", zh: "**审计发现的弱点：** 技术审计会列出具体的修复项，例如允许 AI 爬虫、添加 `llms.txt` 或添加结构化数据。详见[报告与审计](/user-guide/reports-and-audits)。" },
     ] },
     { t: "callout", kind: "tip", text: {
       en: "Record what you changed and when (a page added, a prompt replaced, a competitor listed). A trend is far easier to explain when its cause was written down at the time.",

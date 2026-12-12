@@ -6,7 +6,9 @@ export type L = { en: string; zh: string };
 /** Identifiers of the illustrations drawn in components/user-guide/figures.tsx. */
 export type FigureId =
   | "pipeline" | "run-flow" | "retry" | "mention" | "visibility-dots" | "pooled" | "rank"
-  | "share-of-voice" | "position" | "citations" | "leaderboard" | "geo-weights" | "workspace-map";
+  | "share-of-voice" | "position" | "citations" | "leaderboard" | "geo-weights" | "workspace-map"
+  | "search-vs-answer" | "visibility-ladder" | "answer-anatomy" | "seo-aeo-geo" | "five-pillars"
+  | "improvement-cycle" | "framework-image" | "engine-spectrum" | "engine-request";
 
 /**
  * Inline markup inside any L string:
