@@ -42,8 +42,8 @@ const SIGNALS: Record<Exclude<BusinessType, "general">, { path: RegExp; text: Re
   ecommerce: { path: /\/(?:cart|checkout|shop|products?|collections?|catalog)/, text: /\b(?:add to cart|add to bag|buy now|free shipping|checkout|in stock|shop now)\b|加入购物车|立即购买|包邮/gi },
   saas: { path: /\/(?:pricing|integrations?|docs|api|changelog|platform)/, text: /\b(?:free trial|sign up|get started|request a demo|book a demo|api|integrations?|dashboard|workflow|saas)\b|免费试用|预约演示/gi },
   publisher: { path: /\/(?:blog|news|articles?|stories|magazine|podcast)/, text: /\b(?:subscribe|newsletter|read more|latest posts|editor|published)\b|订阅|阅读更多/gi },
-  agency: { path: /\/(?:case-stud(?:y|ies)|portfolio|our-work|work|clients)/, text: /\b(?:case stud(?:y|ies)|our work|portfolio|our clients|we help|consulting|agency)\b|案例|客户|咨询/gi },
-  local: { path: /\/(?:locations?|stores?|visit|find-us|contact)/, text: /\b(?:opening hours|open (?:daily|today)|find us|our location|directions|walk-?ins? welcome)\b|营业时间|门店|地址/gi },
+  agency: { path: /\/(?:case-stud(?:y|ies)|portfolio|our-work|work|clients)/, text: /\b(?:case stud(?:y|ies)|our work|portfolio|our clients|we help|consulting|agency)\b|案例|客户案例|咨询服务/gi },
+  local: { path: /\/(?:locations?|stores?|visit|find-us|branch(?:es)?|outlets?)/, text: /\b(?:opening hours|open (?:daily|today)|find us|our location|directions|walk-?ins? welcome)\b|营业时间|门店/gi },
 };
 
 export function detectBusinessType(pages: Page[]): BusinessType {
@@ -52,8 +52,9 @@ export function detectBusinessType(pages: Page[]): BusinessType {
   const scores = (Object.keys(SIGNALS) as (keyof typeof SIGNALS)[]).map((type) => {
     const s = SIGNALS[type];
     const pathHits = paths.filter((p) => s.path.test(p)).length;
-    const textHits = (body.match(new RegExp(s.text.source, s.text.flags)) ?? []).length;
-    return { type, score: pathHits * 4 + Math.min(textHits, 20) };
+    // Distinct terms, so one repeated phrase cannot decide the type.
+    const terms = new Set((body.match(new RegExp(s.text.source, s.text.flags)) ?? []).map((t) => t.toLowerCase()));
+    return { type, score: pathHits * 4 + Math.min(terms.size, 5) * 2 };
   }).sort((a, b) => b.score - a.score);
   return scores[0].score >= 6 ? scores[0].type : "general";
 }
@@ -316,8 +317,21 @@ export function contentFacts(pages: Page[], company: string, siteSchemaTypes: st
 type Eeat = Record<"experience" | "expertise" | "authoritativeness" | "trustworthiness", { score: number; evidence: string }>;
 
 /** Marketing claims and unfinished pages are not proof: cap the dimensions they undermine. */
-export function capEeat<T extends Eeat>(eeat: T, facts: Pick<ContentFacts, "placeholders" | "claims">): T {
+/** Drops sentences that wrongly call the current or an earlier copyright year a future date. */
+export function stripFutureYearClaims(text: string, today: Date): string {
+  const year = today.getUTCFullYear();
+  return text.split(/(?<=[.!?。])\s+/).filter((sentence) => {
+    if (!/future/i.test(sentence)) return true;
+    const years = [...sentence.matchAll(/\b(20\d\d)\b/g)].map((m) => Number(m[1]));
+    return !(years.length > 0 && years.every((y) => y <= year));
+  }).join(" ").trim();
+}
+
+export function capEeat<T extends Eeat>(eeat: T, facts: Pick<ContentFacts, "placeholders" | "claims">, today: Date = new Date()): T {
   const out = structuredClone(eeat);
+  for (const key of ["experience", "expertise", "authoritativeness", "trustworthiness"] as const) {
+    out[key].evidence = stripFutureYearClaims(out[key].evidence, today) || out[key].evidence;
+  }
   if (facts.placeholders.length) out.trustworthiness.score = Math.min(out.trustworthiness.score, 12);
   if (facts.claims.length >= 2) out.authoritativeness.score = Math.min(out.authoritativeness.score, 12);
   return out;

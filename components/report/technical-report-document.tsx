@@ -74,6 +74,9 @@ export function TechnicalReportDocument({ report, logoUrl, fixes = null }: { rep
   const counts = Object.fromEntries(SEVERITIES.map((s) => [s, issues.filter((i) => i.severity === s).length])) as Record<Severity, number>;
   const progress = report.progress ?? null;
   const reachable = report.reachable;
+  // Keep the progress table short: everything fixed, plus the open critical and high findings.
+  const shownProgress = progress ? progress.rows.filter((r) => r.status === "fixed" || r.severity === "critical" || r.severity === "high") : [];
+  const hiddenProgress = progress ? progress.rows.length - shownProgress.length : 0;
   const securityIssue = issues.find((i) => i.severity === "critical" && i.category === "security");
   const ratingText = t.rating[report.rating] ?? report.rating;
 
@@ -200,11 +203,12 @@ export function TechnicalReportDocument({ report, logoUrl, fixes = null }: { rep
         <p className="tr-muted">{g.progress.intro(progress.daysSince, progress.previousScore, techDate(progress.previousDate, lang))}</p>
         <table className="tr-table">
           <thead><tr>{g.progress.head.map((h) => <th key={h}>{h}</th>)}</tr></thead>
-          <tbody>{progress.rows.map((r, i) => <tr key={r.id}>
+          <tbody>{shownProgress.map((r, i) => <tr key={r.id}>
             <td className="tr-num-cell">{i + 1}</td><th>{r.title}</th><td>{t.severity[r.severity]}</td>
             <td><span className={`tr-pill is-${r.status}`}>{r.status === "fixed" ? g.progress.fixed : g.progress.present}</span></td>
           </tr>)}</tbody>
         </table>
+        {hiddenProgress > 0 && <p className="tr-muted">{g.progress.moreOpen(hiddenProgress)}</p>}
         {progress.newIssues.length > 0 && <><p className="tr-muted"><b>{g.progress.newTitle}</b></p>
           <ul className="tr-list">{progress.newIssues.map((i) => <li key={i.id}><span className={`tr-dot is-${i.severity}`} />{i.title}</li>)}</ul></>}
       </>}

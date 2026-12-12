@@ -125,3 +125,21 @@ Deno.test("repeated sentences skip Chinese call-to-action banners", async () => 
   const html = "<p>预约咨询 医生主导的护理，助您在皮肤、身心与长效抗老方面拥有更健康、更美好的自己。</p>";
   assertEquals(repeatedSentences(["a", "b", "c"].map((u) => ({ url: `/${u}`, html }))).length, 0);
 });
+
+import { pickWebsite } from "./index.ts";
+import { fallbackSummary } from "./narrative.ts";
+
+Deno.test("the audited website is the company's own, not a marketplace or social profile", () => {
+  assertEquals(pickWebsite(["r.grab.com", "lovnscoffee.com"]), "lovnscoffee.com");
+  assertEquals(pickWebsite(["https://www.facebook.com/x", "https://www.acme.com/"]), "https://www.acme.com/");
+  assertEquals(pickWebsite(["lifewood.com", "lifewood.ai"]), "lifewood.com");
+  assertEquals(pickWebsite(["facebook.com/acme"]), "facebook.com/acme");
+  assertEquals(pickWebsite([]), null);
+  assertEquals(pickWebsite(null), null);
+});
+
+Deno.test("the summary says one page, not 1 pages", () => {
+  const scores = { geo: 30, citability: 30, company: 0, eeat: null, technical: 50, schema: 0, platform: 20 };
+  assert(fallbackSummary("Acme", scores as never, "Critical", { critical: 1, high: 2 }, 1, [], "en").paragraphs[0].includes("across 1 page."));
+  assert(fallbackSummary("Acme", scores as never, "Critical", { critical: 1, high: 2 }, 4, [], "en").paragraphs[0].includes("across 4 pages."));
+});
