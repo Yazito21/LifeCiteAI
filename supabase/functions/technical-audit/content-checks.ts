@@ -316,8 +316,21 @@ export function contentFacts(pages: Page[], company: string, siteSchemaTypes: st
 type Eeat = Record<"experience" | "expertise" | "authoritativeness" | "trustworthiness", { score: number; evidence: string }>;
 
 /** Marketing claims and unfinished pages are not proof: cap the dimensions they undermine. */
-export function capEeat<T extends Eeat>(eeat: T, facts: Pick<ContentFacts, "placeholders" | "claims">): T {
+/** Drops sentences that wrongly call the current or an earlier copyright year a future date. */
+export function stripFutureYearClaims(text: string, today: Date): string {
+  const year = today.getUTCFullYear();
+  return text.split(/(?<=[.!?。])\s+/).filter((sentence) => {
+    if (!/future/i.test(sentence)) return true;
+    const years = [...sentence.matchAll(/\b(20\d\d)\b/g)].map((m) => Number(m[1]));
+    return !(years.length > 0 && years.every((y) => y <= year));
+  }).join(" ").trim();
+}
+
+export function capEeat<T extends Eeat>(eeat: T, facts: Pick<ContentFacts, "placeholders" | "claims">, today: Date = new Date()): T {
   const out = structuredClone(eeat);
+  for (const key of ["experience", "expertise", "authoritativeness", "trustworthiness"] as const) {
+    out[key].evidence = stripFutureYearClaims(out[key].evidence, today) || out[key].evidence;
+  }
   if (facts.placeholders.length) out.trustworthiness.score = Math.min(out.trustworthiness.score, 12);
   if (facts.claims.length >= 2) out.authoritativeness.score = Math.min(out.authoritativeness.score, 12);
   return out;

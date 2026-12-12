@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { capEeat, contentFacts, detectBusinessType, schemaChecklist } from "./content-checks.ts";
+import { capEeat, stripFutureYearClaims, contentFacts, detectBusinessType, schemaChecklist } from "./content-checks.ts";
 import { buildProgress, passageTables } from "./report-extras.ts";
 import type { Issue } from "./types.ts";
 
@@ -99,4 +99,11 @@ Deno.test("claim quotes start and end on whole words", () => {
     const at = body.indexOf(text);
     assert(at === 0 || body[at - 1] === " ", `starts mid-word: ${text}`);
   }
+});
+
+Deno.test("a copyright year is never called a future date", () => {
+  const today = new Date("2026-12-13T00:00:00Z");
+  assertEquals(stripFutureYearClaims("Contact numbers are shown. Copyright year is 2026, which is in the future.", today), "Contact numbers are shown.");
+  assertEquals(stripFutureYearClaims("The plan runs to 2030 in the future.", today), "The plan runs to 2030 in the future.");
+  assertEquals(stripFutureYearClaims("No problems here.", today), "No problems here.");
 });

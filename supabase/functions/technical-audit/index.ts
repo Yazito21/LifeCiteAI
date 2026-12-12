@@ -144,7 +144,7 @@ export async function runAudit(ctx: AuditContext, deps: AuditDeps): Promise<void
     if (pageTexts.length) {
       try {
         const result = await askJson(deps, remaining, "audit_eeat", eeatMessages(ctx.companyName, pageTexts, lang, new Date(deps.now()).toISOString().slice(0, 10)), 700, parseEeat);
-        eeat = capEeat(result.value, content);
+        eeat = capEeat(result.value, content, new Date(deps.now()));
         aiCost += result.cost;
       } catch (error) {
         if (error instanceof Error && error.message === "AI_TIME_BUDGET") notices.push(SKIPPED.eeat[lang]);

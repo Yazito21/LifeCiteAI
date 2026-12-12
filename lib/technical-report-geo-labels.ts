@@ -37,6 +37,7 @@ type G = {
     fixed: string;
     present: string;
     newTitle: string;
+    moreOpen: (n: number) => string;
   };
   passages: {
     bestTitle: string;
@@ -65,7 +66,7 @@ const EN: G = {
   platform: "Platform",
   website: "Website",
   headline: {
-    progress: (days, fixed, total) => `${days} day${days === 1 ? "" : "s"} after the previous audit, ${fixed} of ${total} findings have been fixed.`,
+    progress: (days, fixed, total) => `${days} day${days === 1 ? "" : "s"} after the previous audit, ${fixed} of ${total} findings ${fixed === 1 ? "has" : "have"} been fixed.`,
     scoreMoved: (from, to) => `The score moved from ${from} to ${to}.`,
     scoreSame: (score) => `The score stays at ${score}.`,
     plain: (company, score, rating, critical, high, pages) => `${company} scores ${score}/100 for AI search readiness (${rating}). ${critical} critical and ${high} high-priority issues were found across ${pages} pages.`,
@@ -92,6 +93,7 @@ const EN: G = {
     fixed: "Fixed",
     present: "Still present",
     newTitle: "New since the previous audit",
+    moreOpen: (n) => `${n} more medium and low findings are still present. They are listed in section 2.0.`,
   },
   passages: {
     bestTitle: "Most quotable passages",
@@ -158,6 +160,7 @@ const ZH: G = {
     fixed: "已修复",
     present: "仍然存在",
     newTitle: "自上次审计以来的新发现",
+    moreOpen: (n) => `另有 ${n} 项中、低优先级的发现仍然存在，详见第 2.0 节。`,
   },
   passages: {
     bestTitle: "最易被引用的段落",
