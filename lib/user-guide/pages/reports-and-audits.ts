@@ -27,7 +27,7 @@ export const reportsAndAudits: GuidePage = {
     } },
 
     { t: "h3", text: { en: "The Four Excel Files", zh: "四个 Excel 文件" } },
-    { t: "table", head: [{ en: "File", zh: "文件" }, { en: "What it contains", zh: "内容" }, { en: "Worth knowing", zh: "注意事项" }], rows: [
+    { t: "table", head: [{ en: "File", zh: "文件" }, { en: "What It Contains", zh: "内容" }, { en: "Worth Knowing", zh: "注意事项" }], rows: [
       [{ en: "Dashboard", zh: "仪表板" }, { en: "The rank cards, the daily trends and the most-cited company pages.", zh: "排名卡片、每日趋势和被引用最多的公司页面。" }, { en: "It always combines all engines, so the engine selection does not change it.", zh: "它始终合并所有引擎，因此引擎的选择不会改变它。" }],
       [{ en: "Analytics", zh: "分析" }, { en: "Mean visibility, share of voice and average position, day by day.", zh: "按天给出的平均可见度、声量份额和平均位置。" }, { en: "Follows the selected categories and engines.", zh: "遵循所选的类别和引擎。" }],
       [{ en: "Citations", zh: "引用" }, { en: "The company's cited pages and all cited pages.", zh: "公司被引用的页面，以及全部被引用的页面。" }, { en: "Follows the selected categories and engines.", zh: "遵循所选的类别和引擎。" }],
@@ -40,7 +40,7 @@ export const reportsAndAudits: GuidePage = {
 
     { t: "h3", text: { en: "Raw Responses", zh: "原始回答" } },
     { t: "p", text: {
-      en: "The **Download raw responses** button exports every collected answer for the chosen period, categories and engines, together with its prompt, category, engine and cited sources. It is the most direct record of what the engines said, and the right starting point when a figure needs to be checked or analysed afresh. A long period contains many answers, so a progress message shows how many have been read; keep the page open until the download begins.",
+      en: "The **Download Raw Responses** button exports every collected answer for the chosen period, categories and engines, together with its prompt, category, engine and cited sources. It is the most direct record of what the engines said, and the right starting point when a figure needs to be checked or analysed afresh. A long period contains many answers, so a progress message shows how many have been read; keep the page open until the download begins.",
       zh: "**下载原始回答**按钮会导出所选周期、类别和引擎下收集到的每一条回答，并附上对应的提示词、类别、引擎和引用来源。它是引擎回答内容最直接的记录，当某个数字需要核对或重新分析时，这是最合适的起点。较长的周期包含大量回答，因此页面会显示已读取的数量；请在下载开始之前保持页面打开。",
     } },
     { t: "callout", kind: "tip", text: {
@@ -55,10 +55,10 @@ export const reportsAndAudits: GuidePage = {
     } },
     { t: "ul", items: [
       { en: "**Writing.** Type in the box at the bottom and press send. Every member of the project can read and add notes.", zh: "**撰写。** 在底部的输入框中输入并点击发送。项目的每位成员都可以阅读和添加备注。" },
-      { en: "**Editing and deleting.** You may edit or delete your own notes. A Superadmin may delete any note.", zh: "**编辑与删除。** 您可以编辑或删除自己的备注。超级管理员可以删除任何备注。" },
+      { en: "**Editing and Deleting.** You may edit or delete your own notes. A Superadmin may delete any note.", zh: "**编辑与删除。** 您可以编辑或删除自己的备注。超级管理员可以删除任何备注。" },
       { en: "**Lifetime.** A note disappears automatically after **seven days**. Notes are therefore a working surface rather than a permanent record; anything that must be kept belongs in the report itself.", zh: "**保留时间。** 备注在**七天**后自动消失。因此备注是工作用的临时空间，而不是永久记录；需要保留的内容应写进报告本身。" },
       { en: "**Translation.** Each note offers a translate link. A note that contains Chinese characters is translated into English, and any other note into Chinese. The original is kept, and the translation can be hidden again. The translation is automatic, so treat it as an aid to reading.", zh: "**翻译。** 每条备注都有翻译链接。含有中文字符的备注会被翻译成英文，其他备注则翻译成中文。原文会保留，译文也可以再次隐藏。翻译是自动完成的，请把它当作阅读的辅助。" },
-      { en: "**Refresh and expand.** The refresh button loads notes that colleagues have added since the page was opened, and the expand button opens the panel in a larger window.", zh: "**刷新与展开。** 刷新按钮会载入同事在页面打开之后添加的备注，展开按钮会在更大的窗口中打开该面板。" },
+      { en: "**Refresh and Expand.** The refresh button loads notes that colleagues have added since the page was opened, and the expand button opens the panel in a larger window.", zh: "**刷新与展开。** 刷新按钮会载入同事在页面打开之后添加的备注，展开按钮会在更大的窗口中打开该面板。" },
     ] },
 
     { t: "h2", id: "report-builder", text: { en: "The Report Builder", zh: "报告生成器" } },
@@ -69,11 +69,11 @@ export const reportsAndAudits: GuidePage = {
     { t: "table", head: [{ en: "Report", zh: "报告" }, { en: "Status", zh: "状态" }, { en: "Contents", zh: "内容" }], rows: [
       [{ en: "Monthly Report", zh: "月度报告" }, { en: "Available", zh: "可用" }, { en: "AI visibility progress, citations, competitor benchmarking and plans for the next month.", zh: "AI 可见度进展、引用情况、竞争对手对标，以及下月计划。" }],
       [{ en: "Technical Audit Report", zh: "技术审计报告" }, { en: "Available", zh: "可用" }, { en: "Findings from the technical SEO, GEO and website audit.", zh: "技术 SEO、GEO 和网站审计的发现。" }],
-      [{ en: "Simple, Introductory, Competitor Comparison", zh: "简明报告、入门报告、竞争对手对比报告" }, { en: "Coming soon", zh: "即将推出" }, { en: "Shown on the page but not yet generated.", zh: "页面上可见，但尚不能生成。" }],
+      [{ en: "Simple, Introductory, Competitor Comparison", zh: "简明报告、入门报告、竞争对手对比报告" }, { en: "Coming Soon", zh: "即将推出" }, { en: "Shown on the page but not yet generated.", zh: "页面上可见，但尚不能生成。" }],
     ] },
     { t: "h3", text: { en: "Templates", zh: "模板" } },
     { t: "p", text: {
-      en: "Four of the report types are filled into a **PowerPoint template** kept in the platform's storage, so that an exported presentation keeps the design, images and formatting of the template; the monthly report uses the standard 10-slide template. A panel beneath the report types names the template of the selected type and shows whether it is *Template ready* or *No template*. When a template is ready, anyone can download it. When it is missing, an Admin or Superadmin can upload one as a `.pptx` file, and can later replace it with an updated version. The Technical Audit Report is the exception: it uses the platform's own layout and needs no template file.",
+      en: "Four of the report types are filled into a **PowerPoint Template** kept in the platform's storage, so that an exported presentation keeps the design, images and formatting of the template; the monthly report uses the standard 10-slide template. A panel beneath the report types names the template of the selected type and shows whether it is *Template Ready* or *No Template*. When a template is ready, anyone can download it. When it is missing, an Admin or Superadmin can upload one as a `.pptx` file, and can later replace it with an updated version. The Technical Audit Report is the exception: it uses the platform's own layout and needs no template file.",
       zh: "四种报告类型会被填入保存在平台存储中的 **PowerPoint 模板**，因此导出的演示文稿会保留模板的设计、图片和格式；月度报告使用标准的 10 张幻灯片模板。报告类型下方的面板会列出所选类型的模板，并显示其状态是*模板已就绪*还是*暂无模板*。模板就绪时，任何人都可以下载；缺失时，管理员或超级管理员可以上传 `.pptx` 文件，之后也可以用更新的版本替换。技术审计报告是例外：它使用平台自带的版式，不需要模板文件。",
     } },
 
@@ -83,11 +83,11 @@ export const reportsAndAudits: GuidePage = {
       zh: "月度报告由项目在报告月份的追踪结果汇编而成，设计上需要有人在分享之前补充完成。数据部分（得分、排名、引用和竞争对手对比）由已存数据自动填入；评述部分，如已完成的工作、下一阶段的重点和按周安排的行动，则由您撰写。",
     } },
     { t: "p", text: {
-      en: "**Choosing the month.** The reporting month starts on the current month and can be changed to any earlier month back to October 2026, the first month the platform tracks. A month that is still in progress is reported through today. The report's period begins on the first day of that month on which the company has an overall result, and the page shows the exact dates it will use. If the month holds no tracking data, the platform says so instead of producing an empty report.",
+      en: "**Choosing the Month.** The reporting month starts on the current month and can be changed to any earlier month back to October 2026, the first month the platform tracks. A month that is still in progress is reported through today. The report's period begins on the first day of that month on which the company has an overall result, and the page shows the exact dates it will use. If the month holds no tracking data, the platform says so instead of producing an empty report.",
       zh: "**选择月份。** 报告月份默认为当前月份，可改为更早的任何月份，最早到 2026 年 10 月，即平台开始追踪的第一个月。尚未结束的月份会统计到今天为止。报告周期从该月中公司有总体结果的第一天开始，页面会显示实际使用的日期。如果该月没有追踪数据，平台会如实提示，而不会生成一份空报告。",
     } },
     { t: "p", text: {
-      en: "Select **Generate monthly report** to load the data into an editor of ten sections, one for each slide of the template. Some sections fill themselves in; others wait for your writing.",
+      en: "Select **Generate Monthly Report** to load the data into an editor of ten sections, one for each slide of the template. Some sections fill themselves in; others wait for your writing.",
       zh: "点击**生成月度报告**，把数据载入一个包含十个部分的编辑器，每个部分对应模板中的一张幻灯片。有些部分会自动填写，有些则等待您来撰写。",
     } },
     { t: "table", head: [{ en: "Slide", zh: "幻灯片" }, { en: "Filled in by", zh: "填写方式" }], rows: [
@@ -107,13 +107,13 @@ export const reportsAndAudits: GuidePage = {
       zh: "行动计划按五个工作领域组织：网站内容与结构、知识资产与资源、品牌与权威、社区互动，以及监测与研究。如果项目有关于该周期数据的说明，它会显示在编辑器上方并印在第 3 张幻灯片上，以免读者误读趋势。",
     } },
     { t: "p", text: {
-      en: "The editor also offers a **PowerPoint preview**. After editing, choose *Refresh PowerPoint preview* to see the real file in Microsoft Office for the web, or *Open preview* to open it in a tab of its own. *Export PowerPoint* downloads the presentation. To obtain a PDF, open the PowerPoint file and use its Print command to save as PDF. The preview and the export need the monthly template to be ready. *Save draft* stores your work, and *Close draft* leaves the editor.",
+      en: "The editor also offers a **PowerPoint Preview**. After editing, choose *Refresh PowerPoint Preview* to see the real file in Microsoft Office for the web, or *Open Preview* to open it in a tab of its own. *Export PowerPoint* downloads the presentation. To obtain a PDF, open the PowerPoint file and use its Print command to save as PDF. The preview and the export need the monthly template to be ready. *Save Draft* stores your work, and *Close Draft* leaves the editor.",
       zh: "编辑器还提供 **PowerPoint 预览**。编辑后，点击*刷新 PowerPoint 预览*即可在 Microsoft Office 网页版中查看真实文件，或点击*打开预览*在单独的标签页中打开。*导出 PowerPoint* 会下载该演示文稿。如需 PDF，请打开 PowerPoint 文件，用其打印功能另存为 PDF。预览和导出都要求月度模板已就绪。*保存草稿*会保存您的工作，*关闭草稿*则退出编辑器。",
     } },
 
     { t: "h2", id: "audit", text: { en: "The Technical Audit", zh: "技术审计" } },
     { t: "p", text: {
-      en: "**Creating an audit.** Select the Technical Audit Report type, choose a period (*Last 7 Days*, *Last 30 Days*, *Last 90 Days* or custom dates), note the tracking location shown beside it, and select *Generate report*. Only users with editing rights can start an audit; everyone who can open the project can read the finished ones. The new report appears in the list of saved reports with a status (*Queued*, *Generating*, *Ready* or *Failed*) and, once it is ready, three score chips for AI visibility, GEO and SEO. *Open* shows the finished report.",
+      en: "**Creating an Audit.** Select the Technical Audit Report type, choose a period (*Last 7 Days*, *Last 30 Days*, *Last 90 Days* or custom dates), note the tracking location shown beside it, and select *Generate Report*. Only users with editing rights can start an audit; everyone who can open the project can read the finished ones. The new report appears in the list of saved reports with a status (*Queued*, *Generating*, *Ready* or *Failed*) and, once it is ready, three score chips for AI visibility, GEO and SEO. *Open* shows the finished report.",
       zh: "**创建审计。** 选择技术审计报告类型，选择周期（*最近 7 天*、*最近 30 天*、*最近 90 天*或自定义日期），留意旁边显示的追踪地区，然后点击*生成报告*。只有拥有编辑权限的用户才能发起审计；所有能打开该项目的人都可以阅读已完成的审计。新报告会出现在已保存报告的列表中，并带有状态（*排队中*、*正在生成*、*已完成*或*失败*），完成后还会显示 AI 可见度、GEO 和 SEO 三个得分标签。点击*打开*即可查看完成的报告。",
     } },
     { t: "p", text: {
@@ -130,13 +130,13 @@ export const reportsAndAudits: GuidePage = {
       en: "The headline **GEO score** (Generative Engine Optimisation) is a weighted mean of six category scores, each from 0 to 100.",
       zh: "核心指标 **GEO 得分**（生成式引擎优化）是六个类别得分的加权平均，每个类别得分为 0 到 100。",
     } },
-    { t: "table", head: [{ en: "Category", zh: "类别" }, { en: "Weight", zh: "权重" }, { en: "What it looks at", zh: "考察内容" }], rows: [
-      [{ en: "AI citability", zh: "AI 可引用性" }, { en: "25", zh: "25" }, { en: "How suitable passages on the site are for being quoted by an engine: self-contained, factual, well-sized.", zh: "网站上的段落有多适合被引擎引用：自成一体、基于事实、篇幅适当。" }],
-      [{ en: "Company authority", zh: "公司权威性" }, { en: "20", zh: "20" }, { en: "Presence on Wikipedia and Wikidata and on LinkedIn, YouTube, X, Facebook and Instagram. Wikipedia 30, Wikidata 20, LinkedIn 10, YouTube 10 and the other three 5 each, scaled from 85 points to 100.", zh: "在维基百科和维基数据，以及 LinkedIn、YouTube、X、Facebook、Instagram 上的存在情况。维基百科 30 分、维基数据 20 分、LinkedIn 10 分、YouTube 10 分，其余三项各 5 分，由 85 分折算为 100 分。" }],
+    { t: "table", head: [{ en: "Category", zh: "类别" }, { en: "Weight", zh: "权重" }, { en: "What It Looks at", zh: "考察内容" }], rows: [
+      [{ en: "AI Citability", zh: "AI 可引用性" }, { en: "25", zh: "25" }, { en: "How suitable passages on the site are for being quoted by an engine: self-contained, factual, well-sized.", zh: "网站上的段落有多适合被引擎引用：自成一体、基于事实、篇幅适当。" }],
+      [{ en: "Company Authority", zh: "公司权威性" }, { en: "20", zh: "20" }, { en: "Presence on Wikipedia and Wikidata and on LinkedIn, YouTube, X, Facebook and Instagram. Wikipedia 30, Wikidata 20, LinkedIn 10, YouTube 10 and the other three 5 each, scaled from 85 points to 100.", zh: "在维基百科和维基数据，以及 LinkedIn、YouTube、X、Facebook、Instagram 上的存在情况。维基百科 30 分、维基数据 20 分、LinkedIn 10 分、YouTube 10 分，其余三项各 5 分，由 85 分折算为 100 分。" }],
       [{ en: "Content E-E-A-T", zh: "内容 E-E-A-T" }, { en: "20", zh: "20" }, { en: "Experience, expertise, authoritativeness and trustworthiness of the content, assessed by an AI model against the pages crawled.", zh: "内容的经验、专业性、权威性和可信度，由 AI 模型依据所抓取的页面评估。" }],
       [{ en: "Technical GEO", zh: "技术 GEO" }, { en: "15", zh: "15" }, { en: "Whether AI crawlers are allowed in `robots.txt` (40 points), an `llms.txt` file that exists (12) and is valid (8), server-rendered content (20), HTTPS (10) and a sitemap (10).", zh: "`robots.txt` 是否允许 AI 爬虫（40 分）、是否存在 `llms.txt` 文件（12 分）且有效（8 分）、服务端渲染内容（20 分）、HTTPS（10 分）和站点地图（10 分）。" }],
-      [{ en: "Schema and structured data", zh: "结构化数据", }, { en: "10", zh: "10" }, { en: "Organisation and website markup, links to the company's other profiles, content-type markup, and the absence of invalid blocks.", zh: "组织和网站标记、指向公司其他档案的链接、内容类型标记，以及没有无效数据块。" }],
-      [{ en: "Platform visibility", zh: "平台可见度" }, { en: "10", zh: "10" }, { en: "The platform's own measured AI visibility: the mean visibility score across the tracked engines.", zh: "平台自身测得的 AI 可见度：各被追踪引擎的平均可见度得分。" }],
+      [{ en: "Schema and Structured Data", zh: "结构化数据", }, { en: "10", zh: "10" }, { en: "Organisation and website markup, links to the company's other profiles, content-type markup, and the absence of invalid blocks.", zh: "组织和网站标记、指向公司其他档案的链接、内容类型标记，以及没有无效数据块。" }],
+      [{ en: "Platform Visibility", zh: "平台可见度" }, { en: "10", zh: "10" }, { en: "The platform's own measured AI visibility: the mean visibility score across the tracked engines.", zh: "平台自身测得的 AI 可见度：各被追踪引擎的平均可见度得分。" }],
     ] },
     { t: "figure", id: "geo-weights", caption: {
       en: "The six GEO categories and their weights.",
@@ -147,7 +147,7 @@ export const reportsAndAudits: GuidePage = {
       { en: "If a category could not be measured, its weight is **redistributed** among the others instead of counting as zero. If the website itself could not be examined, no GEO score is given.", zh: "如果某个类别无法测量，其权重会**重新分配**给其他类别，而不是按零计算。如果网站本身无法被检查，则不给出 GEO 得分。" },
     ] },
     { t: "p", text: {
-      en: "The report also gives an **SEO health** score, which blends site-wide checks (HTTPS, `robots.txt`, sitemap, canonical tags, mobile viewport and server rendering) with per-page checks. Findings are summarised in plain language, with a list of what to fix first, and the report includes a comparison with the selected competitors.",
+      en: "The report also gives an **SEO Health** score, which blends site-wide checks (HTTPS, `robots.txt`, sitemap, canonical tags, mobile viewport and server rendering) with per-page checks. Findings are summarised in plain language, with a list of what to fix first, and the report includes a comparison with the selected competitors.",
       zh: "报告还会给出一个 **SEO 健康度**得分，它把全站检查（HTTPS、`robots.txt`、站点地图、规范标签、移动端视口和服务端渲染）与逐页检查相结合。发现的问题以通俗语言汇总，并列出应优先修复的事项，报告中还包含与所选竞争对手的对比。",
     } },
 

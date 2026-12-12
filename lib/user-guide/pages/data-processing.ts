@@ -31,7 +31,7 @@ export const dataProcessing: GuidePage = {
     } },
     { t: "h3", text: { en: "Names Searched For", zh: "搜索哪些名称" } },
     { t: "ul", items: [
-      { en: "**The tracked company:** its name; the *mention terms* and *domains* entered in Settings; its main and other websites; and any aliases registered for it.", zh: "**被追踪公司：** 其名称；在设置中填写的*提及词*和*域名*；主网站和其他网站；以及为其登记的别名。" },
+      { en: "**The Tracked Company:** its name; the *mention terms* and *domains* entered in Settings; its main and other websites; and any aliases registered for it.", zh: "**被追踪公司：** 其名称；在设置中填写的*提及词*和*域名*；主网站和其他网站；以及为其登记的别名。" },
       { en: "**A competitor:** its name, its websites and its aliases from the Competitors page.", zh: "**竞争对手：** 其名称、网站，以及竞争对手页面中的别名。" },
     ] },
     { t: "h3", text: { en: "Matching Behaviour", zh: "匹配规则" } },
@@ -62,9 +62,9 @@ export const dataProcessing: GuidePage = {
       zh: "每条回答中的每家公司都会记录三个量：",
     } },
     { t: "table", head: [{ en: "Quantity", zh: "量" }, { en: "Meaning", zh: "含义" }, { en: "Used for", zh: "用于" }], rows: [
-      [{ en: "**Presence**", zh: "**出现**" }, { en: "1 if the company is named at least once, otherwise 0", zh: "至少被点名一次为 1，否则为 0" }, { en: "Visibility score, rank", zh: "可见度得分、排名" }],
-      [{ en: "**Mention count**", zh: "**提及次数**" }, { en: "How many times the company is named", zh: "公司被点名的次数" }, { en: "Share of voice", zh: "声量份额" }],
-      [{ en: "**First position**", zh: "**首次位置**" }, { en: "Where in the text the first mention begins", zh: "第一次提及在文本中的起始位置" }, { en: "Average position", zh: "平均位置" }],
+      [{ en: "**Presence**", zh: "**出现**" }, { en: "1 if the company is named at least once, otherwise 0", zh: "至少被点名一次为 1，否则为 0" }, { en: "Visibility Score, Rank", zh: "可见度得分、排名" }],
+      [{ en: "**Mention Count**", zh: "**提及次数**" }, { en: "How many times the company is named", zh: "公司被点名的次数" }, { en: "Share of Voice", zh: "声量份额" }],
+      [{ en: "**First Position**", zh: "**首次位置**" }, { en: "Where in the text the first mention begins", zh: "第一次提及在文本中的起始位置" }, { en: "Average Position", zh: "平均位置" }],
     ] },
 
     { t: "h2", id: "citations", text: { en: "Step 3: Recording Citations", zh: "第三步：记录引用" } },
@@ -89,8 +89,8 @@ export const dataProcessing: GuidePage = {
     } },
     { t: "h3", text: { en: "Citation Counting", zh: "引用如何计数" } },
     { t: "ul", items: [
-      { en: "**Citation occurrences:** a canonical page is counted **once per response** for the company it belongs to. The same page cited in three different responses counts three times; cited three times inside one response, it counts once.", zh: "**引用次数：** 每个标准页面在**每条回答**中对其所属公司只计一次。同一页面在三条不同的回答中被引用，计三次；在一条回答中被引用三次，只计一次。" },
-      { en: "**Unique cited pages** and **unique cited domains:** the number of distinct canonical pages and domains in the chosen scope. These are never larger than the occurrences.", zh: "**唯一引用页面数**和**唯一引用域名数：** 所选范围内不同的标准页面和域名的数量，永远不会大于引用次数。" },
+      { en: "**Citation Occurrences:** a canonical page is counted **once per response** for the company it belongs to. The same page cited in three different responses counts three times; cited three times inside one response, it counts once.", zh: "**引用次数：** 每个标准页面在**每条回答**中对其所属公司只计一次。同一页面在三条不同的回答中被引用，计三次；在一条回答中被引用三次，只计一次。" },
+      { en: "**Unique Cited Pages** and **Unique Cited Domains:** the number of distinct canonical pages and domains in the chosen scope. These are never larger than the occurrences.", zh: "**唯一引用页面数**和**唯一引用域名数：** 所选范围内不同的标准页面和域名的数量，永远不会大于引用次数。" },
     ] },
     { t: "callout", kind: "note", text: {
       en: "Web addresses that merely appear in the answer text are kept as a separate signal and are **not** counted as citations: a link typed into a sentence is not proof that the engine relied on that page. Likewise, pages the engine read while searching but did not list as sources are stored as research sources and are not counted.",
@@ -106,7 +106,7 @@ export const dataProcessing: GuidePage = {
       { en: "Each competitor has a name, one or more websites and optional aliases. There can be up to **99 competitors per category**.", zh: "每个竞争对手有名称、一个或多个网站以及可选的别名。每个类别最多可有 **99 个竞争对手**。" },
       { en: "Editing a competitor's name, websites or aliases applies to that company in **every** category where it is registered.", zh: "修改竞争对手的名称、网站或别名，会应用到它所登记的**所有**类别。" },
       { en: "A competitor name or alias that is almost identical to the tracked company's own name is refused. “Almost identical” means the same after ignoring case, spacing, punctuation, accents and company endings such as “Sdn Bhd” or “Ltd”, or a single character different in a name of five or more Latin letters. A longer name that merely contains the company's name (such as “Lovns Coffee Malaysia”) is allowed.", zh: "与被追踪公司自身名称几乎相同的竞争对手名称或别名会被拒绝。“几乎相同”指：忽略大小写、空格、标点、重音和“Sdn Bhd”“Ltd”等公司后缀后相同，或在五个及以上拉丁字母的名称中仅相差一个字符。仅仅包含公司名称的更长名称（如“Lovns Coffee Malaysia”）是允许的。" },
-      { en: "Changing the list does **not** automatically change past figures. New tracking runs use the current list at once, and **Recalculate now** applies it to earlier days.", zh: "更改名单**不会**自动改变过去的数据。新的追踪运行会立即使用当前名单，而**立即重新计算**会把它应用到更早的日期。" },
+      { en: "Changing the list does **not** automatically change past figures. New tracking runs use the current list at once, and **Recalculate Now** applies it to earlier days.", zh: "更改名单**不会**自动改变过去的数据。新的追踪运行会立即使用当前名单，而**立即重新计算**会把它应用到更早的日期。" },
     ] },
 
     { t: "h2", id: "extraction", text: { en: "Step 5: Identifying the Companies Named in an Answer", zh: "第五步：读取回答中提到的公司" } },
@@ -121,7 +121,7 @@ export const dataProcessing: GuidePage = {
       zh: "派生的数据行首先被**暂存**，而不是直接写入正式数据表。发布之前，平台会进行校验：用已保存的证据重新计算可见度得分，如果与即将发布的数字不一致，就会阻止发布，而不是让不一致的数字出现。校验通过后，这些数据行才会变为可见，排名和排名总体数由同一套统一程序写入，因此所有页面看到的值都相同。",
     } },
     { t: "p", text: {
-      en: "When a day is re-run, the new results replace the earlier ones for that scope. When competitors or names are changed and **Recalculate now** is used, the platform rebuilds past results from the stored responses. A result that cannot be reproduced exactly from what is stored (for example because only part of that day's answers were kept) is deliberately **left unchanged** rather than overwritten with a less reliable figure.",
+      en: "When a day is re-run, the new results replace the earlier ones for that scope. When competitors or names are changed and **Recalculate Now** is used, the platform rebuilds past results from the stored responses. A result that cannot be reproduced exactly from what is stored (for example because only part of that day's answers were kept) is deliberately **left unchanged** rather than overwritten with a less reliable figure.",
       zh: "重新运行某一天时，新结果会替换该范围内先前的结果。更改竞争对手或名称并使用**立即重新计算**时，平台会根据已保存的回答重建过去的结果。如果某个结果无法用已保存的内容精确复现（例如当天只保留了部分回答），平台会有意**保持原样**，而不是用可靠性较低的数字去覆盖它。",
     } },
   ],

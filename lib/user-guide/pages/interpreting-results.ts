@@ -19,7 +19,7 @@ export const interpretingResults: GuidePage = {
       en: "No single metric tells the whole story. Each answers a different question, and the useful insight often lies in how they differ.",
       zh: "没有任何单一指标能讲述全部故事。每个指标回答不同的问题，有价值的洞察往往来自它们之间的差异。",
     } },
-    { t: "table", head: [{ en: "If you see…", zh: "如果您看到…" }, { en: "It may mean…", zh: "可能意味着…" }], rows: [
+    { t: "table", head: [{ en: "If You See…", zh: "如果您看到…" }, { en: "It May Mean…", zh: "可能意味着…" }], rows: [
       [{ en: "High score, but a poor rank", zh: "得分高，排名却靠后" }, { en: "The company is often mentioned, but competitors are mentioned even more often. The whole category is visible; the company is not leading it.", zh: "公司经常被提到，但竞争对手被提到得更多。整个类别的可见度都高，公司并未处于领先地位。" }],
       [{ en: "Good score, but a high (poor) average position", zh: "得分不错，但平均位置数值偏高（较差）" }, { en: "The company appears, but late in the answer, after the engine has named others. Being named is not the same as being recommended first.", zh: "公司会出现，但在引擎先提到其他公司之后才被提到。被提及并不等于被优先推荐。" }],
       [{ en: "Share of voice is low but the score is decent", zh: "声量份额低但得分尚可" }, { en: "The company appears in many answers but is named briefly, while competitors are discussed at length.", zh: "公司出现在许多回答中，但只是被简短提及，而竞争对手被详细论述。" }],
@@ -61,7 +61,7 @@ export const interpretingResults: GuidePage = {
     { t: "ul", items: [
       { en: "Register the competitors your customers genuinely consider, per category. A rank is only as meaningful as the list it is measured against.", zh: "按类别登记您的客户真正会考虑的竞争对手。排名的意义取决于它所比较的那份名单。" },
       { en: "Use *All Cited Pages* and the Samples page to discover outside names that engines mention often; consider whether any of them belongs on the list.", zh: "借助*所有被引用页面*和样本页面，发现引擎经常提到的外部名称，并考虑其中是否有应该加入名单的。" },
-      { en: "After changing the list, use **Recalculate now** if you want earlier days to reflect it.", zh: "更改名单后，如果希望更早的日期也反映这一变化，请使用**立即重新计算**。" },
+      { en: "After changing the list, use **Recalculate Now** if you want earlier days to reflect it.", zh: "更改名单后，如果希望更早的日期也反映这一变化，请使用**立即重新计算**。" },
     ] },
 
     { t: "h2", id: "acting", text: { en: "Translating Findings into Action", zh: "把发现转化为行动" } },
@@ -69,7 +69,7 @@ export const interpretingResults: GuidePage = {
       { en: "**Low score in a category:** check whether the company's site has clear, citable pages on exactly those topics; consider creating or strengthening them.", zh: "**某类别得分低：** 检查公司网站上是否有针对这些主题的清晰、可被引用的页面；考虑新建或加强这些页面。" },
       { en: "**Competitor pages are cited, yours are not:** compare what those pages offer that yours do not (facts, structure, freshness, supporting evidence).", zh: "**被引用的是竞争对手的页面而非您的：** 比较这些页面具备而您的页面缺少的内容（事实、结构、时效性、佐证）。" },
       { en: "**Outside sites dominate the citations:** these are sources the engines trust. Reviews, directories, news and community sites in your field may be places where the company should be accurately represented.", zh: "**外部网站主导引用：** 这些是引擎信任的来源。您所在领域的评论、目录、新闻和社区网站，可能是公司应当得到准确呈现的地方。" },
-      { en: "**Audit weaknesses:** the technical audit lists concrete fixes, such as allowing AI crawlers, adding `llms.txt` or adding structured data. See [Reports and audits](/user-guide/reports-and-audits).", zh: "**审计发现的弱点：** 技术审计会列出具体的修复项，例如允许 AI 爬虫、添加 `llms.txt` 或添加结构化数据。详见[报告与审计](/user-guide/reports-and-audits)。" },
+      { en: "**Audit weaknesses:** the technical audit lists concrete fixes, such as allowing AI crawlers, adding `llms.txt` or adding structured data. See [Reports and Audits](/user-guide/reports-and-audits).", zh: "**审计发现的弱点：** 技术审计会列出具体的修复项，例如允许 AI 爬虫、添加 `llms.txt` 或添加结构化数据。详见[报告与审计](/user-guide/reports-and-audits)。" },
     ] },
     { t: "callout", kind: "tip", text: {
       en: "Record what you changed and when (a page added, a prompt replaced, a competitor listed). A trend is far easier to explain when its cause was written down at the time.",

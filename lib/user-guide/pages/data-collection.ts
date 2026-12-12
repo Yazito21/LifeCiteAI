@@ -22,7 +22,7 @@ export const dataCollection: GuidePage = {
     { t: "ul", items: [
       { en: "A project may hold **up to 50 prompts**, and every category needs **at least 5**. A project is created with up to five categories.", zh: "每个项目最多可有 **50 条提示词**，每个类别至少需要 **5 条**。创建项目时最多设置五个类别。" },
       { en: "Prompts can be written in any language. Each prompt records its own language, so a Chinese-language question is answered and matched in Chinese.", zh: "提示词可以使用任何语言。每条提示词都会记录自己的语言，因此中文问题会以中文作答并以中文匹配。" },
-      { en: "Prompts are added one at a time, uploaded from an Excel template, or suggested by the **AI prompt assistant**, which reads the company website and proposes questions for you to review before anything is saved.", zh: "提示词可逐条添加、从 Excel 模板上传，或由 **AI 提示词助手**建议；助手会阅读公司网站并提出问题，您审阅后才会保存。" },
+      { en: "Prompts are added one at a time, uploaded from an Excel template, or suggested by the **AI Prompt Assistant**, which reads the company website and proposes questions for you to review before anything is saved.", zh: "提示词可逐条添加、从 Excel 模板上传，或由 **AI 提示词助手**建议；助手会阅读公司网站并提出问题，您审阅后才会保存。" },
     ] },
     { t: "callout", kind: "tip", text: {
       en: "Do not put the company's own name inside a prompt. A question that already names the company will produce an answer that names it, and the visibility score would then say more about the question than about the company.",
@@ -80,7 +80,7 @@ export const dataCollection: GuidePage = {
       { en: "The selected categories form a **batch** and are processed **one after another**, in order. A category starts only when the previous one has completed successfully.", zh: "所选类别构成一个**批次**，并**依次**处理。只有前一个类别成功完成后，下一个类别才会开始。" },
       { en: "Within a category, one request is made for every prompt, for the chosen engine and location. Up to five requests are in flight at the same time.", zh: "在一个类别内，针对所选引擎和地区为每条提示词发出一次请求，最多同时有五个请求在进行。" },
       { en: "Each answer, together with the engine's original reply, is saved as a **response**.", zh: "每条回答连同引擎的原始返回内容，都会作为一条**回答**保存。" },
-      { en: "When every prompt in the category is finished, the results are processed, checked and published (see [Data processing](/user-guide/data-processing#publication)).", zh: "当类别内所有提示词都完成后，结果会被处理、校验并发布（参见[数据处理](/user-guide/data-processing#publication)）。" },
+      { en: "When every prompt in the category is finished, the results are processed, checked and published (see [Data Processing](/user-guide/data-processing#publication)).", zh: "当类别内所有提示词都完成后，结果会被处理、校验并发布（参见[数据处理](/user-guide/data-processing#publication)）。" },
     ] },
 
     { t: "figure", id: "run-flow", caption: {
@@ -94,7 +94,7 @@ export const dataCollection: GuidePage = {
       zh: "偶尔失败是正常的：服务商可能暂时过载，或限制请求频率。因此，对于短暂的拒绝（例如限流或服务器错误），平台最多重试四次，每次等待时间略长（大约 2、4、6、8 秒）；单次运行持续约 90 秒后便不再发起新的重试。如果账户额度耗尽且完全没有请求成功，运行会提前停止并报告原因，而不是等完所有重试。",
     } },
     { t: "p", text: {
-      en: "A response that still fails, or that comes back empty, is marked **failed**. Failed responses are kept for diagnosis but are excluded from every calculation: they are neither counted as a mention nor as an opportunity to be mentioned. If a batch is interrupted, the Dashboard offers **Resume batch**, which skips the categories already completed and continues with the rest, using the engine the batch started with.",
+      en: "A response that still fails, or that comes back empty, is marked **failed**. Failed responses are kept for diagnosis but are excluded from every calculation: they are neither counted as a mention nor as an opportunity to be mentioned. If a batch is interrupted, the Dashboard offers **Resume Batch**, which skips the categories already completed and continues with the rest, using the engine the batch started with.",
       zh: "仍然失败或返回空内容的回答会被标记为**失败**。失败的回答会保留以便排查，但不参与任何计算：它既不算作一次提及，也不算作一次被提及的机会。如果批次被中断，仪表板会提供**继续批次**，跳过已完成的类别，用批次开始时的引擎继续处理其余类别。",
     } },
 
@@ -123,14 +123,14 @@ export const dataCollection: GuidePage = {
       en: "The **Samples** page lets you try prompts without affecting your official figures. It is the right place to experiment with new wording before adding a prompt to the library.",
       zh: "**样本**页面让您可以在不影响正式数据的情况下试验提示词，适合在把新提示词加入提示词库之前先行测试其措辞。",
     } },
-    { t: "table", head: [{ en: "", zh: "" }, { en: "Tracking run", zh: "追踪运行" }, { en: "Sample run", zh: "样本运行" }], rows: [
-      [{ en: "Prompts used", zh: "使用的提示词" }, { en: "All prompts in the chosen categories", zh: "所选类别中的全部提示词" }, { en: "Up to 25 prompts you select", zh: "您选择的最多 25 条提示词" }],
-      [{ en: "Stored in the platform", zh: "是否保存" }, { en: "Yes", zh: "是" }, { en: "No: temporary, replaced by the next sample run", zh: "否：临时数据，下一次样本运行会将其替换" }],
+    { t: "table", head: [{ en: "", zh: "" }, { en: "Tracking Run", zh: "追踪运行" }, { en: "Sample Run", zh: "样本运行" }], rows: [
+      [{ en: "Prompts Used", zh: "使用的提示词" }, { en: "All prompts in the chosen categories", zh: "所选类别中的全部提示词" }, { en: "Up to 25 prompts you select", zh: "您选择的最多 25 条提示词" }],
+      [{ en: "Stored in the Platform", zh: "是否保存" }, { en: "Yes", zh: "是" }, { en: "No: temporary, replaced by the next sample run", zh: "否：临时数据，下一次样本运行会将其替换" }],
       [{ en: "Appears in Dashboard and Analytics", zh: "是否出现在仪表板和分析中" }, { en: "Yes", zh: "是" }, { en: "No", zh: "否" }],
-      [{ en: "Who may start it", zh: "谁可以启动" }, { en: "Admins and Superadmins, once per engine per day", zh: "管理员和超级管理员，每个引擎每天一次" }, { en: "Users with access to the page", zh: "有权访问该页面的用户" }],
+      [{ en: "Who May Start It", zh: "谁可以启动" }, { en: "Admins and Superadmins, once per engine per day", zh: "管理员和超级管理员，每个引擎每天一次" }, { en: "Users with access to the page", zh: "有权访问该页面的用户" }],
     ] },
     { t: "callout", kind: "warning", text: {
-      en: "Every prompt sent to an engine is one billable request on your organisation's API key. Reading the companies named in each answer (see [Data processing](/user-guide/data-processing#extraction)) may add further requests, so actual charges can be somewhat higher than the number of prompts suggests.",
+      en: "Every prompt sent to an engine is one billable request on your organisation's API key. Reading the companies named in each answer (see [Data Processing](/user-guide/data-processing#extraction)) may add further requests, so actual charges can be somewhat higher than the number of prompts suggests.",
       zh: "发送给引擎的每条提示词都是贵机构 API 密钥上的一次计费请求。识别每条回答中提到的公司（参见[数据处理](/user-guide/data-processing#extraction)）可能产生额外请求，因此实际费用可能略高于提示词数量所显示的水平。",
     } },
 

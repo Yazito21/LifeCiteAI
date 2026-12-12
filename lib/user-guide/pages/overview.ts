@@ -62,10 +62,10 @@ export const overview: GuidePage = {
       en: "The pages are ordered so that each builds on the previous one, but they are also written to be read on their own. Choose the route that matches your role.",
       zh: "各页面按循序渐进的顺序排列，同时每页也可以独立阅读。请选择与您角色相符的阅读路线。",
     } },
-    { t: "table", head: [{ en: "If you are…", zh: "如果您是…" }, { en: "Start with", zh: "建议阅读" }], rows: [
-      [{ en: "A new viewer who only reads results", zh: "只查看结果的新用户" }, { en: "[Getting started](/user-guide/getting-started), then [Using the workspace](/user-guide/using-the-workspace) and [Interpreting results](/user-guide/interpreting-results)", zh: "[快速入门](/user-guide/getting-started)，然后是[使用工作区](/user-guide/using-the-workspace)和[解读结果](/user-guide/interpreting-results)" }],
-      [{ en: "An administrator who sets up and runs projects", zh: "负责设置和运行项目的管理员" }, { en: "[Getting started](/user-guide/getting-started), [Data collection](/user-guide/data-collection), then the [FAQ](/user-guide/faq)", zh: "[快速入门](/user-guide/getting-started)、[数据收集](/user-guide/data-collection)，然后是[常见问题](/user-guide/faq)" }],
-      [{ en: "An analyst who needs to defend the numbers", zh: "需要为数据结论负责的分析人员" }, { en: "[Data processing](/user-guide/data-processing), [Data analysis](/user-guide/data-analysis) and [Limitations](/user-guide/limitations)", zh: "[数据处理](/user-guide/data-processing)、[数据分析](/user-guide/data-analysis)和[局限性](/user-guide/limitations)" }],
+    { t: "table", head: [{ en: "If You Are…", zh: "如果您是…" }, { en: "Start with", zh: "建议阅读" }], rows: [
+      [{ en: "A new viewer who only reads results", zh: "只查看结果的新用户" }, { en: "[Getting started](/user-guide/getting-started), then [Using the Workspace](/user-guide/using-the-workspace) and [Interpreting Results](/user-guide/interpreting-results)", zh: "[快速入门](/user-guide/getting-started)，然后是[使用工作区](/user-guide/using-the-workspace)和[解读结果](/user-guide/interpreting-results)" }],
+      [{ en: "An administrator who sets up and runs projects", zh: "负责设置和运行项目的管理员" }, { en: "[Getting started](/user-guide/getting-started), [Data Collection](/user-guide/data-collection), then the [FAQ](/user-guide/faq)", zh: "[快速入门](/user-guide/getting-started)、[数据收集](/user-guide/data-collection)，然后是[常见问题](/user-guide/faq)" }],
+      [{ en: "An analyst who needs to defend the numbers", zh: "需要为数据结论负责的分析人员" }, { en: "[Data processing](/user-guide/data-processing), [Data Analysis](/user-guide/data-analysis) and [Limitations](/user-guide/limitations)", zh: "[数据处理](/user-guide/data-processing)、[数据分析](/user-guide/data-analysis)和[局限性](/user-guide/limitations)" }],
       [{ en: "Anyone meeting a term for the first time", zh: "初次遇到某个术语的任何人" }, { en: "The [Glossary](/user-guide/glossary)", zh: "[术语表](/user-guide/glossary)" }],
     ] },
     { t: "cards", items: [

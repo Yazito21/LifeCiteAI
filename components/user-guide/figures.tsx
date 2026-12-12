@@ -32,9 +32,9 @@ function Svg({ w, h, children }: { w: number; h: number; children: ReactNode }) 
 function PipelineFigure() {
   const t = useT();
   const stages = [
-    { title: t("Collect", "收集"), lines: [t("Every prompt is sent to", "每条提示词发送给"), t("each chosen AI engine", "所选的 AI 引擎")], out: t("Stored responses", "已保存的回答") },
+    { title: t("Collect", "收集"), lines: [t("Every prompt is sent to", "每条提示词发送给"), t("each chosen AI engine", "所选的 AI 引擎")], out: t("Stored Responses", "已保存的回答") },
     { title: t("Process", "处理"), lines: [t("Mentions and cited pages", "提取公司提及"), t("are extracted", "与被引用网页")], out: t("Evidence", "每条回答的证据") },
-    { title: t("Analyse", "分析"), lines: [t("Scores, ranks and shares", "计算得分、排名"), t("are calculated", "与份额")], out: t("Daily metrics", "每日指标") },
+    { title: t("Analyse", "分析"), lines: [t("Scores, ranks and shares", "计算得分、排名"), t("are calculated", "与份额")], out: t("Daily Metrics", "每日指标") },
     { title: t("Act", "行动"), lines: [t("Trends are read, compared", "解读趋势、对比"), t("and turned into action", "并转化为行动")], out: t("Decisions", "决策") },
   ];
   return (
@@ -125,7 +125,7 @@ function MentionFigure() {
   const t = useT();
   return (
     <div>
-      <p className="fg-mention-label">{t("Answer text", "回答文本")}</p>
+      <p className="fg-mention-label">{t("Answer Text", "回答文本")}</p>
       <p className="fg-mention-text">
         <mark className="fg-hit">Lifewood</mark>
         {t(" is a data services company ", " 是一家数据服务公司 ")}
@@ -143,7 +143,7 @@ function MentionFigure() {
       </div>
       <div className="guide-table-wrap">
         <table className="guide-table">
-          <thead><tr><th>{t("Company", "公司")}</th><th>{t("Presence", "出现")}</th><th>{t("Mention count", "提及次数")}</th></tr></thead>
+          <thead><tr><th>{t("Company", "公司")}</th><th>{t("Presence", "出现")}</th><th>{t("Mention Count", "提及次数")}</th></tr></thead>
           <tbody>
             <tr><td>Lifewood</td><td>1</td><td>2</td></tr>
             <tr><td>Acme</td><td>1</td><td>1</td></tr>
@@ -327,8 +327,8 @@ function CitationsFigure() {
   const t = useT();
   const tiles = [
     { y: 10, label: t("Occurrences", "引用次数"), sub: t("a + b (response 1) + a (response 2)", "a + b（回答 1）+ a（回答 2）"), n: 3 },
-    { y: 82, label: t("Unique pages", "唯一页面数"), sub: "example.com/a, example.com/b", n: 2 },
-    { y: 154, label: t("Unique domains", "唯一域名数"), sub: "example.com", n: 1 },
+    { y: 82, label: t("Unique Pages", "唯一页面数"), sub: "example.com/a, example.com/b", n: 2 },
+    { y: 154, label: t("Unique Domains", "唯一域名数"), sub: "example.com", n: 1 },
   ];
   return (
     <Svg w={960} h={230}>
@@ -383,9 +383,9 @@ function LeaderboardFigure() {
       <circle cx={210} cy={12} r={6} className="sun" />
       <text x={222} y={16} className="s">{t("Competitor", "竞争对手")}</text>
       <rect x={620} y={16} width={340} height={214} rx={14} className="soft" />
-      <text x={640} y={48} className="b">{t("Company mean", "公司平均值")}</text>
+      <text x={640} y={48} className="b">{t("Company Mean", "公司平均值")}</text>
       <text x={640} y={70} className="m s">(30 + 40 + 35) ÷ 3 = 35.0</text>
-      <text x={640} y={110} className="b">{t("Competitor mean", "竞争对手平均值")}</text>
+      <text x={640} y={110} className="b">{t("Competitor Mean", "竞争对手平均值")}</text>
       <text x={640} y={132} className="m s">(40 + 50) ÷ 2 = 45.0</text>
       <text x={640} y={150} className="m s">{t("the day with no data is skipped", "无数据的那一天被跳过")}</text>
       <text x={640} y={198} className="b">{t("45.0 > 35.0: the competitor ranks higher", "45.0 > 35.0：竞争对手排名更高")}</text>
@@ -397,12 +397,12 @@ function LeaderboardFigure() {
 function GeoWeightsFigure() {
   const t = useT();
   const cats = [
-    { w: 25, lines: [t("AI citability", "AI 可引用性")] },
-    { w: 20, lines: [t("Company authority", "公司权威性")] },
+    { w: 25, lines: [t("AI Citability", "AI 可引用性")] },
+    { w: 20, lines: [t("Company Authority", "公司权威性")] },
     { w: 20, lines: [t("Content E-E-A-T", "内容 E-E-A-T")] },
     { w: 15, lines: [t("Technical GEO", "技术 GEO")] },
-    { w: 10, lines: [t("Structured", "结构化"), t("data", "数据")] },
-    { w: 10, lines: [t("Platform", "平台"), t("visibility", "可见度")] },
+    { w: 10, lines: [t("Structured", "结构化"), t("Data", "数据")] },
+    { w: 10, lines: [t("Platform", "平台"), t("Visibility", "可见度")] },
   ];
   let x = 40;
   return (
@@ -431,19 +431,19 @@ function GeoWeightsFigure() {
 function WorkspaceMapFigure() {
   const t = useT();
   const groups = [
-    { title: t("Read results", "查看结果"), tabs: [
+    { title: t("Read Results", "查看结果"), tabs: [
       [t("Dashboard", "仪表板"), t("Latest scores, run tracking", "最新得分、运行追踪")],
       [t("Analytics", "分析"), t("Trends and engine comparison", "趋势与引擎对比")],
       [t("Citations", "引用"), t("Pages the engines cite", "引擎引用的页面")],
       [t("Leaderboards", "排行榜"), t("You versus competitors", "公司与竞争对手对比")],
       [t("Responses", "回答"), t("The answers themselves", "引擎给出的回答")],
     ] },
-    { title: t("Manage inputs", "管理输入"), tabs: [
+    { title: t("Manage Inputs", "管理输入"), tabs: [
       [t("Competitors", "竞争对手"), t("Companies you compare with", "用于比较的公司")],
       [t("Prompts", "提示词"), t("Questions put to the engines", "向引擎提出的问题")],
       [t("Settings", "设置"), t("Company, sites, engines", "公司、网站、引擎")],
     ] },
-    { title: t("Produce outputs", "产出成果"), tabs: [
+    { title: t("Produce Outputs", "产出成果"), tabs: [
       [t("Samples", "样本"), t("Test runs, nothing stored", "测试运行，不保存")],
       [t("Reports", "报告"), t("Downloads, notes, reports", "下载、备注、报告")],
     ] },
@@ -480,7 +480,7 @@ function SearchVsAnswerFigure() {
     <Svg w={960} h={330}>
       {/* left: traditional search */}
       <rect x={10} y={10} width={450} height={310} rx={14} className="box" />
-      <text x={235} y={42} className="c b" style={{ fontSize: 17 }}>{t("Traditional search", "传统搜索")}</text>
+      <text x={235} y={42} className="c b" style={{ fontSize: 17 }}>{t("Traditional Search", "传统搜索")}</text>
       <rect x={40} y={58} width={390} height={30} rx={15} className="soft" />
       <text x={235} y={78} className="c s">{t("“best project management software”", "“最好的项目管理软件”")}</text>
       {[0, 1, 2, 3, 4].map((i) => (
@@ -495,7 +495,7 @@ function SearchVsAnswerFigure() {
 
       {/* right: answer engine */}
       <rect x={500} y={10} width={450} height={310} rx={14} className="box" />
-      <text x={725} y={42} className="c b" style={{ fontSize: 17 }}>{t("AI answer engine", "AI 回答引擎")}</text>
+      <text x={725} y={42} className="c b" style={{ fontSize: 17 }}>{t("AI Answer Engine", "AI 回答引擎")}</text>
       <rect x={530} y={58} width={390} height={30} rx={15} className="soft" />
       <text x={725} y={78} className="c s">{t("“best project management software”", "“最好的项目管理软件”")}</text>
       <rect x={530} y={102} width={390} height={116} rx={10} className="box" />
@@ -523,7 +523,7 @@ function SearchVsAnswerFigure() {
 function VisibilityLadderFigure() {
   const t = useT();
   const steps = [
-    { name: t("Found", "被发现"), line: [t("The engine can reach", "引擎能够抓取"), t("and read your pages", "并读取您的网页")], gauge: t("Precondition", "前提条件"), tool: t("Website audit", "网站审计") },
+    { name: t("Found", "被发现"), line: [t("The engine can reach", "引擎能够抓取"), t("and read your pages", "并读取您的网页")], gauge: t("Precondition", "前提条件"), tool: t("Website Audit", "网站审计") },
     { name: t("Understood", "被理解"), line: [t("The engine describes", "引擎对公司的描述"), t("the company correctly", "准确无误")], gauge: t("Precondition", "前提条件"), tool: t("Read the responses", "阅读回答原文") },
     { name: t("Mentioned", "被提及"), line: [t("The company is named", "公司在回答文本中"), t("in the answer text", "被点名")], gauge: t("Measured", "可衡量"), tool: t("Visibility score · Share of voice · Position", "可见度得分 · 声量份额 · 位置") },
     { name: t("Cited", "被引用"), line: [t("Your pages are listed", "您的网页被列为"), t("as a source", "答案来源")], gauge: t("Measured", "可衡量"), tool: t("Citations", "引用") },
@@ -566,20 +566,20 @@ function AnswerAnatomyFigure() {
       <path d="M184 150 H250" className="arr" />
 
       <rect x={254} y={14} width={300} height={272} rx={14} className="box" />
-      <text x={404} y={42} className="c b" style={{ fontSize: 16 }}>{t("The answer engine", "回答引擎")}</text>
+      <text x={404} y={42} className="c b" style={{ fontSize: 16 }}>{t("The Answer Engine", "回答引擎")}</text>
       <rect x={276} y={58} width={256} height={92} rx={10} className="soft" />
-      <text x={404} y={86} className="c b s">{t("Learned knowledge", "已学到的知识")}</text>
+      <text x={404} y={86} className="c b s">{t("Learned Knowledge", "已学到的知识")}</text>
       <text x={404} y={106} className="c m s">{t("Patterns absorbed while the", "语言模型在训练期间")}</text>
       <text x={404} y={122} className="c m s">{t("language model was trained", "所吸收的规律")}</text>
       <rect x={276} y={162} width={256} height={92} rx={10} className="soft" />
-      <text x={404} y={190} className="c b s">{t("Live web search", "实时网络搜索")}</text>
+      <text x={404} y={190} className="c b s">{t("Live Web Search", "实时网络搜索")}</text>
       <text x={404} y={210} className="c m s">{t("Pages found and read at the", "提问当下查找并读取的")}</text>
       <text x={404} y={226} className="c m s">{t("moment the question is asked", "网页")}</text>
       <text x={404} y={274} className="c m s">{t("Combined into one written answer", "合并为一段文字回答")}</text>
       <path d="M558 150 H624" className="arr" />
 
       <rect x={628} y={14} width={322} height={272} rx={14} className="box" />
-      <text x={789} y={42} className="c b" style={{ fontSize: 16 }}>{t("What the reader sees", "读者看到的内容")}</text>
+      <text x={789} y={42} className="c b" style={{ fontSize: 16 }}>{t("What the Reader Sees", "读者看到的内容")}</text>
       <rect x={648} y={58} width={282} height={116} rx={10} className="soft" />
       <rect x={664} y={74} width={230} height={7} rx={3.5} className="grey" />
       <rect x={664} y={92} width={92} height={22} rx={11} className="acc" />
@@ -615,15 +615,15 @@ function SeoAeoGeoFigure() {
       <text x={490} y={176} className="c b s">{t("well-structured", "结构良好的")}</text>
       <text x={490} y={192} className="c b s">{t("content", "内容")}</text>
 
-      <text x={30} y={86} className="b" style={{ fontSize: 16 }}>{t("Search engine optimisation", "搜索引擎优化")}</text>
+      <text x={30} y={86} className="b" style={{ fontSize: 16 }}>{t("Search Engine Optimisation", "搜索引擎优化")}</text>
       <text x={30} y={110} className="m s">{t("Goal: rank high in the list of links.", "目标：在链接列表中排名靠前。")}</text>
       <text x={30} y={128} className="m s">{t("Measured by rankings and clicks.", "以排名和点击量衡量。")}</text>
 
-      <text x={690} y={86} className="b" style={{ fontSize: 16 }}>{t("Answer engine optimisation", "答案引擎优化")}</text>
+      <text x={690} y={86} className="b" style={{ fontSize: 16 }}>{t("Answer Engine Optimisation", "答案引擎优化")}</text>
       <text x={690} y={110} className="m s">{t("Goal: be the information an engine", "目标：成为引擎在用户提问时")}</text>
       <text x={690} y={128} className="m s">{t("picks when a person asks a question.", "所选取的信息。")}</text>
 
-      <text x={690} y={300} className="b" style={{ fontSize: 16 }}>{t("Generative engine optimisation", "生成式引擎优化")}</text>
+      <text x={690} y={300} className="b" style={{ fontSize: 16 }}>{t("Generative Engine Optimisation", "生成式引擎优化")}</text>
       <text x={690} y={324} className="m s">{t("Goal: improve the content, evidence and", "目标：优化内容、证据和信号，")}</text>
       <text x={690} y={342} className="m s">{t("signals that help AI understand and cite you.", "帮助 AI 理解并引用您。")}</text>
     </Svg>
@@ -634,7 +634,7 @@ function SeoAeoGeoFigure() {
 function FivePillarsFigure() {
   const t = useT();
   const pillars = [
-    { n: 1, name: t("Website", "网站"), goal: [t("Easy to crawl,", "易于抓取、"), t("understand and cite", "理解和引用")], tool: t("Technical audit", "技术审计") },
+    { n: 1, name: t("Website", "网站"), goal: [t("Easy to crawl,", "易于抓取、"), t("understand and cite", "理解和引用")], tool: t("Technical Audit", "技术审计") },
     { n: 2, name: t("Knowledge", "知识"), goal: [t("Fill gaps with", "用有价值的资源"), t("useful resources", "填补知识空白")], tool: t("Prompts · Citations", "提示词 · 引用") },
     { n: 3, name: t("Branding", "品牌"), goal: [t("Strengthen authority", "在全网强化"), t("across the web", "品牌权威")], tool: t("Competitors · Citations", "竞争对手 · 引用") },
     { n: 4, name: t("Community", "社群"), goal: [t("Join relevant", "参与相关的"), t("conversations", "行业对话")], tool: t("Done outside the platform", "在平台之外进行") },
@@ -656,7 +656,7 @@ function FivePillarsFigure() {
             <text x={x + 88} y={204} className="c m s">{p.goal[0]}</text>
             <text x={x + 88} y={221} className="c m s">{p.goal[1]}</text>
             <rect x={x + 10} y={246} width={156} height={44} rx={10} className="soft" />
-            <text x={x + 88} y={264} className="c s b">{t("In the platform", "平台中的位置")}</text>
+            <text x={x + 88} y={264} className="c s b">{t("In the Platform", "平台中的位置")}</text>
             <text x={x + 88} y={281} className="c m s" style={{ fontSize: 11 }}>{p.tool}</text>
           </g>
         );

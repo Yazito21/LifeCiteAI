@@ -10,7 +10,7 @@ export const dataAnalysis: GuidePage = {
   minutes: 12,
   blocks: [
     { t: "p", text: {
-      en: "This page sets out the definitions that the platform actually applies. The aim is that a reader could reproduce any figure by hand from the evidence described in [Data processing](/user-guide/data-processing). The definitions are the platform's published *metric definitions*, currently version v2, and the same wording appears in the information pop-ups beside each metric.",
+      en: "This page sets out the definitions that the platform actually applies. The aim is that a reader could reproduce any figure by hand from the evidence described in [Data Processing](/user-guide/data-processing). The definitions are the platform's published *Metric Definitions*, currently version v2, and the same wording appears in the information pop-ups beside each metric.",
       zh: "本页列出平台实际采用的定义，目标是让读者能够根据[数据处理](/user-guide/data-processing)中描述的证据，手工复现任何一项数据。这些定义就是平台公布的*指标定义*（当前为 v2 版），各指标旁的信息提示中也使用相同的措辞。",
     } },
 
@@ -25,9 +25,9 @@ export const dataAnalysis: GuidePage = {
       en: "The visibility score answers the question: *in what share of the answers did the company appear at all?*",
       zh: "可见度得分回答的问题是：*公司在多大比例的回答中出现过？*",
     } },
-    { t: "formula", name: { en: "Visibility score", zh: "可见度得分" }, expr: "score = presence count ÷ valid response count × 100", where: [
-      { en: "**Presence count:** the number of distinct valid responses that mention the company at least once.", zh: "**出现数：** 至少提及公司一次的不同有效回答的数量。" },
-      { en: "**Valid response count:** the number of distinct completed, non-empty responses in the same scope.", zh: "**有效回答数：** 同一范围内已完成且非空的不同回答的数量。" },
+    { t: "formula", name: { en: "Visibility Score", zh: "可见度得分" }, expr: "score = presence count ÷ valid response count × 100", where: [
+      { en: "**Presence Count:** the number of distinct valid responses that mention the company at least once.", zh: "**出现数：** 至少提及公司一次的不同有效回答的数量。" },
+      { en: "**Valid Response Count:** the number of distinct completed, non-empty responses in the same scope.", zh: "**有效回答数：** 同一范围内已完成且非空的不同回答的数量。" },
       { en: "The result is rounded to one decimal place. The company and each competitor use the identical calculation.", zh: "结果四舍五入到一位小数。公司与每个竞争对手使用完全相同的计算。" },
     ] },
     { t: "example", title: { en: "Worked example", zh: "示例" }, lines: [
@@ -68,7 +68,7 @@ export const dataAnalysis: GuidePage = {
       en: "The rank places the company among its registered competitors in the same scope. Rank 1 is the highest position. It is displayed together with the **rank population**, for example **2/4**: second place among four companies.",
       zh: "排名把公司放在同一范围内、与其登记的竞争对手一起排序。排名 1 为最高位置。它与**排名总体数**一同显示，例如 **2/4**：四家公司中的第二名。",
     } },
-    { t: "formula", name: { en: "Visibility rank", zh: "可见度排名" }, expr: "rank = 1 + number of competitors with a strictly higher score", where: [
+    { t: "formula", name: { en: "Visibility Rank", zh: "可见度排名" }, expr: "rank = 1 + number of competitors with a strictly higher score", where: [
       { en: "**Population:** the company plus every competitor that has at least one valid response in the scope. A competitor with no valid observation is **left out**; it is not treated as scoring zero.", zh: "**总体数：** 公司加上在该范围内至少有一条有效回答的每个竞争对手。没有有效观察值的竞争对手会被**排除**，而不是当作得分为零。" },
       { en: "**Ties share a rank.** If two companies tie for second, both are second and the next is fourth (1, 2, 2, 4).", zh: "**并列者共享名次。** 如果两家公司并列第二，两者都是第二，下一家是第四（1、2、2、4）。" },
       { en: "Comparisons use the **exact fractions** (presence ÷ responses), never the rounded percentages, so two companies that display the same rounded figure are not wrongly tied.", zh: "比较使用**精确的分数**（出现数 ÷ 回答数），而不是四舍五入后的百分比，因此显示相同取整数值的两家公司不会被错误地判为并列。" },
@@ -92,7 +92,7 @@ export const dataAnalysis: GuidePage = {
       en: "The visibility score asks whether the company appears; share of voice asks **how much of the conversation it occupies**. It counts mentions rather than responses, so a company named repeatedly in the same answer gains more voice than one named once.",
       zh: "可见度得分关注公司是否出现；声量份额关注的则是它在讨论中**占据了多大比重**。它统计的是提及次数而非回答条数，因此在同一条回答中被反复提到的公司，获得的声量比只被提到一次的公司更多。",
     } },
-    { t: "formula", name: { en: "Share of voice", zh: "声量份额" }, expr: "share of voice = company mentions ÷ (company mentions + competitor mentions) × 100", where: [
+    { t: "formula", name: { en: "Share of Voice", zh: "声量份额" }, expr: "share of voice = company mentions ÷ (company mentions + competitor mentions) × 100", where: [
       { en: "Mentions are summed over all valid responses in the scope, for the company and for the eligible competitors.", zh: "提及次数是对该范围内所有有效回答求和，涵盖公司和符合条件的竞争对手。" },
       { en: "The result is rounded to one decimal place. The **share-of-voice rank** orders the companies by their number of mentions, highest first.", zh: "结果四舍五入到一位小数。**声量份额排名**按提及次数从高到低排序。" },
     ] },
@@ -132,13 +132,13 @@ export const dataAnalysis: GuidePage = {
 
     { t: "h2", id: "citation-metrics", text: { en: "Citation Metrics", zh: "引用数据" } },
     { t: "p", text: {
-      en: "Citation figures count web pages, not words, and are built from the citations recorded in [Data processing](/user-guide/data-processing#citations). Three figures are reported for the company, and for each competitor, in the same way.",
+      en: "Citation figures count web pages, not words, and are built from the citations recorded in [Data Processing](/user-guide/data-processing#citations). Three figures are reported for the company, and for each competitor, in the same way.",
       zh: "引用数据统计的是网页而非词语，建立在[数据处理](/user-guide/data-processing#citations)中记录的引用之上。公司及每个竞争对手都以同样方式报告三项数据。",
     } },
     { t: "table", head: [{ en: "Figure", zh: "数据" }, { en: "Definition", zh: "定义" }], rows: [
-      [{ en: "**Citation occurrences**", zh: "**引用次数**" }, { en: "Number of (response, canonical page) pairs attributed to the company", zh: "归属于公司的（回答，标准页面）组合的数量" }],
-      [{ en: "**Unique cited pages**", zh: "**唯一引用页面数**" }, { en: "Number of different canonical pages cited", zh: "被引用的不同标准页面的数量" }],
-      [{ en: "**Unique cited domains**", zh: "**唯一引用域名数**" }, { en: "Number of different domains cited", zh: "被引用的不同域名的数量" }],
+      [{ en: "**Citation Occurrences**", zh: "**引用次数**" }, { en: "Number of (response, canonical page) pairs attributed to the company", zh: "归属于公司的（回答，标准页面）组合的数量" }],
+      [{ en: "**Unique Cited Pages**", zh: "**唯一引用页面数**" }, { en: "Number of different canonical pages cited", zh: "被引用的不同标准页面的数量" }],
+      [{ en: "**Unique Cited Domains**", zh: "**唯一引用域名数**" }, { en: "Number of different domains cited", zh: "被引用的不同域名的数量" }],
     ] },
     { t: "example", title: { en: "Worked example", zh: "示例" }, lines: [
       { en: "Response 1 cites `example.com/a` (twice) and `example.com/b`; response 2 cites `example.com/a`.", zh: "回答 1 引用了 `example.com/a`（两次）和 `example.com/b`；回答 2 引用了 `example.com/a`。" },
@@ -157,7 +157,7 @@ export const dataAnalysis: GuidePage = {
     } },
     { t: "ul", items: [
       { en: "**Periods.** Presets run from *Today* to *Last 90 Days*, plus *All Time* and *Custom*. A preset of N days includes today and the N − 1 days before it, counted in Malaysia Time. The earliest date that can be selected is 1 October 2026.", zh: "**周期。** 预设范围从*今天*到*最近 90 天*，另有*全部时间*和*自定义*。N 天的预设包含今天及其之前的 N − 1 天，按马来西亚时间计算。可选择的最早日期为 2026 年 10 月 1 日。" },
-      { en: "**Dashboard cards** show the latest value in the period and the **change since the first tracked day in the period**. An up arrow in green is an improvement and a down arrow in red is a decline: for a rank it counts places, for a score it counts percentage points.", zh: "**仪表板卡片**显示该周期内的最新值，以及**自周期内第一个追踪日以来的变化**。绿色向上箭头表示改善，红色向下箭头表示下降：排名以名次计，得分以百分点计。" },
+      { en: "**Dashboard Cards** show the latest value in the period and the **change since the first tracked day in the period**. An up arrow in green is an improvement and a down arrow in red is a decline: for a rank it counts places, for a score it counts percentage points.", zh: "**仪表板卡片**显示该周期内的最新值，以及**自周期内第一个追踪日以来的变化**。绿色向上箭头表示改善，红色向下箭头表示下降：排名以名次计，得分以百分点计。" },
       { en: "**Analytics** shows daily values and labels the averages *Mean*: the mean of the daily values across the categories and engines you select.", zh: "**分析页面**显示每日数值，并将平均值标为*平均*：即所选类别和引擎的每日数值的平均。" },
       { en: "A day with no tracking run has **no point** on a chart. It is not plotted as zero.", zh: "没有追踪运行的日期在图表上**没有数据点**，而不会被画成零。" },
     ] },
@@ -183,12 +183,12 @@ export const dataAnalysis: GuidePage = {
     } },
 
     { t: "h2", id: "summary-table", text: { en: "Summary of All Metrics", zh: "所有指标汇总" } },
-    { t: "table", head: [{ en: "Metric", zh: "指标" }, { en: "Counts", zh: "统计对象" }, { en: "Better is", zh: "更好的方向" }, { en: "Rounded to", zh: "取整到" }], rows: [
-      [{ en: "Visibility score", zh: "可见度得分" }, { en: "Responses with at least one mention", zh: "至少含一次提及的回答" }, { en: "Higher", zh: "越高越好" }, { en: "1 decimal", zh: "1 位小数" }],
-      [{ en: "Visibility rank", zh: "可见度排名" }, { en: "Place among the population", zh: "在总体中的名次" }, { en: "Lower (1 is best)", zh: "越低越好（1 最好）" }, { en: "whole number", zh: "整数" }],
-      [{ en: "Share of voice", zh: "声量份额" }, { en: "Mentions", zh: "提及次数" }, { en: "Higher", zh: "越高越好" }, { en: "1 decimal", zh: "1 位小数" }],
-      [{ en: "Average position", zh: "平均位置" }, { en: "Order of first mention", zh: "首次提及的先后次序" }, { en: "Lower", zh: "越低越好" }, { en: "2 decimals", zh: "2 位小数" }],
-      [{ en: "Citation occurrences", zh: "引用次数" }, { en: "Cited pages per response", zh: "每条回答中被引用的页面" }, { en: "Higher", zh: "越高越好" }, { en: "whole number", zh: "整数" }],
+    { t: "table", head: [{ en: "Metric", zh: "指标" }, { en: "Counts", zh: "统计对象" }, { en: "Better Is", zh: "更好的方向" }, { en: "Rounded to", zh: "取整到" }], rows: [
+      [{ en: "Visibility Score", zh: "可见度得分" }, { en: "Responses with at least one mention", zh: "至少含一次提及的回答" }, { en: "Higher", zh: "越高越好" }, { en: "1 decimal", zh: "1 位小数" }],
+      [{ en: "Visibility Rank", zh: "可见度排名" }, { en: "Place among the population", zh: "在总体中的名次" }, { en: "Lower (1 is best)", zh: "越低越好（1 最好）" }, { en: "whole number", zh: "整数" }],
+      [{ en: "Share of Voice", zh: "声量份额" }, { en: "Mentions", zh: "提及次数" }, { en: "Higher", zh: "越高越好" }, { en: "1 decimal", zh: "1 位小数" }],
+      [{ en: "Average Position", zh: "平均位置" }, { en: "Order of first mention", zh: "首次提及的先后次序" }, { en: "Lower", zh: "越低越好" }, { en: "2 decimals", zh: "2 位小数" }],
+      [{ en: "Citation Occurrences", zh: "引用次数" }, { en: "Cited pages per response", zh: "每条回答中被引用的页面" }, { en: "Higher", zh: "越高越好" }, { en: "whole number", zh: "整数" }],
     ] },
   ],
 };
