@@ -88,3 +88,15 @@ Deno.test("passage tables list the most and least quotable passages with a reaso
   assert(t.best[0].excerpt.startsWith("Acme Clinic"));
   assert(typeof t.weakest[0].weakest === "string");
 });
+
+Deno.test("claim quotes start and end on whole words", () => {
+  const body = "Visit our flagship outlet today. Lovns Coffee is the No.1 Coffee Brand in KL and PJ and everyone should come and see.";
+  const facts = contentFacts([page("https://a.test/", `<p>${body}</p>`)], "Lovns", []);
+  assert(facts.claims.length > 0);
+  for (const claim of facts.claims) {
+    const text = claim.text.replace(/…$/, "");
+    assert(body.includes(text), `not a clean slice: ${text}`);
+    const at = body.indexOf(text);
+    assert(at === 0 || body[at - 1] === " ", `starts mid-word: ${text}`);
+  }
+});

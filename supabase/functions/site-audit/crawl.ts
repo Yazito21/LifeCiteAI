@@ -176,10 +176,18 @@ export async function crawlSite(domain: string, deps: Deps = {}): Promise<CrawlR
 
   const targets = pickKeyPages(homepage.url, [...sitemapUrls, ...pageLinks(homepage.html, homepage.url)], deps.maxPages ?? 10);
   const pages: FetchedHtml[] = [];
+  const seenFinal = new Set<string>([new URL(homepage.url).hostname.replace(/^www\./, "") + new URL(homepage.url).pathname.replace(/\/+$/, "")]);
   for (let i = 0; i < targets.length; i += CONCURRENCY) {
     if (pastDeadline(deps.deadline)) break;
     const batch = await Promise.all(targets.slice(i, i + CONCURRENCY).map((url) => fetchHtml(url, deps)));
-    pages.push(...batch.filter((page): page is FetchedHtml => page !== null));
+    for (const page of batch) {
+      if (!page) continue;
+      // Two different links can redirect to the same page: keep one copy.
+      const key = new URL(page.url).hostname.replace(/^www\./, "") + new URL(page.url).pathname.replace(/\/+$/, "");
+      if (seenFinal.has(key)) continue;
+      seenFinal.add(key);
+      pages.push(page);
+    }
   }
   return { origin: homeOrigin, reachable: true, homepage, pages, robotsText, llmsText, sitemapUrls };
 }

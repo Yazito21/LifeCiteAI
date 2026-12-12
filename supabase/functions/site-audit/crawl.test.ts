@@ -90,3 +90,16 @@ Deno.test("past the deadline only the homepage, robots and llms.txt are fetched"
   await crawlSite("https://a.com", { deadline: Date.now() - 1, fetch: siteFetch({ "https://a.com/": { type: "text/html", body: okHome } }, seen) });
   assertEquals(seen.sort(), ["https://a.com/", "https://a.com/llms.txt", "https://a.com/robots.txt"]);
 });
+
+Deno.test("two links that redirect to the same page are read once", async () => {
+  const page = "<html><title>Login</title><body><p>" + "word ".repeat(40) + "</p></body></html>";
+  const fake = ((input: string | URL | Request) => {
+    const url = String(input);
+    if (url === "https://a.com/") return Promise.resolve(new Response('<html><title>A</title><body><p>' + "word ".repeat(100) + '</p><a href="/login">l</a><a href="/member/login">m</a></body></html>', { status: 200, headers: { "content-type": "text/html" } }));
+    if (url === "https://a.com/login") return Promise.resolve(new Response(null, { status: 302, headers: { location: "https://a.com/member/login" } }));
+    if (url === "https://a.com/member/login") return Promise.resolve(new Response(page, { status: 200, headers: { "content-type": "text/html" } }));
+    return Promise.resolve(new Response("no", { status: 404 }));
+  }) as typeof fetch;
+  const result = await crawlSite("https://a.com", { fetch: fake });
+  assertEquals(result.pages.map((p) => p.url), ["https://a.com/member/login"]);
+});

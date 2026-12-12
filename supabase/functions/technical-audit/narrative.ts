@@ -9,7 +9,7 @@ export { allowedNumbers, stripUnknownNumbers };
 const LANGUAGE_NAME: Record<Lang, string> = { en: "English", zh: "Simplified Chinese" };
 
 /** E-E-A-T scoring prompt. Evidence quotes stay in the page's own language; the reply language is set by the report. */
-export function eeatMessages(company: string, pages: { url: string; text: string }[], lang: Lang): ChatMessage[] {
+export function eeatMessages(company: string, pages: { url: string; text: string }[], lang: Lang, today: string = new Date().toISOString().slice(0, 10)): ChatMessage[] {
   const chosen = pages.slice(0, 8);
   const perPage = Math.floor(8000 / Math.max(1, chosen.length));
   const body = chosen.map((page) => `URL: ${page.url}\n${page.text.split(/\s+/).filter(Boolean).slice(0, perPage).join(" ")}`).join("\n\n");
@@ -17,7 +17,7 @@ export function eeatMessages(company: string, pages: { url: string; text: string
     {
       role: "system",
       content: "You assess website content quality for Google's E-E-A-T guidelines (Experience, Expertise, Authoritativeness, " +
-        "Trustworthiness) the way a strict consultant would. Score each dimension from 0 to 25 using only the page text given. " +
+        "Trustworthiness) the way a strict consultant would. Today's date is ${today}; a copyright year up to the current year is normal, so never call it a future date. Score each dimension from 0 to 25 using only the page text given. " +
         "Marketing claims are NOT evidence: words such as best, premium, world-class, No.1 or award-winning prove nothing unless the text names the source, the person, the date, the figure or the credential behind them. " +
         "Scale: 0-5 nothing shown; 6-10 only unsupported claims; 11-15 some named, checkable evidence; 16-20 solid and verifiable; 21-25 outstanding. " +
         "Experience needs first-hand detail from named people. Expertise needs accurate, specific explanations and credentials. Authoritativeness needs outside recognition (press, awards, partners, certifications) that is named. " +

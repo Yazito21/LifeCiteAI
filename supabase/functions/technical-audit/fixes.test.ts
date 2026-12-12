@@ -1,4 +1,4 @@
-import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
+import { assert, assertEquals, assertStringIncludes } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { extractCandidates, judgeMessages, parseVerdicts, ruleBasedContradictions } from "./contradictions.ts";
 import { runFixes } from "./fixes.ts";
 import { draftJsonLd } from "./jsonld.ts";
@@ -188,4 +188,13 @@ Deno.test("llms.txt draft skips login and legal pages and does not repeat a shar
   assertEquals(draft.content.split("our-story").length - 1, 1); // the www/slash duplicate is one link
   assert(draft.content.includes("[Our story](https://a.test/our-story)"));
   assert(draft.content.includes("[Cakes](https://a.test/menu/cakes): Our cake range"));
+});
+
+Deno.test("organization draft suggests a type that fits the business", () => {
+  const home = { url: "https://a.test/", status: 200, ms: 1, headers: {}, html: "<html><head><title>Cafe</title></head><body><h1>Cafe</h1></body></html>" };
+  const none = extractSchema("<html></html>");
+  const org = (type?: string) => draftJsonLd("Acme", "https://a.test", [home], none, "en", type).find((d) => d.type === "Organization")!;
+  assertStringIncludes(org("food").reason, "CafeOrCoffeeShop");
+  assertEquals(org("food").reason.includes("MedicalClinic"), false);
+  assertEquals(org().reason.includes("MedicalClinic"), false);
 });
