@@ -171,8 +171,8 @@ export const ISSUES: Record<string, Template> = {
     zh: ["没有社交分享预览图", "首页没有 og:image 标签。", "添加 1200×630 的品牌图片作为 og:image。", "分享网站链接时预览效果更好"],
   },
   repeated_copy: {
-    en: ["The same sentence is repeated across many pages", "\"{sentence}\" appears on {pages} pages.", "Replace repeated or placeholder text with specific copy written for each page.", "Unique copy gives AI something real to quote"],
-    zh: ["同一句话在多个页面重复出现", "\"{sentence}\" 出现在 {pages} 个页面上。", "把重复或占位的文字替换为针对每个页面撰写的具体内容。", "独特的内容才能给 AI 真正可引用的东西"],
+    en: ["The same sentence is repeated across many pages", "\"{sentence}\" appears {times} times across {pages} pages.", "Replace repeated or placeholder text with specific copy written for each page.", "Unique copy gives AI something real to quote"],
+    zh: ["同一句话在多个页面重复出现", "\"{sentence}\" 在 {pages} 个页面上共出现 {times} 次。", "把重复或占位的文字替换为针对每个页面撰写的具体内容。", "独特的内容才能给 AI 真正可引用的东西"],
   },
   low_citability: {
     en: ["Most passages are too general for AI to quote", "Passage quotability averages {score}/100 across {n} pages. The most quotable passage is under \"{heading}\".", "Add specific facts such as names, figures, dates and prices, and answer common questions in 40–60 words.", "Raises the AI citability score"],
@@ -198,6 +198,42 @@ export const ISSUES: Record<string, Template> = {
     en: ["No guides, blog or case-study pages", "None of the pages found are a blog post, guide, FAQ or case study.", "Publish helpful content such as FAQs, guides and case studies that answer the questions customers ask.", "Gives AI more pages to cite"],
     zh: ["没有指南、博客或案例页面", "找到的页面中没有博客文章、指南、常见问题或案例。", "发布有用的内容，例如常见问题、指南和案例，回答客户常问的问题。", "让 AI 有更多可引用的页面"],
   },
+  placeholder_text: {
+    en: ["Unfinished template text is live on the site", "{n} placeholder(s) such as \"{phrase}\" are visible on {pages}.", "Replace each placeholder with the real details (for example the registered address and phone number) or remove it, before AI engines read it as your content.", "Placeholder text makes the site look unfinished and untrustworthy"],
+    zh: ["网站上仍有未填写完整的模板文字", "{pages} 上有 {n} 处占位文字可见，例如 \"{phrase}\"。", "把每处占位文字替换为真实信息（例如注册地址和电话），或将其删除，以免 AI 引擎把它当作您的内容。", "占位文字会让网站显得未完成、不可信"],
+  },
+  unfinished_sections: {
+    en: ["Some sections are empty or marked as not ready", "\"{phrase}\" appears on {pages}.", "Hide empty sections until they have content, and remove \"coming soon\" labels that contradict other pages.", "Empty or contradictory sections weaken trust"],
+    zh: ["部分栏目为空或标注为未就绪", "\"{phrase}\" 出现在 {pages}。", "在有内容之前隐藏空栏目，并移除与其他页面相矛盾的“即将推出”标签。", "空栏目或相互矛盾的内容会削弱信任"],
+  },
+  unsupported_claims: {
+    en: ["Bold claims have no proof", "Claims such as \"{claim}\" appear on {pages} without a named source, award or figure.", "Back each claim with a named source, award, date or figure, or remove it. Name the people and partners behind it.", "AI engines cite claims they can verify"],
+    zh: ["有夸大的说法但没有证据", "{pages} 上的说法（例如 \"{claim}\"）没有注明来源、奖项或数据。", "为每个说法提供具名的来源、奖项、日期或数据，否则请删除，并写明背后的人员和合作方。", "AI 引擎更愿意引用可验证的说法"],
+  },
+  dead_social_links: {
+    en: ["Social media icons link nowhere", "{n} social icon(s) on {pages} point to \"#\" instead of a profile.", "Link each icon to the real profile, and list the same profiles in the Organization sameAs array.", "Real profile links help AI engines recognise the brand"],
+    zh: ["社交媒体图标没有指向任何地方", "{pages} 上有 {n} 个社交图标指向 \"#\"，而不是真实的资料页。", "把每个图标链接到真实的资料页，并在 Organization 的 sameAs 数组中列出同样的资料页。", "真实的资料页链接有助于 AI 引擎识别品牌"],
+  },
+  spaced_link: {
+    en: ["A link address has stray spaces", "The link \"{href}\" on {page} contains a space.", "Remove the stray space so the link opens the right page.", "Broken links waste crawler visits"],
+    zh: ["有链接地址里含有多余的空格", "{page} 上的链接 \"{href}\" 含有空格。", "删除多余的空格，让链接打开正确的页面。", "失效的链接会浪费爬虫的访问"],
+  },
+  phone_formats: {
+    en: ["Phone numbers are written in different formats", "Both international and local styles are used, for example {a} and {b}.", "Write every number in one international format, such as +60 12 345 6789, and match it to the structured data and business profiles.", "Consistent contact details are easier for AI to trust"],
+    zh: ["电话号码的写法不统一", "国际格式和本地格式同时出现，例如 {a} 和 {b}。", "统一使用一种国际格式（例如 +60 12 345 6789），并与结构化数据和商家资料保持一致。", "一致的联系方式更容易获得 AI 的信任"],
+  },
+  brand_casing: {
+    en: ["The brand name is written in different ways", "The name appears as {variants}.", "Choose one spelling and use it in titles, headings, structured data and social profiles.", "A consistent name helps AI engines recognise one brand"],
+    zh: ["品牌名称的写法不统一", "品牌名称出现了这些写法：{variants}。", "选定一种写法，并统一用于标题、标题标签、结构化数据和社交媒体资料。", "统一的名称有助于 AI 引擎识别为同一个品牌"],
+  },
+  no_prices: {
+    en: ["No prices on menu or product pages", "None of the {pages} menu or product page(s) checked shows a price.", "Show the price, size and key details in each item's text, so AI can answer \"how much\" questions.", "Prices are among the most asked facts"],
+    zh: ["菜单或产品页面没有价格", "已检查的 {pages} 个菜单或产品页面都没有显示价格。", "在每个商品的文字中写明价格、规格和关键信息，让 AI 能回答“多少钱”这类问题。", "价格是最常被询问的信息之一"],
+  },
+  missing_topics: {
+    en: ["Questions customers ask are not answered", "The pages never mention: {list}.", "Add a short, factual section for each (a visit or FAQ page works well), answering in 40-60 words.", "AI engines quote pages that answer the question directly"],
+    zh: ["客户常问的问题没有得到解答", "这些页面完全没有提到：{list}。", "为每一项补充简短、真实的内容（访问指南或常见问题页面很合适），用 40–60 个字回答。", "AI 引擎会引用直接回答问题的页面"],
+  },
   entity_missing: {
     en: ["The brand has little public footprint we could find", "{missing}", "Link the real social profiles from the site and list them in sameAs, create or claim a Wikidata entry, and earn coverage from sources AI trusts.", "Helps AI engines recognise the brand as an entity"],
     zh: ["我们能找到的品牌公开资料很少", "{missing}", "在网站上链接真实的社交媒体资料并写入 sameAs，创建或认领维基数据条目，并争取 AI 信任来源的报道。", "帮助 AI 引擎把品牌识别为一个实体"],
@@ -217,3 +253,39 @@ export function renderIssue(id: string, lang: Lang, params: Record<string, strin
   const [title, evidence, fix, impact] = template[lang];
   return { title: fill(title, params), evidence: fill(evidence, params), fix: fill(fix, params), impact: fill(impact, params) };
 }
+
+export const TOPIC_TEXT: Record<string, Record<Lang, string>> = {
+  halal: { en: "halal status", zh: "清真认证" }, prices: { en: "prices", zh: "价格" }, allergens: { en: "allergens", zh: "过敏原" }, hours: { en: "opening hours", zh: "营业时间" },
+  parking: { en: "parking and transit", zh: "停车与交通" }, wifi: { en: "Wi-Fi and laptop policy", zh: "Wi-Fi 与笔记本电脑政策" }, delivery: { en: "delivery and ordering", zh: "外卖与订购" },
+  dairyfree: { en: "plant-based and dairy-free options", zh: "植物基与无乳选项" }, origin: { en: "bean origin and roast", zh: "产地与烘焙" }, membership: { en: "membership rules", zh: "会员规则" },
+  fees: { en: "fees", zh: "费用" }, credentials: { en: "doctor credentials", zh: "医生资质" }, risks: { en: "risks and recovery", zh: "风险与恢复" }, booking: { en: "how to book", zh: "预约方式" },
+  payment: { en: "payment and insurance", zh: "付款与保险" }, faq: { en: "frequently asked questions", zh: "常见问题" }, accreditation: { en: "accreditation", zh: "认证资质" },
+  shipping: { en: "shipping", zh: "配送" }, returns: { en: "returns and refunds", zh: "退换货" }, warranty: { en: "warranty", zh: "保修" }, reviews: { en: "customer reviews", zh: "客户评价" }, specs: { en: "specifications", zh: "规格参数" },
+  pricing: { en: "pricing", zh: "定价" }, integrations: { en: "integrations", zh: "集成" }, security: { en: "security and compliance", zh: "安全与合规" }, docs: { en: "documentation", zh: "文档" },
+  trial: { en: "free trial", zh: "免费试用" }, support: { en: "support", zh: "客户支持" }, changelog: { en: "release notes", zh: "更新日志" },
+  authors: { en: "named authors", zh: "署名作者" }, dates: { en: "publication dates", zh: "发布日期" }, about: { en: "an about page", zh: "关于我们" }, contact: { en: "contact details", zh: "联系方式" }, corrections: { en: "an editorial policy", zh: "编辑政策" },
+  cases: { en: "case studies", zh: "案例" }, team: { en: "the people on the team", zh: "团队成员" }, services: { en: "services", zh: "服务内容" }, clients: { en: "clients", zh: "客户" }, process: { en: "how the work is done", zh: "工作流程" },
+  address: { en: "a full address", zh: "完整地址" },
+};
+
+export const BUSINESS_TEXT: Record<string, Record<Lang, string>> = {
+  food: { en: "Food and beverage (cafe or restaurant)", zh: "餐饮（咖啡店或餐厅）" }, healthcare: { en: "Healthcare or clinic", zh: "医疗或诊所" },
+  ecommerce: { en: "E-commerce", zh: "电子商务" }, saas: { en: "Software (SaaS)", zh: "软件（SaaS）" }, publisher: { en: "Publisher", zh: "内容出版" },
+  agency: { en: "Agency or professional services", zh: "机构或专业服务" }, local: { en: "Local business", zh: "本地商家" }, general: { en: "General business site", zh: "一般企业网站" },
+};
+
+export const SCHEMA_NOTE: Record<string, Record<Lang, string>> = {
+  "Organization + sameAs": { en: "Gives AI a brand entity and links to its profiles", zh: "让 AI 识别品牌实体并关联其资料页" },
+  "CafeOrCoffeeShop / Restaurant": { en: "Makes each outlet's address, hours and menu machine-readable", zh: "让每家门店的地址、营业时间和菜单可被机器读取" },
+  "MedicalClinic / Physician": { en: "Makes the clinic and its doctors machine-readable", zh: "让诊所及其医生可被机器读取" },
+  LocalBusiness: { en: "Makes the address and opening hours machine-readable", zh: "让地址和营业时间可被机器读取" },
+  "Menu / MenuItem": { en: "Lets AI answer questions about items and prices", zh: "让 AI 能回答有关菜品和价格的问题" },
+  "Product + Offer": { en: "Lets AI answer price and availability questions", zh: "让 AI 能回答价格和库存问题" },
+  AggregateRating: { en: "Shows review strength to AI", zh: "向 AI 展示评价的可信度" },
+  SoftwareApplication: { en: "Describes the product category and pricing", zh: "说明产品类别和定价" },
+  "Article + author (Person)": { en: "Credits authors and dates for each article", zh: "为每篇文章标明作者和日期" },
+  Service: { en: "Describes each service offered", zh: "说明所提供的每项服务" },
+  FAQPage: { en: "Marks up question-and-answer content AI likes to quote", zh: "标记 AI 喜欢引用的问答内容" },
+  BreadcrumbList: { en: "Shows how pages relate to each other", zh: "显示页面之间的层级关系" },
+  WebSite: { en: "Names the site and its address", zh: "标明网站名称和地址" },
+};

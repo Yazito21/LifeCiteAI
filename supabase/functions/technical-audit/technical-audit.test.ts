@@ -42,6 +42,7 @@ async function run(language: Lang) {
     },
     logUsage: () => Promise.resolve(),
     now: () => Date.now(),
+    previous: () => Promise.resolve({ generatedAt: new Date(Date.now() - 5 * 86_400_000).toISOString(), geo: 20, issues: [{ id: "crawlers_blocked", title: "x", severity: "critical" }, { id: "gone_issue", title: "Old problem", severity: "high" }] }),
   });
   return saves;
 }
@@ -60,6 +61,14 @@ for (const lang of ["en", "zh"] as Lang[]) {
     assert(!("aiVisibility" in report) && !("competitors" in report));
     assert(report.summary.paragraphs.length > 0);
     assert(report.notices.length > 0);
+    assert(typeof report.profile.businessType === "string" && report.profile.businessLabel);
+    assert(Array.isArray(report.topics) && report.topics.every((t: any) => t.label && typeof t.covered === "boolean"));
+    assert(report.schemaChecks.length >= 4 && report.schemaChecks.every((c: any) => typeof c.present === "boolean"));
+    assert(report.passages && Array.isArray(report.passages.best));
+    assertEquals(report.progress.daysSince, 5);
+    assertEquals(report.progress.rows.find((r: any) => r.id === "gone_issue").status, "fixed");
+    assertEquals(report.progress.rows.find((r: any) => r.id === "crawlers_blocked").status, "present");
+    assert(report.issues.every((i: any) => ["developer", "marketing", "content", "operations"].includes(i.owner)));
     if (lang === "zh") assert(/[一-鿿]/.test(report.issues[0].title));
     else assert(!/[一-鿿]/.test(report.issues[0].title));
   });

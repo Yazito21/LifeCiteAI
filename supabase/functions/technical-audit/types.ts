@@ -3,12 +3,15 @@ import type { PageCitability } from "../site-audit/citability.ts";
 import type { SchemaResult } from "../site-audit/schema.ts";
 import type { PageCheck } from "../site-audit/technical.ts";
 import type { EeatResult, LlmsTxtResult, RobotsResult } from "../site-audit/types.ts";
+import type { ContentFacts } from "./content-checks.ts";
 import type { DuplicateGroup, ImageWeight, PageExtras, RepeatedSentence, SecretFinding, SecurityHeaders, SiteSignals } from "./checks.ts";
 
 export type Lang = "en" | "zh";
 export const LANGS: Lang[] = ["en", "zh"];
 export type Severity = "critical" | "high" | "medium" | "low";
 export const SEVERITIES: Severity[] = ["critical", "high", "medium", "low"];
+/** Who is expected to do the work. */
+export type Owner = "developer" | "marketing" | "content" | "operations";
 export type Category = "security" | "technical" | "seo" | "schema" | "content" | "authority" | "performance" | "access";
 
 /** 1 = secure and correct, 2 = machine-readable foundations, 3 = content AI can quote, 4 = off-site entity. */
@@ -25,6 +28,7 @@ export type Issue = {
   fix: string;
   impact: string;
   pages: string[];
+  owner: Owner;
 };
 
 export type ScoreSet = {
@@ -63,4 +67,5 @@ export type AuditFacts = {
   repeated: RepeatedSentence[];
   secrets: SecretFinding[];
   heavyImages: ImageWeight[];
+  content: ContentFacts;
 };

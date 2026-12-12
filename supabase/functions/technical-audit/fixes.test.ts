@@ -163,3 +163,29 @@ Deno.test("rewrites keep every original number and the passage language", () => 
   const chinese = "这家诊所位于吉隆坡 Wisma Care 2楼8室，邮编 59200。电话 012 705 5571，周一至周五上午 10 点至晚上 7 点，欢迎每一位患者前来就诊，医生用心照顾社区。";
   assertEquals(run(chinese), 0); // an English passage may not turn into Chinese
 });
+
+Deno.test("opening hours: several outlets on one page are not a conflict, two pages that disagree are", () => {
+  const outlets = page("<p>Monday 09:00 – 21:30 Tuesday 09:00 – 21:30</p><p>Monday 09:30 – 21:30 Tuesday 09:30 – 21:30</p><p>Monday 07:30 – 20:00</p>");
+  assertEquals(extractCandidates([{ url: "https://a.test/stores", html: outlets }]).filter((c) => c.kind === "hours").length, 0);
+  const home = page("<p>Open Monday 09:00 – 18:00 every week.</p>");
+  const contact = page("<p>Opening hours: Monday 10:00 – 17:00.</p>");
+  const out = extractCandidates([{ url: "https://a.test/", html: home }, { url: "https://a.test/contact", html: contact }]);
+  assertEquals(out.filter((c) => c.kind === "hours").length, 1);
+  const branch = extractCandidates([{ url: "https://a.test/stores/one", html: home }, { url: "https://a.test/stores/two", html: contact }]);
+  assertEquals(branch.filter((c) => c.kind === "hours").length, 0);
+});
+
+Deno.test("llms.txt draft skips login and legal pages and does not repeat a shared title", () => {
+  const html = (title: string, meta: string) => page("<h1>x</h1>", `<title>${title}</title><meta name="description" content="${meta}">`);
+  const fetched = (url: string, h: string) => ({ url, status: 200, html: h, ms: 1 });
+  const shared = html("Acme Shop – Make Every Cup Meaningful", "Great coffee for everyone in the city today.");
+  const draft = draftLlmsTxt("Acme", [
+    fetched("https://a.test/", shared), fetched("https://a.test/our-story", shared), fetched("https://www.a.test/our-story/", shared),
+    fetched("https://a.test/member/login", html("Member Login", "")), fetched("https://a.test/privacy-policy", shared),
+    fetched("https://a.test/menu/cakes", html("Cakes | Acme", "Our cake range, baked fresh every morning in store.")),
+  ], { exists: false, hasTitle: false, hasSummary: false, sectionCount: 0, linkCount: 0, valid: false }, "en");
+  assert(!draft.content.includes("login") && !draft.content.includes("privacy"));
+  assertEquals(draft.content.split("our-story").length - 1, 1); // the www/slash duplicate is one link
+  assert(draft.content.includes("[Our story](https://a.test/our-story)"));
+  assert(draft.content.includes("[Cakes](https://a.test/menu/cakes): Our cake range"));
+});

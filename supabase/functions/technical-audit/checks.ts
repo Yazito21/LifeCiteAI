@@ -130,7 +130,7 @@ export function duplicateValues(pages: { url: string; value: string | null }[]):
     .sort((a, b) => b.pages.length - a.pages.length);
 }
 
-export type RepeatedSentence = { sentence: string; pages: number };
+export type RepeatedSentence = { sentence: string; pages: number; times: number };
 
 const SENTENCE_MIN_WORDS = 7;
 const CJK = /[㐀-鿿]/;
@@ -154,17 +154,19 @@ function sentencesOf(text: string): string[] {
 
 /** Sentences of 7+ words (16+ characters in Chinese) that appear on at least `minPages` different pages: placeholder or copied text. */
 export function repeatedSentences(pages: { url: string; html: string }[], minPages = 3): RepeatedSentence[] {
-  const seen = new Map<string, { sentence: string; urls: Set<string> }>();
+  const seen = new Map<string, { sentence: string; urls: Set<string>; times: number }>();
   for (const page of pages) {
-    for (const sentence of new Set(sentencesOf(htmlToText(page.html, 20_000) ?? ""))) {
+    const all = sentencesOf(htmlToText(page.html, 20_000) ?? "");
+    for (const sentence of all) {
       const key = sentence.toLowerCase();
-      const entry = seen.get(key) ?? { sentence, urls: new Set<string>() };
+      const entry = seen.get(key) ?? { sentence, urls: new Set<string>(), times: 0 };
       entry.urls.add(page.url);
+      entry.times++;
       seen.set(key, entry);
     }
   }
   return [...seen.values()].filter((entry) => entry.urls.size >= minPages)
-    .map((entry) => ({ sentence: entry.sentence.slice(0, 160), pages: entry.urls.size }))
+    .map((entry) => ({ sentence: entry.sentence.slice(0, 160), pages: entry.urls.size, times: entry.times }))
     .sort((a, b) => b.pages - a.pages).slice(0, 5);
 }
 

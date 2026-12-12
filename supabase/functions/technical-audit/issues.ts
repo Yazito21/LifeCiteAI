@@ -1,6 +1,7 @@
 import { KEY_CRAWLERS } from "../site-audit/crawlers.ts";
 import { MISSING_TEXT, fill, renderIssue } from "./templates.ts";
-import type { AuditFacts, Category, Issue, Lang, Phase, Severity } from "./types.ts";
+import { TOPIC_TEXT } from "./templates.ts";
+import type { AuditFacts, Category, Issue, Lang, Owner, Phase, Severity } from "./types.ts";
 import { SEVERITIES } from "./types.ts";
 
 type Draft = { id: string; severity: Severity; category: Category; phase: Phase; effort: Issue["effort"]; params?: Record<string, string | number>; pages?: string[] };
@@ -140,7 +141,29 @@ export function draftIssues(f: AuditFacts, lang: Lang): Draft[] {
 
   // Content
   const repeated = f.repeated[0];
-  if (repeated) add({ id: "repeated_copy", severity: "low", category: "content", phase: 3, effort: "project", params: { sentence: repeated.sentence, pages: repeated.pages } });
+  if (repeated) add({ id: "repeated_copy", severity: repeated.times >= 15 ? "medium" : "low", category: "content", phase: 3, effort: "project", params: { sentence: repeated.sentence, pages: repeated.pages, times: repeated.times } });
+  const c = f.content;
+  const pagesOf = (urls: string[]) => list([...new Set(urls.map(path))].slice(0, 3), lang);
+  if (c.placeholders.length) {
+    add({ id: "placeholder_text", severity: "high", category: "content", phase: 1, effort: "quick", params: { n: c.placeholders.length, phrase: c.placeholders[0].phrase, pages: pagesOf(c.placeholders.flatMap((p) => p.pages)) }, pages: c.placeholders.flatMap((p) => p.pages) });
+  }
+  if (c.unfinished.length) {
+    add({ id: "unfinished_sections", severity: "medium", category: "content", phase: 1, effort: "quick", params: { phrase: c.unfinished[0].phrase, pages: pagesOf(c.unfinished.flatMap((p) => p.pages)) }, pages: c.unfinished.flatMap((p) => p.pages) });
+  }
+  if (c.claims.length) {
+    add({ id: "unsupported_claims", severity: "medium", category: "content", phase: 3, effort: "medium", params: { claim: c.claims.slice(0, 2).map((x) => x.text).join("\" / \""), pages: pagesOf(c.claims.map((x) => x.page)) }, pages: c.claims.map((x) => x.page) });
+  }
+  if (c.deadSocial.count) {
+    add({ id: "dead_social_links", severity: "medium", category: "authority", phase: 2, effort: "quick", params: { n: c.deadSocial.count, pages: pagesOf(c.deadSocial.pages) }, pages: c.deadSocial.pages });
+  }
+  if (c.spacedLinks.length) add({ id: "spaced_link", severity: "low", category: "technical", phase: 1, effort: "quick", params: { href: c.spacedLinks[0].href.replace(/ /g, "␣"), page: path(c.spacedLinks[0].page) }, pages: c.spacedLinks.map((l) => l.page) });
+  if (c.phoneStyles) add({ id: "phone_formats", severity: "low", category: "content", phase: 1, effort: "quick", params: { a: c.phoneStyles.examples[0], b: c.phoneStyles.examples[1] } });
+  if (c.brandCasing) add({ id: "brand_casing", severity: "low", category: "content", phase: 3, effort: "quick", params: { variants: c.brandCasing.map((v) => `"${v}"`).join(", ") } });
+  if (c.pricing.pages > 0 && c.pricing.priced === 0) add({ id: "no_prices", severity: "medium", category: "content", phase: 3, effort: "project", params: { pages: c.pricing.pages } });
+  const missingTopics = c.topics.filter((t) => !t.covered);
+  if (missingTopics.length >= 3) {
+    add({ id: "missing_topics", severity: "medium", category: "content", phase: 3, effort: "project", params: { list: list(missingTopics.slice(0, 6).map((t) => TOPIC_TEXT[t.key]?.[lang] ?? t.key), lang) } });
+  }
   const scored = f.citability.filter((p) => p.passages > 0);
   if (scored.length) {
     const average = Math.round(scored.reduce((sum, p) => sum + p.score, 0) / scored.length);
@@ -174,6 +197,12 @@ export function draftIssues(f: AuditFacts, lang: Lang): Draft[] {
   return out;
 }
 
+const OWNER: Record<Category, Owner> = { security: "developer", technical: "developer", seo: "developer", schema: "developer", performance: "developer", access: "developer", content: "content", authority: "marketing" };
+const OWNER_OVERRIDE: Record<string, Owner> = {
+  placeholder_text: "operations", unfinished_sections: "content", unsupported_claims: "marketing", dead_social_links: "marketing", phone_formats: "operations",
+  entity_missing: "marketing", no_resources: "content", brand_casing: "marketing", no_bing: "marketing", no_prices: "operations", missing_topics: "content",
+};
+
 const RANK: Record<Severity, number> = { critical: 0, high: 1, medium: 2, low: 3 };
 
 /** Issues in report order: most serious first, then quick fixes before larger projects. */
@@ -183,7 +212,7 @@ export function buildIssues(f: AuditFacts, lang: Lang): Issue[] {
     .map((d, index) => ({ d, index }))
     .sort((a, b) => RANK[a.d.severity] - RANK[b.d.severity] || effortRank[a.d.effort] - effortRank[b.d.effort] || a.index - b.index)
     .map(({ d }) => ({
-      id: d.id, severity: d.severity, category: d.category, phase: d.phase, effort: d.effort,
+      id: d.id, severity: d.severity, category: d.category, phase: d.phase, effort: d.effort, owner: OWNER_OVERRIDE[d.id] ?? OWNER[d.category],
       ...renderIssue(d.id, lang, d.params),
       pages: (d.pages ?? []).slice(0, 8).map(path),
     }));

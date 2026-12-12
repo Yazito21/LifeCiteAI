@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { buildHtml, renderPdf } from "@/lib/technical-report-pdf";
 import { TECH_LABELS, techDate } from "@/lib/technical-report-labels";
+import { reportDay } from "@/lib/technical-report-geo-labels";
 import type { TechFixes, TechReport } from "@/lib/technical-report-types";
 
 export const runtime = "nodejs";
@@ -9,8 +10,8 @@ export const maxDuration = 60;
 const BUCKET = "technical-reports";
 // Bump when the report design changes, so older cached PDFs are not served.
 // A report with ready-to-use fixes is a different document, so it is stored under the next number.
-const PDF_VERSION = 1;
-const PDF_VERSION_WITH_FIXES = 2;
+const PDF_VERSION = 3;
+const PDF_VERSION_WITH_FIXES = 4;
 const SIGNED_URL_SECONDS = 120;
 
 function json(body: unknown, status = 200) {
@@ -44,7 +45,7 @@ export async function POST(req: Request) {
   const fixes = row.fixes_status === "completed" ? (row.fixes as TechFixes | null) : null;
 
   const objectPath = `${row.project_id}/${row.id}-v${fixes ? PDF_VERSION_WITH_FIXES : PDF_VERSION}.pdf`;
-  const fileName = `GEO-Technical-Audit-${safeName(report.company)}-${new Date(report.generatedAt).toISOString().slice(0, 10)}${report.language === "zh" ? "-ZH" : ""}.pdf`;
+  const fileName = `GEO-Technical-Audit-${safeName(report.company)}-${reportDay(report.generatedAt)}${report.language === "zh" ? "-ZH" : ""}.pdf`;
   const sign = () => supabase.storage.from(BUCKET).createSignedUrl(objectPath, SIGNED_URL_SECONDS, { download: fileName });
 
   const existing = await sign();
@@ -55,7 +56,7 @@ export async function POST(req: Request) {
     const origin = new URL(req.url).origin;
     const t = TECH_LABELS[report.language];
     const html = await buildHtml(report, project.data?.company_logo_url ?? null, origin, fixes);
-    const pdf = await renderPdf(html, `${report.company} · GEO Technical Audit Report · ${report.generatedAt.slice(0, 10)}`);
+    const pdf = await renderPdf(html, `${report.company} · GEO Technical Audit Report · ${reportDay(report.generatedAt)}`);
     const upload = await supabase.storage.from(BUCKET).upload(objectPath, pdf, { contentType: "application/pdf", upsert: false });
     // A second request may have stored the same file a moment earlier; that is fine.
     if (upload.error && !/exists|duplicate/i.test(upload.error.message)) throw new Error(upload.error.message);

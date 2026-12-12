@@ -17,7 +17,11 @@ export function eeatMessages(company: string, pages: { url: string; text: string
     {
       role: "system",
       content: "You assess website content quality for Google's E-E-A-T guidelines (Experience, Expertise, Authoritativeness, " +
-        "Trustworthiness). Score each dimension from 0 to 25 using only the page text given; be strict and give high scores only when the text proves it. " +
+        "Trustworthiness) the way a strict consultant would. Score each dimension from 0 to 25 using only the page text given. " +
+        "Marketing claims are NOT evidence: words such as best, premium, world-class, No.1 or award-winning prove nothing unless the text names the source, the person, the date, the figure or the credential behind them. " +
+        "Scale: 0-5 nothing shown; 6-10 only unsupported claims; 11-15 some named, checkable evidence; 16-20 solid and verifiable; 21-25 outstanding. " +
+        "Experience needs first-hand detail from named people. Expertise needs accurate, specific explanations and credentials. Authoritativeness needs outside recognition (press, awards, partners, certifications) that is named. " +
+        "Trustworthiness needs real contact and company details, complete policies and facts that agree across pages; placeholder text, missing details or contradictions lower it. " +
         `Write each evidence in ${LANGUAGE_NAME[lang]}, as one short observation (under 25 words). Reply with JSON only: ` +
         '{"experience":{"score":number,"evidence":string},"expertise":{"score":number,"evidence":string},' +
         '"authoritativeness":{"score":number,"evidence":string},"trustworthiness":{"score":number,"evidence":string}}.',
@@ -41,7 +45,7 @@ export function summaryMessages(input: SummaryInput, lang: Lang): ChatMessage[] 
         'Say "AI search readiness" or "GEO", never "AEO". Do not name an author. Do not mention AI visibility tracking, rankings or competitors.',
         "Do not describe services or offers. Be specific, plain and confident.",
         'Reply with JSON only: {"paragraphs":[2 or 3 strings, each 1 to 3 sentences],"working":[2 to 5 strings, each one sentence under 30 words about things that are already good]}.',
-        '"paragraphs" says where the website stands, what holds it back most, and what to do first. "working" lists genuine strengths found in the measurements; if there are none, return an empty list.',
+        '"paragraphs" says (1) what the site already has going for it, using the business type and strengths in the measurements, (2) what holds it back most and, if "progress" is present, how much of the previous audit has been fixed, and (3) what to do first; if an exposed-credential issue exists, name it as the first fix. "working" lists genuine strengths found in the measurements; if there are none, return an empty list.',
       ].join("\n"),
     },
     { role: "user", content: `Company: ${input.company}\nMeasurements (JSON):\n${JSON.stringify(input.facts)}` },
@@ -81,6 +85,8 @@ const FALLBACK: Record<string, Record<Lang, string>> = {
   },
 };
 
+const RATING_ZH: Record<string, string> = { Excellent: "优秀", Good: "良好", Fair: "一般", Poor: "较差", Critical: "严重" };
+
 export const CATEGORY_LABELS: Record<Exclude<keyof ScoreSet, "geo">, Record<Lang, string>> = {
   citability: { en: "AI citability and brand mentions", zh: "AI 可引用性" },
   company: { en: "Brand and entity authority", zh: "品牌与实体权威" },
@@ -92,7 +98,8 @@ export const CATEGORY_LABELS: Record<Exclude<keyof ScoreSet, "geo">, Record<Lang
 
 /** Plain text used when the AI call fails; every figure comes straight from the measurements. */
 export function fallbackSummary(company: string, scores: ScoreSet, ratingText: string, counts: { critical: number; high: number }, pages: number, issues: Issue[], lang: Lang): Summary {
-  const paragraphs = [fill(FALLBACK.score[lang], { company, geo: scores.geo ?? 0, rating: ratingText, critical: counts.critical, high: counts.high, pages })];
+  const ratingShown = lang === "zh" ? RATING_ZH[ratingText] ?? ratingText : ratingText;
+  const paragraphs = [fill(FALLBACK.score[lang], { company, geo: scores.geo ?? 0, rating: ratingShown, critical: counts.critical, high: counts.high, pages })];
   if (issues[0]) paragraphs.push(fill(FALLBACK.first[lang], { title: issues[0].title }));
   const working = (Object.keys(CATEGORY_LABELS) as (keyof typeof CATEGORY_LABELS)[])
     .filter((key) => (scores[key] ?? 0) >= 70)
