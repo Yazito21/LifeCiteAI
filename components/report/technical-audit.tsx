@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { FileText, Loader2 } from "lucide-react";
+import { FileText, Loader2, Trash2 } from "lucide-react";
 import { startTechnicalAudit } from "@/components/report/start-technical-audit";
 import { usePlatformLanguage } from "@/components/language-provider";
 import { supabase } from "@/lib/supabase";
@@ -11,7 +11,7 @@ import type { ReportStatus } from "@/lib/report-types";
 import type { TechLang } from "@/lib/technical-report-types";
 
 type TechRow = { id: string; created_at: string; updated_at: string; language: TechLang; status: ReportStatus; geo_score: number | null; error: string | null };
-type EarlierRow = { id: string; created_at: string; period_label: string | null; period_start: string; period_end: string; status: ReportStatus; geo_score: number | null; updated_at: string };
+const PDF_BUCKET = "technical-reports";
 
 const toneClass: Record<Tone, string> = {
   good: "bg-emerald-50 text-emerald-800 border-emerald-200",
@@ -35,20 +35,16 @@ export function useTechnicalAudit(projectId: string, canGenerate: boolean) {
   // Until the user picks a language here, the report follows the platform's language toggle.
   const language: TechLang = pickedLanguage ?? (platformLanguage === "zh" ? "zh" : "en");
   const [reports, setReports] = useState<TechRow[]>([]);
-  const [earlier, setEarlier] = useState<EarlierRow[]>([]);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
   const load = useCallback(async () => {
-    const [list, old] = await Promise.all([
-      supabase.from("technical_audit_reports").select("id,created_at,updated_at,language,status,geo_score,error").eq("project_id", projectId).order("created_at", { ascending: false }),
-      supabase.from("audit_reports").select("id,created_at,updated_at,period_label,period_start,period_end,status,geo_score").eq("project_id", projectId).order("created_at", { ascending: false }),
-    ]);
+    const list = await supabase.from("technical_audit_reports").select("id,created_at,updated_at,language,status,geo_score,error").eq("project_id", projectId).order("created_at", { ascending: false });
     if (list.error) setError(list.error.message);
     setReports((list.data ?? []) as TechRow[]);
-    setEarlier((old.data ?? []) as EarlierRow[]);
     setLoading(false);
   }, [projectId]);
 
@@ -78,7 +74,32 @@ export function useTechnicalAudit(projectId: string, canGenerate: boolean) {
     }
   }
 
-  return { reports, earlier, loading, language, setLanguage: setPickedLanguage, busy, error, notice, generate, canGenerate };
+  /** Deletes the stored PDF file(s) first, then the report row, so no file is left behind. */
+  async function remove(id: string) {
+    if (!canGenerate || deletingId) return;
+    if (!window.confirm("Permanently delete this report and its PDF? This cannot be undone.")) return;
+    setError(""); setNotice(""); setDeletingId(id);
+    try {
+      const files = await supabase.storage.from(PDF_BUCKET).list(projectId, { search: id, limit: 100 });
+      if (files.error) throw new Error(files.error.message);
+      const paths = (files.data ?? []).filter((file) => file.name.startsWith(`${id}-`)).map((file) => `${projectId}/${file.name}`);
+      if (paths.length) {
+        const removed = await supabase.storage.from(PDF_BUCKET).remove(paths);
+        if (removed.error) throw new Error(removed.error.message);
+      }
+      const deleted = await supabase.from("technical_audit_reports").delete().eq("id", id).select("id");
+      if (deleted.error) throw new Error(deleted.error.message);
+      if (!deleted.data?.length) throw new Error("The report could not be deleted. You may not have permission.");
+      setNotice("Report deleted.");
+      await load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "The report could not be deleted. Try again.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
+  return { reports, loading, language, setLanguage: setPickedLanguage, busy, error, notice, generate, canGenerate, remove, deletingId };
 }
 export type TechnicalAudit = ReturnType<typeof useTechnicalAudit>;
 
@@ -103,7 +124,7 @@ export function TechnicalAuditControls({ audit }: { audit: TechnicalAudit }) {
 
 /** Saved Technical Audit reports. Opening one shows the finished report. */
 export function TechnicalAuditSaved({ audit, projectId }: { audit: TechnicalAudit; projectId: string }) {
-  const { reports, earlier, loading } = audit;
+  const { reports, loading } = audit;
   return <>
     <section className="mt-8 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5">
       <div className="mb-4 flex items-center justify-between"><h2 className="font-bold">Saved Reports</h2><span className="text-xs text-[var(--muted-foreground)]">{reports.length} saved</span></div>
@@ -118,26 +139,15 @@ export function TechnicalAuditSaved({ audit, projectId }: { audit: TechnicalAudi
               <td data-no-translate="true">{LANGUAGE_NAME[report.language]}</td>
               <td>{status === "completed" ? <ScoreChip label="GEO" score={report.geo_score} /> : <span className="text-xs text-[var(--muted-foreground)]">—</span>}</td>
               <td className={status === "failed" ? "text-rose-700" : ""}>{statusText[status]}</td>
-              <td className="text-right"><Link href={`/project/${projectId}/technical-audit/${report.id}`} className="platform-btn">Open</Link></td>
+              <td className="text-right"><div className="flex justify-end gap-2">
+                <Link href={`/project/${projectId}/technical-audit/${report.id}`} className="platform-btn">Open</Link>
+                {audit.canGenerate && <button type="button" className="platform-btn" aria-label="Delete report" disabled={status === "queued" || status === "running" || audit.deletingId === report.id} onClick={() => void audit.remove(report.id)}>
+                  {audit.deletingId === report.id ? <Loader2 size={15} className="animate-spin" /> : <Trash2 size={15} />} Delete
+                </button>}
+              </div></td>
             </tr>;
           })}</tbody>
         </table></div>}
     </section>
-    {earlier.length > 0 && <section className="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 sm:p-5">
-      <div className="mb-2 flex items-center justify-between"><h2 className="font-bold">Earlier reports</h2><span className="text-xs text-[var(--muted-foreground)]">{earlier.length} saved</span></div>
-      <p className="mb-3 text-xs text-[var(--muted-foreground)]">Reports made before the website-only format. They include AI visibility data and stay available to open.</p>
-      <div className="overflow-x-auto"><table className="platform-table min-w-[640px]">
-        <thead><tr><th className="text-left">Created</th><th className="text-left">Period</th><th className="text-left">Status</th><th /></tr></thead>
-        <tbody>{earlier.map((report) => {
-          const status = effectiveStatus(report);
-          return <tr key={report.id}>
-            <td>{fmtDate(report.created_at)}</td>
-            <td>{report.period_label ?? "Custom"}<div className="text-xs text-[var(--muted-foreground)]">{fmtDate(report.period_start)} – {fmtDate(report.period_end)}</div></td>
-            <td className={status === "failed" ? "text-rose-700" : ""}>{statusText[status]}</td>
-            <td className="text-right"><Link href={`/project/${projectId}/old-reports/${report.id}`} className="platform-btn">Open</Link></td>
-          </tr>;
-        })}</tbody>
-      </table></div>
-    </section>}
   </>;
 }
