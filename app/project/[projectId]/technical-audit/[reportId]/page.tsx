@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Check, Download, Loader2, RotateCcw } from "lucide-react";
+import "@/components/report/technical-report.css";
 import { startTechnicalAudit } from "@/components/report/start-technical-audit";
 import { TechnicalReportDocument } from "@/components/report/technical-report-document";
 import { supabase } from "@/lib/supabase";
@@ -36,6 +37,8 @@ export default function TechnicalAuditReportPage() {
   const [canEdit, setCanEdit] = useState(false);
   const [error, setError] = useState("");
   const [retrying, setRetrying] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfError, setPdfError] = useState("");
 
   const load = useCallback(async () => {
     const { data, error: loadError } = await supabase.from("technical_audit_reports").select("*").eq("id", reportId).maybeSingle();
@@ -89,11 +92,47 @@ export default function TechnicalAuditReportPage() {
   const status = row ? effectiveStatus(row) : null;
   const report = row && status === "completed" ? row.report : null;
 
+  // Asks the server for a download link; it creates and stores the PDF the first time and reuses it afterwards.
+  const requestPdf = useCallback(async (): Promise<{ url: string; fileName: string }> => {
+    const { data: { session } } = await supabase.auth.getSession();
+    const response = await fetch("/api/technical-report-pdf", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token ?? ""}` },
+      body: JSON.stringify({ reportId }),
+    });
+    const payload = await response.json().catch(() => ({})) as { url?: string; fileName?: string; error?: string };
+    if (!response.ok || !payload.url) throw new Error(payload.error ?? "The PDF could not be created. Try again.");
+    return { url: payload.url, fileName: payload.fileName ?? "report.pdf" };
+  }, [reportId]);
+
+  // Make the PDF as soon as the report is ready, so the download button responds at once.
+  useEffect(() => {
+    if (!report) return;
+    void requestPdf().catch(() => {});
+  }, [report, requestPdf]);
+
+  async function downloadPdf() {
+    setPdfError(""); setPdfBusy(true);
+    try {
+      const { url, fileName } = await requestPdf();
+      const link = document.createElement("a");
+      link.href = url; link.download = fileName; link.rel = "noopener";
+      document.body.appendChild(link); link.click(); link.remove();
+    } catch (cause) {
+      setPdfError(cause instanceof Error ? cause.message : "The PDF could not be created. Try again.");
+    } finally {
+      setPdfBusy(false);
+    }
+  }
+
   return <div className="ops-page">
     <div className="report-toolbar flex flex-wrap items-center justify-between gap-3">
       <Link href={`/project/${projectId}/reports?type=technical_audit`} className="platform-btn"><ArrowLeft size={16} /> Back to reports</Link>
-      {report && <button type="button" className="platform-btn platform-btn-primary" onClick={() => window.print()}><Download size={16} /> Download PDF</button>}
+      {report && <button type="button" className="platform-btn platform-btn-primary" onClick={() => void downloadPdf()} disabled={pdfBusy}>
+        {pdfBusy ? <><Loader2 size={16} className="animate-spin" /> Preparing PDF…</> : <><Download size={16} /> Download PDF</>}
+      </button>}
     </div>
+    {pdfError && <div role="alert" className="report-toolbar mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{pdfError}</div>}
     {error && <div role="alert" className="report-toolbar mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
     {!row && !error && <p className="mt-6 text-sm text-[var(--muted-foreground)]">Loading…</p>}
     {row && (status === "queued" || status === "running") && <Progress step={row.step} language={row.language} />}

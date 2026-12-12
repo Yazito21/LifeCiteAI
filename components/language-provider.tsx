@@ -1958,6 +1958,8 @@ Object.assign(zh, {
   "Pick the prompts you want to test and the answer engine to test them on, then start the run. You can search prompts or filter them by category.": "选择要测试的提示词及相应的 AI 回答引擎，然后开始测试。您可以搜索提示词或按类别筛选。",
   "The report audits the company website only and contains no AI visibility tracking data. Generation usually takes one to two minutes, and you can leave this page while it runs.": "报告只审计公司网站，不包含任何 AI 可见度追踪数据。生成通常需要一到两分钟，运行期间您可以离开此页面。",
   "Report language": "报告语言",
+  "Preparing PDF…": "正在准备 PDF……",
+  "The PDF could not be created. Try again.": "无法创建 PDF，请重试。",
   "Starting the audit…": "正在启动审计…",
   "Reports made before the website-only format. They include AI visibility data and stay available to open.": "在仅审计网站的新格式之前生成的报告。它们包含 AI 可见度数据，仍可打开查看。",
   "Earlier reports": "早期报告",

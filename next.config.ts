@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // The PDF route runs a headless browser; keep it out of the bundle and ship the files it reads at run time.
+  serverExternalPackages: ["@sparticuz/chromium", "puppeteer-core"],
+  outputFileTracingIncludes: {
+    "/api/technical-report-pdf": ["./components/report/technical-report.css", "./node_modules/@sparticuz/chromium/bin/**"],
+  },
   async headers() {
     // Images in public/ are otherwise re-checked on every visit.
     const cache = [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }];
