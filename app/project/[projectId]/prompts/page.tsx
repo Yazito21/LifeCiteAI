@@ -1,9 +1,8 @@
 "use client";
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
-import { Download, Pencil, Plus, Search, Sparkles, Trash2, Upload, X } from "lucide-react";
-import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Download, Pencil, Plus, Search, Trash2, Upload, X } from "lucide-react";
+import { useParams } from "next/navigation";
 import type { UserRole } from "@/components/project-shell";
-import { PromptAssistantPanel } from "@/components/prompt-assistant-panel";
 import { PROMPT_LIMIT } from "@/lib/prompt-assistant";
 import { downloadPromptTemplate, MIN_PROMPTS_PER_CATEGORY, parsePromptRows, PROMPT_LANGUAGES as languages, readPromptSheet } from "@/lib/prompt-library";
 import { supabase } from "@/lib/supabase";
@@ -14,9 +13,6 @@ const MAX_PROMPTS = PROMPT_LIMIT;
 
 export default function PromptsPage() {
   const { projectId } = useParams<{ projectId: string }>();
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
   const [prompts, setPrompts] = useState<Prompt[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [latestMetrics, setLatestMetrics] = useState<Record<string, LatestMetric>>({});
@@ -32,7 +28,6 @@ export default function PromptsPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [assistantOpen, setAssistantOpen] = useState(false);
 
   async function load() {
     setError("");
@@ -66,11 +61,6 @@ export default function PromptsPage() {
   useEffect(() => { void load(); }, [projectId]);
 
   const canEdit = role === "admin" || role === "superadmin";
-  useEffect(() => { if (canEdit && searchParams.get("assistant") === "1") setAssistantOpen(true); }, [canEdit, searchParams]);
-  function closeAssistant() {
-    setAssistantOpen(false);
-    if (searchParams.get("assistant")) router.replace(pathname);
-  }
   const filtered = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
     return prompts.filter((prompt) =>
@@ -204,7 +194,6 @@ export default function PromptsPage() {
       {canEdit && <div className="flex flex-wrap gap-2">
         <button onClick={() => downloadPromptTemplate(categories, prompts.length)} className="inline-flex items-center gap-2 platform-btn px-4 py-3 text-sm font-semibold"><Download size={16}/> Template</button>
         <label className={"inline-flex items-center gap-2 platform-btn px-4 py-3 text-sm font-semibold " + (busy ? "pointer-events-none opacity-50" : "cursor-pointer")}><Upload size={16}/> Bulk upload<input type="file" accept=".xlsx,.xls,.csv" className="hidden" disabled={busy} onChange={upload}/></label>
-        <button disabled={prompts.length >= MAX_PROMPTS || busy || !categories.length} onClick={() => setAssistantOpen(true)} className="inline-flex items-center gap-2 rounded-xl border border-[#0d5b3a] px-4 py-3 text-sm font-semibold text-[var(--green)] disabled:opacity-40"><Sparkles size={16}/> AI prompt assistant</button>
         <button disabled={prompts.length >= MAX_PROMPTS || busy} onClick={openAdd} className="inline-flex items-center gap-2 platform-btn platform-btn-primary disabled:opacity-40"><Plus size={16}/> Add prompt</button>
       </div>}
     </div>
@@ -267,7 +256,7 @@ export default function PromptsPage() {
             })}
             {!visible.length && <tr><td colSpan={canEdit ? 10 : 7} className="px-3 py-10 text-center text-sm text-[#66736c]">
               {!prompts.length && canEdit
-                ? <div className="mx-auto max-w-md"><Sparkles size={22} className="mx-auto text-[var(--green)]"/><p className="mt-2 font-semibold text-[#173b2a]">No prompts yet</p><p className="mt-1">Use the AI assistant to analyse the company website and suggest prompts. You can review the suggestions before adding them to the library.</p><button onClick={() => setAssistantOpen(true)} disabled={!categories.length} className="mt-4 inline-flex items-center gap-2 platform-btn platform-btn-primary disabled:opacity-40"><Sparkles size={16}/> Suggest prompts with AI</button></div>
+                ? <div className="mx-auto max-w-md"><p className="mt-2 font-semibold text-[#173b2a]">No prompts yet</p><p className="mt-1">Add prompts one at a time, or upload several at once from the Excel template.</p></div>
                 : "No prompts found."}
             </td></tr>}
           </tbody>
@@ -290,7 +279,6 @@ export default function PromptsPage() {
       </div>
     </div>}
 
-    {assistantOpen && canEdit && <PromptAssistantPanel projectId={projectId} categories={categories} existingCount={prompts.length} onClose={closeAssistant} onSave={insertPrompts}/>}
 
     {deleteIds.length > 0 && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-5" role="presentation">
       <div role="alertdialog" aria-modal="true" aria-labelledby="delete-prompts-title" aria-describedby="delete-prompts-description" className="w-full max-w-md rounded-3xl bg-white p-7 text-[#173b2a] shadow-xl">
