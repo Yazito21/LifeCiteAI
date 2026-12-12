@@ -9,7 +9,7 @@ export const overview: GuidePage = {
   },
   minutes: 5,
   blocks: [
-    { t: "h2", id: "what-it-does", text: { en: "What the platform does", zh: "平台的作用" } },
+    { t: "h2", id: "what-it-does", text: { en: "Purpose of the Platform", zh: "平台的作用" } },
     { t: "p", text: {
       en: "A growing share of customer questions is no longer answered by a list of web links but by an AI answer engine such as ChatGPT, Gemini or DeepSeek. Whether such an engine names your company, how early it does so, and which of your web pages it cites as evidence now influence how a company is discovered. This is what we call **AI visibility**.",
       zh: "越来越多的客户提问不再通过一串网页链接得到解答，而是由 ChatGPT、Gemini、DeepSeek 等 AI 回答引擎直接回答。引擎是否提到您的公司、提到的先后顺序，以及引用了您的哪些网页作为依据，已经影响着公司被发现的方式。我们把这称为 **AI 可见度**。",
@@ -23,7 +23,7 @@ export const overview: GuidePage = {
       zh: "本指南与平台一致，用**公司**指代被追踪的组织。在其他场合，它也常被称为品牌。",
     } },
 
-    { t: "h2", id: "pipeline", text: { en: "The pipeline at a glance", zh: "数据流程一览" } },
+    { t: "h2", id: "pipeline", text: { en: "The Pipeline at a Glance", zh: "数据流程一览" } },
     { t: "p", text: {
       en: "Every figure on the platform is the end product of four stages. Understanding them in order is the quickest way to understand why a number looks the way it does.",
       zh: "平台上的每一项数据都是四个阶段的最终产物。按顺序理解这四个阶段，是弄清某个数字为何如此的最快途径。",
@@ -48,7 +48,7 @@ export const overview: GuidePage = {
         zh: "仪表板、排行榜、引用表和报告帮助您决定下一步改进什么。" } },
     ] },
 
-    { t: "h2", id: "key-ideas", text: { en: "Five ideas worth knowing first", zh: "首先要了解的五个概念" } },
+    { t: "h2", id: "key-ideas", text: { en: "Five Key Concepts", zh: "首先要了解的五个概念" } },
     { t: "ul", items: [
       { en: "A **prompt** is a question a potential customer might ask. Prompts are grouped into **categories**, such as the company's business lines.", zh: "**提示词**是潜在客户可能提出的问题。提示词按**类别**分组，例如公司的各条业务线。" },
       { en: "A **response** is the answer an engine gave to one prompt on one day. It is the basic unit of measurement.", zh: "**回答**是引擎在某一天对某条提示词给出的答案，是衡量的基本单位。" },
@@ -57,7 +57,7 @@ export const overview: GuidePage = {
       { en: "Competitors are measured with exactly the same rules, so the company is always compared like for like.", zh: "竞争对手采用完全相同的规则衡量，因此公司始终是在同等条件下被比较。" },
     ] },
 
-    { t: "h2", id: "how-to-read", text: { en: "How to use this guide", zh: "如何使用本指南" } },
+    { t: "h2", id: "how-to-read", text: { en: "How to Use This Guide", zh: "如何使用本指南" } },
     { t: "p", text: {
       en: "The pages are ordered so that each builds on the previous one, but they are also written to be read on their own. Choose the route that matches your role.",
       zh: "各页面按循序渐进的顺序排列，同时每页也可以独立阅读。请选择与您角色相符的阅读路线。",

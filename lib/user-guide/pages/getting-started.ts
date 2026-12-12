@@ -9,7 +9,7 @@ export const gettingStarted: GuidePage = {
   },
   minutes: 7,
   blocks: [
-    { t: "h2", id: "roles", text: { en: "Accounts and roles", zh: "账户与角色" } },
+    { t: "h2", id: "roles", text: { en: "Accounts and Roles", zh: "账户与角色" } },
     { t: "p", text: {
       en: "Access to the platform is by invitation: an authorised person creates your account and assigns the projects you may open. Every account has one of three roles, and the role determines whether you can only read results or also change how the data are produced.",
       zh: "平台采用邀请制：由有权限的人员为您创建账户，并分配您可以打开的项目。每个账户拥有三种角色之一，角色决定您只能查看结果，还是也可以改变数据的生成方式。",
@@ -24,7 +24,7 @@ export const gettingStarted: GuidePage = {
       zh: "如果本指南中描述的某个按钮在您的界面上不存在，几乎可以肯定是因为您的角色不包含该权限。请联系项目管理员。",
     } },
 
-    { t: "h2", id: "home", text: { en: "Signing in and the Home page", zh: "登录与首页" } },
+    { t: "h2", id: "home", text: { en: "Signing In and the Home Page", zh: "登录与首页" } },
     { t: "p", text: {
       en: "After signing in you arrive at **Home**, which lists every project you can open. Each project card shows three headline figures, all taken from the most recent *Overall* result for the project's tracking location:",
       zh: "登录后您会进入**首页**，其中列出您可以打开的所有项目。每张项目卡片显示三项核心数据，均取自该项目追踪地区最近一次的*总体*结果：",
@@ -43,7 +43,7 @@ export const gettingStarted: GuidePage = {
     } },
 
 
-    { t: "h2", id: "creating-a-project", text: { en: "Creating a project", zh: "创建项目" } },
+    { t: "h2", id: "creating-a-project", text: { en: "Creating a Project", zh: "创建项目" } },
     { t: "p", text: {
       en: "Administrators create a project with **New project** on the Home page. A guided page asks for the information the platform needs in five steps. Your progress is kept in your browser, so you may leave and return.",
       zh: "管理员通过首页的**新建项目**来创建项目。引导页面分五步收集平台所需的信息。您的进度保存在浏览器中，因此可以中途离开再回来继续。",
@@ -60,7 +60,7 @@ export const gettingStarted: GuidePage = {
       zh: "请认真填写第 1 步中的公司名称、别名和网站。它们决定了什么算作提及、什么算作引用，之后的所有数据都建立在它们之上。[数据处理](/user-guide/data-processing#mentions)一页详细说明了它们的用法。",
     } },
 
-    { t: "h2", id: "workspace-map", text: { en: "A map of the project workspace", zh: "项目工作区导览" } },
+    { t: "h2", id: "workspace-map", text: { en: "Overview of the Project Workspace", zh: "项目工作区导览" } },
     { t: "p", text: {
       en: "Inside a project, a row of tabs runs beneath the header. The tabs fall naturally into three groups: reading results, managing inputs, and producing outputs.",
       zh: "进入项目后，页眉下方有一排标签页。这些标签页自然分为三组：查看结果、管理输入和产出成果。",
@@ -87,7 +87,7 @@ export const gettingStarted: GuidePage = {
       zh: "有权管理账户的用户还会看到**账户**页面。每个标签页的详细说明见[使用工作区](/user-guide/using-the-workspace)。",
     } },
 
-    { t: "h2", id: "first-week", text: { en: "A sensible first week", zh: "上手第一周的建议" } },
+    { t: "h2", id: "first-week", text: { en: "Recommended First-Week Plan", zh: "上手第一周的建议" } },
     { t: "ol", items: [
       { en: "Open **Settings** and check the company name, websites and mention terms. Add the engine's API key if it is not yet connected.", zh: "打开**设置**，核对公司名称、网站和提及词；若尚未连接引擎，请添加其 API 密钥。" },
       { en: "Review the **Prompts** and the **Competitors**. Do the prompts sound like real customers? Is every important competitor listed?", zh: "查看**提示词**和**竞争对手**。提示词是否像真实客户的提问？重要的竞争对手是否都已列出？" },

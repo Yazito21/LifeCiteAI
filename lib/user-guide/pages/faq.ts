@@ -9,7 +9,7 @@ export const faq: GuidePage = {
   },
   minutes: 5,
   blocks: [
-    { t: "h2", id: "numbers", text: { en: "About the numbers", zh: "关于数字" } },
+    { t: "h2", id: "numbers", text: { en: "Questions About the Figures", zh: "关于数字" } },
     { t: "faq", items: [
       { q: { en: "Why is the Overall score not the average of my category scores?", zh: "为什么总体得分不等于各类别得分的平均值？" },
         a: { en: "Because it pools all responses. Categories with more responses naturally weigh more. See [the worked example](/user-guide/data-analysis#overall).", zh: "因为它是把所有回答汇总在一起计算的，回答更多的类别自然权重更大。参见[计算示例](/user-guide/data-analysis#overall)。" } },
@@ -25,7 +25,7 @@ export const faq: GuidePage = {
         a: { en: "Lower. 1.00 means the company is always named first. Rank 1 is always the best rank for any metric.", zh: "越低越好。1.00 表示公司总是第一个被提到。对任何指标而言，排名 1 永远是最好的排名。" } },
     ] },
 
-    { t: "h2", id: "tracking", text: { en: "About tracking", zh: "关于追踪" } },
+    { t: "h2", id: "tracking", text: { en: "Questions About Tracking", zh: "关于追踪" } },
     { t: "faq", items: [
       { q: { en: "Why can I not run tracking again today?", zh: "为什么我今天不能再次运行追踪？" },
         a: { en: "Administrators may track a project once per engine per day (Malaysia Time). The message tells you when the next run is available. A Superadmin can deliberately re-run a day, which replaces that day's results.", zh: "管理员对每个项目每个引擎每天（马来西亚时间）只能追踪一次。提示信息会告诉您下次可运行的时间。超级管理员可以有意重新运行某一天，这会替换当天的结果。" } },
@@ -39,7 +39,7 @@ export const faq: GuidePage = {
         a: { en: "No. Sample runs are temporary and separate from the stored data. Export the workbook before leaving the page if you want to keep the results.", zh: "不会。样本运行是临时的，与已存数据相互独立。如果想保留结果，请在离开页面前导出工作簿。" } },
     ] },
 
-    { t: "h2", id: "setup", text: { en: "About setup", zh: "关于设置" } },
+    { t: "h2", id: "setup", text: { en: "Questions About Setup", zh: "关于设置" } },
     { t: "faq", items: [
       { q: { en: "I changed the competitor list but the old numbers did not change.", zh: "我更改了竞争对手名单，但旧数据没有变化。" },
         a: { en: "This is deliberate. New runs use the new list immediately; earlier days change only when you select **Recalculate now** on the Competitors page.", zh: "这是有意为之。新的运行会立即使用新名单；只有当您在竞争对手页面点击**立即重新计算**时，更早的日期才会改变。" } },
@@ -55,7 +55,7 @@ export const faq: GuidePage = {
         a: { en: "Everyone who can open the project sees the same notes. Each note disappears automatically after seven days, so keep anything permanent in the report itself.", zh: "所有能打开该项目的人看到的都是同样的备注。每条备注在七天后自动消失，因此需要长期保存的内容请写进报告本身。" } },
     ] },
 
-    { t: "h2", id: "access", text: { en: "About access and language", zh: "关于访问与语言" } },
+    { t: "h2", id: "access", text: { en: "Questions About Access and Language", zh: "关于访问与语言" } },
     { t: "faq", items: [
       { q: { en: "I cannot see a project that a colleague can.", zh: "同事能看到的项目，我看不到。" },
         a: { en: "Projects are assigned per account. Ask a project administrator to grant you access on the Accounts page.", zh: "项目是按账户分配的。请让项目管理员在账户页面为您授予访问权限。" } },

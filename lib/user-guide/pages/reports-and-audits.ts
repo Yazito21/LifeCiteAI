@@ -14,19 +14,19 @@ export const reportsAndAudits: GuidePage = {
       zh: "追踪告诉您**引擎目前如何对待公司**；审计则提出一个互补的问题：**公司的网站在多大程度上做好了被 AI 引擎发现、理解和引用的准备？**两者都出现在报告页面，该页面同时提供把数据导出平台的工具。页面自上而下分为三个工作部分：**数据下载**、位于其中的共享**报告备注**面板，以及提供五种报告类型的**报告生成器**。目前有两种类型可用，其余标为即将推出。",
     } },
 
-    { t: "h2", id: "data-downloads", text: { en: "Data downloads", zh: "数据下载" } },
+    { t: "h2", id: "data-downloads", text: { en: "Data Downloads", zh: "数据下载" } },
     { t: "p", text: {
       en: "Not every analysis needs to take place inside the platform. The **Data Downloads** section at the top of the Reports page exports the figures behind the Dashboard, Analytics, Citations and Leaderboards pages as Excel workbooks, and exports the collected answers themselves as a separate workbook of raw responses. It is intended for readers who wish to draw charts of their own, combine the results with other data, or write a report outside the platform.",
       zh: "并非所有分析都需要在平台内完成。报告页面顶部的**数据下载**部分，可把仪表板、分析、引用和排行榜背后的数据导出为 Excel 工作簿，并把收集到的回答本身导出为单独的原始回答工作簿。它面向希望自行绘制图表、把结果与其他数据结合，或在平台之外撰写报告的读者。",
     } },
 
-    { t: "h3", text: { en: "Choosing what to download", zh: "选择下载内容" } },
+    { t: "h3", text: { en: "Selecting Download Content", zh: "选择下载内容" } },
     { t: "p", text: {
       en: "Three filters decide what is included. **Period** offers the same presets as the other pages, from *Today* to *Last 90 Days*, together with *All Time* and *Custom* dates, and begins on *Last 7 Days*. **Categories** lists each of the company's categories, all of them selected at first; *Overall* is not a separate choice, because it is the combination of the categories. **Engines** lists the eight AI answer engines, and only ChatGPT is selected at first. A download needs a valid date range, at least one category and at least one engine.",
       zh: "三项筛选条件决定包含哪些内容。**周期**提供与其他页面相同的预设，从*今天*到*最近 90 天*，另有*全部时间*和*自定义*日期，初始为*最近 7 天*。**类别**列出公司的每个类别，起初全部选中；*总体*不是单独的选项，因为它是各类别的合并。**AI 引擎**列出八个 AI 回答引擎，起初仅选中 ChatGPT。下载需要有效的日期范围、至少一个类别和至少一个引擎。",
     } },
 
-    { t: "h3", text: { en: "The four Excel files", zh: "四个 Excel 文件" } },
+    { t: "h3", text: { en: "The Four Excel Files", zh: "四个 Excel 文件" } },
     { t: "table", head: [{ en: "File", zh: "文件" }, { en: "What it contains", zh: "内容" }, { en: "Worth knowing", zh: "注意事项" }], rows: [
       [{ en: "Dashboard", zh: "仪表板" }, { en: "The rank cards, the daily trends and the most-cited company pages.", zh: "排名卡片、每日趋势和被引用最多的公司页面。" }, { en: "It always combines all engines, so the engine selection does not change it.", zh: "它始终合并所有引擎，因此引擎的选择不会改变它。" }],
       [{ en: "Analytics", zh: "分析" }, { en: "Mean visibility, share of voice and average position, day by day.", zh: "按天给出的平均可见度、声量份额和平均位置。" }, { en: "Follows the selected categories and engines.", zh: "遵循所选的类别和引擎。" }],
@@ -38,7 +38,7 @@ export const reportsAndAudits: GuidePage = {
       zh: "勾选一个或多个文件。单个文件下载为一个 Excel 工作簿；两个或更多文件会打包在一个 zip 文件夹中。这些工作簿使用与页面本身相同的查询和规则生成，因此只要选择相同的筛选条件，工作簿中的数字就与页面上的数字一致。",
     } },
 
-    { t: "h3", text: { en: "Raw responses", zh: "原始回答" } },
+    { t: "h3", text: { en: "Raw Responses", zh: "原始回答" } },
     { t: "p", text: {
       en: "The **Download raw responses** button exports every collected answer for the chosen period, categories and engines, together with its prompt, category, engine and cited sources. It is the most direct record of what the engines said, and the right starting point when a figure needs to be checked or analysed afresh. A long period contains many answers, so a progress message shows how many have been read; keep the page open until the download begins.",
       zh: "**下载原始回答**按钮会导出所选周期、类别和引擎下收集到的每一条回答，并附上对应的提示词、类别、引擎和引用来源。它是引擎回答内容最直接的记录，当某个数字需要核对或重新分析时，这是最合适的起点。较长的周期包含大量回答，因此页面会显示已读取的数量；请在下载开始之前保持页面打开。",
@@ -48,7 +48,7 @@ export const reportsAndAudits: GuidePage = {
       zh: "若要核对工作簿与屏幕上的数据，请在相应页面和数据下载中选择相同的周期、类别和引擎，然后对比两者。",
     } },
 
-    { t: "h2", id: "report-notes", text: { en: "Report notes", zh: "报告备注" } },
+    { t: "h2", id: "report-notes", text: { en: "Report Notes", zh: "报告备注" } },
     { t: "p", text: {
       en: "Beside the raw-response button is a panel called **Report Notes**, labelled *Shared*. It is a short running conversation attached to the project, and everyone who can open the project sees the same notes. It is meant for the small coordination that surrounds a report: which month to cover, who is writing which section, what still needs checking.",
       zh: "原始回答按钮旁边是名为**报告备注**的面板，标有*共享*。它是附属于项目的一段简短的持续对话，所有能打开该项目的人看到的都是同样的备注。它用于处理围绕报告的零散协调事项：报告覆盖哪个月、谁负责哪一部分、还有什么需要核对。",
@@ -61,7 +61,7 @@ export const reportsAndAudits: GuidePage = {
       { en: "**Refresh and expand.** The refresh button loads notes that colleagues have added since the page was opened, and the expand button opens the panel in a larger window.", zh: "**刷新与展开。** 刷新按钮会载入同事在页面打开之后添加的备注，展开按钮会在更大的窗口中打开该面板。" },
     ] },
 
-    { t: "h2", id: "report-builder", text: { en: "The report builder", zh: "报告生成器" } },
+    { t: "h2", id: "report-builder", text: { en: "The Report Builder", zh: "报告生成器" } },
     { t: "p", text: {
       en: "Below Data Downloads, the report builder produces a finished document. Choose one of the five report types, confirm that its template is ready, and generate the report.",
       zh: "在数据下载下方，报告生成器用于制作成品文档。选择五种报告类型之一，确认其模板已就绪，然后生成报告。",
@@ -77,7 +77,7 @@ export const reportsAndAudits: GuidePage = {
       zh: "四种报告类型会被填入保存在平台存储中的 **PowerPoint 模板**，因此导出的演示文稿会保留模板的设计、图片和格式；月度报告使用标准的 10 张幻灯片模板。报告类型下方的面板会列出所选类型的模板，并显示其状态是*模板已就绪*还是*暂无模板*。模板就绪时，任何人都可以下载；缺失时，管理员或超级管理员可以上传 `.pptx` 文件，之后也可以用更新的版本替换。技术审计报告是例外：它使用平台自带的版式，不需要模板文件。",
     } },
 
-    { t: "h2", id: "monthly", text: { en: "The monthly report", zh: "月度报告" } },
+    { t: "h2", id: "monthly", text: { en: "The Monthly Report", zh: "月度报告" } },
     { t: "p", text: {
       en: "The monthly report is assembled from the project's own tracking results for the reporting month and is designed to be completed by a person before it is shared. The figures (scores, ranks, citations and competitor comparison) are filled in from the stored data; the commentary sections, such as what was done, what the focus will be next and the planned actions by week, are written by you.",
       zh: "月度报告由项目在报告月份的追踪结果汇编而成，设计上需要有人在分享之前补充完成。数据部分（得分、排名、引用和竞争对手对比）由已存数据自动填入；评述部分，如已完成的工作、下一阶段的重点和按周安排的行动，则由您撰写。",
@@ -111,7 +111,7 @@ export const reportsAndAudits: GuidePage = {
       zh: "编辑器还提供 **PowerPoint 预览**。编辑后，点击*刷新 PowerPoint 预览*即可在 Microsoft Office 网页版中查看真实文件，或点击*打开预览*在单独的标签页中打开。*导出 PowerPoint* 会下载该演示文稿。如需 PDF，请打开 PowerPoint 文件，用其打印功能另存为 PDF。预览和导出都要求月度模板已就绪。*保存草稿*会保存您的工作，*关闭草稿*则退出编辑器。",
     } },
 
-    { t: "h2", id: "audit", text: { en: "The technical audit", zh: "技术审计" } },
+    { t: "h2", id: "audit", text: { en: "The Technical Audit", zh: "技术审计" } },
     { t: "p", text: {
       en: "**Creating an audit.** Select the Technical Audit Report type, choose a period (*Last 7 Days*, *Last 30 Days*, *Last 90 Days* or custom dates), note the tracking location shown beside it, and select *Generate report*. Only users with editing rights can start an audit; everyone who can open the project can read the finished ones. The new report appears in the list of saved reports with a status (*Queued*, *Generating*, *Ready* or *Failed*) and, once it is ready, three score chips for AI visibility, GEO and SEO. *Open* shows the finished report.",
       zh: "**创建审计。** 选择技术审计报告类型，选择周期（*最近 7 天*、*最近 30 天*、*最近 90 天*或自定义日期），留意旁边显示的追踪地区，然后点击*生成报告*。只有拥有编辑权限的用户才能发起审计；所有能打开该项目的人都可以阅读已完成的审计。新报告会出现在已保存报告的列表中，并带有状态（*排队中*、*正在生成*、*已完成*或*失败*），完成后还会显示 AI 可见度、GEO 和 SEO 三个得分标签。点击*打开*即可查看完成的报告。",
@@ -125,7 +125,7 @@ export const reportsAndAudits: GuidePage = {
       zh: "审计与追踪数据相关，但属于不同的工具。追踪衡量的是**结果**（引擎说了什么）；审计衡量的是**输入**（据信有助于引擎发现和使用网站的网站特性）。审计得分高并不保证可见度高，反过来也一样。",
     } },
 
-    { t: "h3", text: { en: "The GEO score", zh: "GEO 得分" } },
+    { t: "h3", text: { en: "The GEO Score", zh: "GEO 得分" } },
     { t: "p", text: {
       en: "The headline **GEO score** (Generative Engine Optimisation) is a weighted mean of six category scores, each from 0 to 100.",
       zh: "核心指标 **GEO 得分**（生成式引擎优化）是六个类别得分的加权平均，每个类别得分为 0 到 100。",
@@ -151,7 +151,7 @@ export const reportsAndAudits: GuidePage = {
       zh: "报告还会给出一个 **SEO 健康度**得分，它把全站检查（HTTPS、`robots.txt`、站点地图、规范标签、移动端视口和服务端渲染）与逐页检查相结合。发现的问题以通俗语言汇总，并列出应优先修复的事项，报告中还包含与所选竞争对手的对比。",
     } },
 
-    { t: "h2", id: "editing", text: { en: "Saved reports and sharing", zh: "已保存的报告与分享" } },
+    { t: "h2", id: "editing", text: { en: "Saved Reports and Sharing", zh: "已保存的报告与分享" } },
     { t: "p", text: {
       en: "Monthly reports are kept as **drafts** in the *Saved Reports* list, from which a draft can be opened again or, by users with editing rights, permanently deleted. Audit reports have a list of their own, with the status and scores described above. Users with editing rights can adjust the wording of a report before sharing it; other users have read-only access. Audit reports can be downloaded as PDFs, and the monthly report as a PowerPoint presentation. Treat the automatically generated commentary as a first draft: it summarises the numbers, but you know the company's priorities.",
       zh: "月度报告以**草稿**形式保存在*已保存的报告*列表中，可以重新打开；拥有编辑权限的用户还可以将其永久删除。审计报告有自己的列表，显示上文所述的状态和得分。拥有编辑权限的用户可以在分享前调整报告的措辞，其他用户只有只读权限。审计报告可下载为 PDF，月度报告可下载为 PowerPoint 演示文稿。请把自动生成的评述视为初稿：它总结了数字，而您更了解公司的优先事项。",

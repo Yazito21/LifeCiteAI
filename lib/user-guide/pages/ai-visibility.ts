@@ -14,7 +14,7 @@ export const aiVisibility: GuidePage = {
       zh: "本指南的其余部分说明平台如何**衡量** AI 可见度；本页则回答更根本的问题：**AI 可见度是什么、为什么重要，以及公司如何提升它**。本页介绍两门学科，即答案引擎优化（AEO）和生成式引擎优化（GEO），并说明它们如何与平台产生的数据相互配合。阅读本页不需要任何技术背景。",
     } },
 
-    { t: "h2", id: "shift", text: { en: "From a list of links to a single answer", zh: "从链接列表到唯一答案" } },
+    { t: "h2", id: "shift", text: { en: "From a List of Links to a Single Answer", zh: "从链接列表到唯一答案" } },
     { t: "p", text: {
       en: "For about twenty-five years, a person with a question typed it into a search engine and received a ranked list of web pages. The reader chose among them, and the discipline of search engine optimisation (SEO) grew up around one aim: to place a company's page as high in that list as possible.",
       zh: "在大约二十五年里，人们遇到问题时会把它输入搜索引擎，得到一份按排名排列的网页列表，再从中自行挑选。围绕着一个目标，搜索引擎优化（SEO）逐渐发展成型：让公司的网页在这份列表中尽可能靠前。",
@@ -32,7 +32,7 @@ export const aiVisibility: GuidePage = {
       zh: "这一变化体现在**形式与集中度**上，而不是取代。传统搜索依然存在，公司仍然需要搜索引擎能读懂的网站。新的是：在它旁边出现了第二条更为集中的触达客户的途径。",
     } },
 
-    { t: "h2", id: "what-is-ai-visibility", text: { en: "What AI visibility is", zh: "什么是 AI 可见度" } },
+    { t: "h2", id: "what-is-ai-visibility", text: { en: "Defining AI Visibility", zh: "什么是 AI 可见度" } },
     { t: "p", text: {
       en: "In this guide, **AI visibility** means the degree to which a company is **found, understood, mentioned and cited** by AI answer engines when people ask questions that matter to the company's business. The four verbs form a ladder, and each level depends on the one beneath it.",
       zh: "在本指南中，**AI 可见度**指在人们提出与公司业务相关的问题时，公司被 AI 回答引擎**发现、理解、提及和引用**的程度。这四个动词构成一道阶梯，每一层都依赖于下一层。",
@@ -52,7 +52,7 @@ export const aiVisibility: GuidePage = {
       zh: "由此可得出两点观察。第一，**被提及与被引用是两种不同的成就**：公司可能凭引擎的一般知识被点名，却没有任何网页被使用；也可能网页被用作来源，而文本中点名的却是竞争对手。因此平台对两者都进行报告。第二，下面两层并不被直接计数，所以平台把追踪与网站的[技术审计](/user-guide/reports-and-audits#audit)结合起来使用。",
     } },
 
-    { t: "h2", id: "how-engines-answer", text: { en: "How an answer engine builds an answer", zh: "回答引擎如何生成答案" } },
+    { t: "h2", id: "how-engines-answer", text: { en: "How an Answer Engine Constructs an Answer", zh: "回答引擎如何生成答案" } },
     { t: "p", text: {
       en: "Optimisation is easier to reason about once the mechanism is understood. Most answer engines draw on **two sources of knowledge**. The first is what the underlying language model absorbed during training, which is broad but fixed at a point in time and prone to gaps and out-of-date facts. The second is **live web search**: when a question calls for current or specific information, the engine looks for pages, reads them and builds its answer partly from what it finds. The platform runs its questions with web search switched on for this reason; see [Data collection](/user-guide/data-collection).",
       zh: "理解了机制，优化就更容易推理。大多数回答引擎依靠**两种知识来源**。其一是底层语言模型在训练期间吸收的内容，范围广，但停留在某个时间点，容易有空白或过时的事实。其二是**实时网络搜索**：当问题需要最新或具体的信息时，引擎会查找网页、阅读它们，并部分依据所找到的内容生成答案。平台正是出于这一原因在开启网络搜索的情况下运行问题，参见[数据收集](/user-guide/data-collection)。",
@@ -66,7 +66,7 @@ export const aiVisibility: GuidePage = {
       zh: "这解释了为什么这项工作有两种时间尺度。引擎**当下**找到的内容可以很快变化：更正后的网页或新发布的指南可能很快就会被采用。它在**训练中学到**的内容变化缓慢，也不受任何人控制，不过，在全网被一致且可信地描述的公司更有可能被学得准确。由于答案是生成的，同一个问题在不同时间也可能得到不同的回答，这正是平台收集重复回答并汇总计算的原因。参见[局限性](/user-guide/limitations)。",
     } },
 
-    { t: "h2", id: "aeo", text: { en: "Answer engine optimisation (AEO)", zh: "答案引擎优化（AEO）" } },
+    { t: "h2", id: "aeo", text: { en: "Answer Engine Optimisation (AEO)", zh: "答案引擎优化（AEO）" } },
     { t: "p", text: {
       en: "**Answer engine optimisation** is the practice of making a company's information **clear and useful enough that an answer engine can pick it up** when a person asks a question. Its guiding image is the single answer: the aim is to be the material from which the answer is made.",
       zh: "**答案引擎优化**是指让公司的信息**足够清晰、有用，使回答引擎在用户提问时能够选取**的实践。它的核心意象是那唯一的答案：目标是成为构成答案的材料。",
@@ -82,7 +82,7 @@ export const aiVisibility: GuidePage = {
       { en: "**Keep the facts consistent.** Names, services, locations and figures should read identically wherever they appear, so that the engine does not have to choose between contradictory versions.", zh: "**保持事实一致。** 名称、服务、地点和数字在各处出现时应当完全一致，这样引擎就不必在相互矛盾的版本之间做选择。" },
     ] },
 
-    { t: "h2", id: "geo", text: { en: "Generative engine optimisation (GEO)", zh: "生成式引擎优化（GEO）" } },
+    { t: "h2", id: "geo", text: { en: "Generative Engine Optimisation (GEO)", zh: "生成式引擎优化（GEO）" } },
     { t: "p", text: {
       en: "**Generative engine optimisation** is the practice of improving the **content, evidence and signals** that help a generative AI system **understand and cite** a company. Where AEO asks whether the engine can find an answer, GEO asks whether the engine has reason to **trust** the company enough to name it and to rely on its pages.",
       zh: "**生成式引擎优化**是指改进**内容、证据和信号**，帮助生成式 AI 系统**理解并引用**公司的实践。AEO 关心的是引擎能否找到答案，GEO 关心的则是引擎是否有理由足够**信任**这家公司，从而点名它并依据它的网页。",
@@ -104,7 +104,7 @@ export const aiVisibility: GuidePage = {
       zh: "在实践中，GEO 意味着用证据来写作（数据、署名来源、资质），保持公司在目录及其他第三方网站上的资料准确一致，在可信的出版物中赢得提及，并消除阻碍爬虫的技术障碍。",
     } },
 
-    { t: "h2", id: "relationship", text: { en: "How SEO, AEO and GEO relate", zh: "SEO、AEO 与 GEO 的关系" } },
+    { t: "h2", id: "relationship", text: { en: "The Relationship Between SEO, AEO and GEO", zh: "SEO、AEO 与 GEO 的关系" } },
     { t: "p", text: {
       en: "The three disciplines are neighbours rather than rivals. They share a foundation, which is clear, credible and well-structured content on a site that can be read, and differ mainly in what they are trying to achieve and how success is judged.",
       zh: "这三门学科是邻居而不是对手。它们有共同的基础，即在可被读取的网站上提供清晰、可信且结构良好的内容，主要区别在于各自想要达成什么，以及如何判断成败。",
@@ -123,7 +123,7 @@ export const aiVisibility: GuidePage = {
       zh: "由于 AEO 与 GEO 高度重叠，平台的框架把两者**合并处理**，统一采用一个准备阶段和五大支柱，而不是作为两个独立的方案。下一节对此加以说明。",
     } },
 
-    { t: "h2", id: "framework", text: { en: "The AEO and GEO framework", zh: "AEO 与 GEO 框架" } },
+    { t: "h2", id: "framework", text: { en: "The AEO and GEO Framework", zh: "AEO 与 GEO 框架" } },
     { t: "p", text: {
       en: "The framework organises the work into a **setup stage** followed by **five pillars**. The pillars run in parallel and support one another: a finding in one pillar reshapes the priorities in the others. The same framework is shown on the Home page, and it is reproduced below.",
       zh: "该框架把工作组织为一个**准备阶段**，加上**五大支柱**。各支柱并行推进、相互支撑：一个支柱中的发现会改变其他支柱的优先事项。首页展示的正是同一框架，在此再次呈现。",
@@ -132,12 +132,12 @@ export const aiVisibility: GuidePage = {
       en: "The framework infographic: one setup stage, five pillars and the operating principles that govern them.",
       zh: "框架信息图：一个准备阶段、五大支柱，以及约束它们的运营原则。",
     } },
-    { t: "h3", text: { en: "Stage 0: a reliable starting point", zh: "阶段 0：可靠的起点" } },
+    { t: "h3", text: { en: "Stage 0: A Reliable Starting Point", zh: "阶段 0：可靠的起点" } },
     { t: "p", text: {
       en: "Optimisation built on inaccurate facts, or measured against the wrong questions, is wasted. The setup stage therefore comes first: verify the company profile (official names, services and proof), group the services into categories, write the tracking prompts as real customer questions, and build the list of direct competitors. These are exactly the inputs the platform asks for when a project is created, and together they define the baseline against which every later change is judged. See [Getting started](/user-guide/getting-started).",
       zh: "建立在不准确事实之上，或对照错误问题来衡量的优化，只是徒劳。因此准备阶段排在最前面：核实公司档案（官方名称、服务和佐证材料），把服务归入类别，把追踪提示词写成真实的客户问题，并建立直接竞争对手的清单。这些正是创建项目时平台所要求的输入，它们共同界定了此后每一项变化所对照的基线。参见[快速入门](/user-guide/getting-started)。",
     } },
-    { t: "h3", text: { en: "The five pillars", zh: "五大支柱" } },
+    { t: "h3", text: { en: "The Five Pillars", zh: "五大支柱" } },
     { t: "figure", id: "five-pillars", caption: {
       en: "The setup stage and the five pillars, with the part of the platform that supports each one.",
       zh: "准备阶段与五大支柱，以及平台中支持各支柱的部分。",
@@ -154,7 +154,7 @@ export const aiVisibility: GuidePage = {
       zh: "平台主要是第五个支柱**监测**的工具，并通过技术审计支持第一个支柱。其余支柱由人在平台之外实施，并以监测所揭示的结果为指引。这便是本指南中的数字与改变这些数字的行动之间的纽带。月度报告的行动计划也按同样的五个工作领域组织，参见[报告与审计](/user-guide/reports-and-audits#monthly)。",
     } },
 
-    { t: "h2", id: "cycle", text: { en: "Measuring and improving: the cycle", zh: "衡量与改进：循环" } },
+    { t: "h2", id: "cycle", text: { en: "The Measurement and Improvement Cycle", zh: "衡量与改进：循环" } },
     { t: "p", text: {
       en: "Optimisation is not a project with an end date; it is a cycle. The platform supports the cycle at every stage, and the habit of completing it is what separates deliberate improvement from guesswork.",
       zh: "优化不是有终点的项目，而是一个循环。平台在循环的每个阶段都提供支持，而养成走完整个循环的习惯，正是有意识的改进与凭空猜测之间的分界。",
@@ -170,7 +170,7 @@ export const aiVisibility: GuidePage = {
       { en: "**Re-measure** after a sensible interval and compare like with like.", zh: "**再衡量**：间隔合理时间后，用同等条件进行对比。" },
     ] },
 
-    { t: "h2", id: "expectations", text: { en: "Principles and realistic expectations", zh: "原则与现实预期" } },
+    { t: "h2", id: "expectations", text: { en: "Principles and Realistic Expectations", zh: "原则与现实预期" } },
     { t: "p", text: {
       en: "The framework is governed by a short set of operating principles, and they are worth stating because they protect both the company and the credibility of the results.",
       zh: "该框架由一组简明的运营原则约束。这些原则值得明确说出，因为它们既保护公司，也保护结果的可信度。",
@@ -188,7 +188,7 @@ export const aiVisibility: GuidePage = {
       zh: "AI 回答是生成出来的，每次运行都有差异，并受公司无法控制、且服务商会不经通知更新的系统所影响。今天所做的改动可能需要数周才会显现，而数字的变动也可能与任何已采取的行动无关。请把变动视为需要在足够长的时期内检验的证据，而不是因果的证明。参见[局限性](/user-guide/limitations)。",
     } },
 
-    { t: "h2", id: "misconceptions", text: { en: "Common misconceptions", zh: "常见误解" } },
+    { t: "h2", id: "misconceptions", text: { en: "Common Misconceptions", zh: "常见误解" } },
     { t: "faq", items: [
       { q: { en: "Is AEO or GEO a replacement for SEO?", zh: "AEO 或 GEO 是 SEO 的替代品吗？" },
         a: { en: "No. They overlap with SEO and share its foundation of readable, credible content. A site that engines cannot read serves neither traditional search nor answer engines.", zh: "不是。它们与 SEO 相互重叠，共享可读取、可信内容这一基础。引擎读不了的网站，既无法服务传统搜索，也无法服务回答引擎。" } },
