@@ -98,3 +98,9 @@ Deno.test("repeated sentences skip legal and medical disclaimers", async () => {
   const html = "<p>Information on this site is for educational purposes only and is not a substitute for professional medical advice.</p>";
   assertEquals(repeatedSentences(["a", "b", "c"].map((u) => ({ url: `/${u}`, html }))).length, 0);
 });
+
+Deno.test("repeated sentences skip consult-our-doctors notices", async () => {
+  const { repeatedSentences } = await import("./checks.ts");
+  const html = "<p>Treatment suitability varies by individual, so please consult our doctors.</p>";
+  assertEquals(repeatedSentences(["a", "b", "c"].map((u) => ({ url: `/${u}`, html }))).length, 0);
+});

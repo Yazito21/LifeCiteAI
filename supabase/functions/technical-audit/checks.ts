@@ -136,7 +136,7 @@ const SENTENCE_MIN_WORDS = 7;
 const CJK = /[㐀-鿿]/;
 
 // Legal and medical disclaimers, cookie notices and copyright lines are meant to repeat on every page.
-const BOILERPLATE = /(for (general )?(educational|informational) purposes|not a substitute for|all rights reserved|copyright|cookies?|privacy policy|terms (of|and) (use|service|conditions)|disclaimer|consult (a|your) (doctor|physician|healthcare)|results may vary|individual results)/i;
+const BOILERPLATE = /(for (general )?(educational|informational) purposes|not a substitute for|all rights reserved|copyright|cookies?|privacy policy|terms (of|and) (use|service|conditions)|disclaimer|consult (a|your|our) (\\w+ )?(doctor|physician|healthcare|team|clinic)|varies (by|from) (individual|person|patient)|results may vary|individual results|please (contact|call|email|book)|talk to (a|your|our))/i;
 
 function sentencesOf(text: string): string[] {
   return text.split(/(?<=[.!?。！？])\s*|\n+/).map((s) => s.replace(/\s+/g, " ").trim()).filter((s) => {

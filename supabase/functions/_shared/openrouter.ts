@@ -16,6 +16,8 @@ type Deps = {
   timeoutMs?: number;
   /** Retry once on rate limits, server errors and timeouts (default true). */
   retry?: boolean;
+  /** Sampling temperature (default 0.7). */
+  temperature?: number;
 };
 
 const ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
@@ -24,7 +26,7 @@ const TIMEOUT_MS = 30_000;
 
 class RetryableError extends Error {}
 
-async function attempt(messages: ChatMessage[], maxTokens: number, apiKey: string, model: string, doFetch: typeof fetch, timeoutMs: number) {
+async function attempt(messages: ChatMessage[], maxTokens: number, apiKey: string, model: string, doFetch: typeof fetch, timeoutMs: number, temperature: number) {
   let response: Response;
   try {
     response = await doFetch(ENDPOINT, {
@@ -38,7 +40,7 @@ async function attempt(messages: ChatMessage[], maxTokens: number, apiKey: strin
       body: JSON.stringify({
         model,
         messages,
-        temperature: 0.7,
+        temperature,
         max_tokens: maxTokens,
         response_format: { type: "json_object" },
         usage: { include: true },
@@ -74,12 +76,12 @@ export async function callOpenRouter(messages: ChatMessage[], maxTokens: number,
   const doFetch = deps.fetch ?? fetch;
   const timeoutMs = Math.max(1, Math.min(deps.timeoutMs ?? TIMEOUT_MS, TIMEOUT_MS));
   try {
-    return await attempt(messages, maxTokens, apiKey, model, doFetch, timeoutMs);
+    return await attempt(messages, maxTokens, apiKey, model, doFetch, timeoutMs, deps.temperature ?? 0.7);
   } catch (error) {
     if (!(error instanceof RetryableError)) throw error;
     if (deps.retry === false) throw new Error("AI_UNAVAILABLE");
     try {
-      return await attempt(messages, maxTokens, apiKey, model, doFetch, timeoutMs);
+      return await attempt(messages, maxTokens, apiKey, model, doFetch, timeoutMs, deps.temperature ?? 0.7);
     } catch (retryError) {
       throw retryError instanceof RetryableError ? new Error("AI_UNAVAILABLE") : retryError;
     }

@@ -338,7 +338,7 @@ function liveDeps(): HandlerDeps {
       const who = requester;
       const job = runAudit(ctx, {
         fetch,
-        callAi: (messages, maxTokens, timeoutMs, retry) => callOpenRouter(messages, maxTokens, { timeoutMs, retry }),
+        callAi: (messages, maxTokens, timeoutMs, retry) => callOpenRouter(messages, maxTokens, { timeoutMs, retry, temperature: 0.1 }),
         save: async (patch) => {
           const { error } = await admin.from("technical_audit_reports").update(patch).eq("id", ctx.reportId);
           if (error) throw new Error("REPORT_SAVE_FAILED: " + error.message);
