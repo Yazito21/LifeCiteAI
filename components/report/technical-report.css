@@ -91,3 +91,13 @@
   .tr-issue dl { grid-template-columns: 1fr; }
   .tr-issue-head { flex-wrap: wrap; }
 }
+
+.tr-fix { border: 1px solid #ece6d6; border-radius: 10px; padding: 0.7rem 0.9rem; margin: 0.6rem 0; }
+.tr-fix h4 { margin: 0 0 0.3rem; font-size: 13px; font-weight: 800; }
+.tr-fix p { margin: 0.3rem 0; }
+.tr-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin: 0.4rem 0; }
+.tr-compare > div { border-radius: 8px; padding: 0.5rem 0.65rem; background: #f9f7f2; font-size: 12px; }
+.tr-compare > div.is-after { background: #eef6f0; }
+.tr-compare h5 { margin: 0 0 0.25rem; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #4b6f5a; }
+.tr-compare h5 small { text-transform: none; letter-spacing: 0; font-weight: 600; color: #617064; margin-left: 0.4rem; }
+.tr-code { margin: 0.4rem 0; padding: 0.6rem 0.75rem; border-radius: 8px; background: #17251c; color: #e9efe6; font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: 10.5px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
