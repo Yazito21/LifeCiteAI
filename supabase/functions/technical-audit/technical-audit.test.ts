@@ -1,0 +1,84 @@
+import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
+import { runAudit } from "./index.ts";
+import { ISSUES } from "./templates.ts";
+import type { Lang } from "./types.ts";
+
+const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",");
+
+Deno.test("every issue has English and Chinese text with the same placeholders", () => {
+  for (const [id, template] of Object.entries(ISSUES)) {
+    for (let i = 0; i < 4; i++) {
+      assertEquals(placeholders(template.zh[i]), placeholders(template.en[i]), `${id} field ${i}`);
+      assert(template.en[i].trim() && template.zh[i].trim(), `${id} field ${i} empty`);
+    }
+    assert(/[一-鿿]/.test(template.zh[0]), `${id} zh title has no Chinese`);
+  }
+});
+
+const HOME = `<!doctype html><html lang="en"><head><title>Acme</title><meta name="viewport" content="width=device-width"></head>
+<body><h1>Acme</h1><p>${"We make widgets for customers every day and ship them worldwide. ".repeat(20)}</p>
+<script>var cfg = {"apiKey":"abcdefghijklmnopqrstuvwxyz123456"};</script><a href="/about">About</a></body></html>`;
+const ABOUT = `<!doctype html><html><head><title>Acme</title></head><body><h1>About</h1><p>${"Acme was founded in 2010 and employs 40 people. ".repeat(15)}</p></body></html>`;
+
+function mockFetch(url: string | URL | Request): Promise<Response> {
+  const u = new URL(String(url));
+  const html = (body: string) => new Response(body, { status: 200, headers: { "content-type": "text/html", server: "nginx", "x-powered-by": "PHP/7.4" } });
+  if (u.hostname === "www.acme.test") return Promise.resolve(html(HOME));
+  if (u.hostname !== "acme.test") return Promise.resolve(new Response("", { status: 404 }));
+  if (u.pathname === "/" || u.pathname === "") return Promise.resolve(html(HOME));
+  if (u.pathname === "/about") return Promise.resolve(html(ABOUT));
+  if (u.pathname === "/robots.txt") return Promise.resolve(new Response("User-agent: GPTBot\nDisallow: /\n", { headers: { "content-type": "text/plain" } }));
+  return Promise.resolve(new Response("", { status: 404 }));
+}
+
+async function run(language: Lang) {
+  const saves: Record<string, unknown>[] = [];
+  await runAudit({ reportId: "r1", companyName: "Acme", website: "acme.test", language }, {
+    fetch: mockFetch as typeof fetch,
+    callAi: () => Promise.reject(new Error("AI_UNAVAILABLE")),
+    save: (patch) => {
+      saves.push(patch);
+      return Promise.resolve();
+    },
+    logUsage: () => Promise.resolve(),
+    now: () => Date.now(),
+  });
+  return saves;
+}
+
+for (const lang of ["en", "zh"] as Lang[]) {
+  Deno.test(`runAudit completes in ${lang} without AI and has no visibility data`, async () => {
+    const saves = await run(lang);
+    const last = saves.at(-1)!;
+    assertEquals(last.status, "completed");
+    const report = last.report as Record<string, any>;
+    assertEquals(report.language, lang);
+    assert(report.issues.length > 3);
+    assert(report.issues.some((i: any) => i.id === "crawlers_blocked"));
+    assert(report.issues.some((i: any) => i.id === "secrets_possible" || i.id === "secrets_exposed"));
+    assert(!JSON.stringify(report).includes("abcdefghijklmnopqrstuvwxyz123456"), "secret value leaked into the report");
+    assert(!("aiVisibility" in report) && !("competitors" in report));
+    assert(report.summary.paragraphs.length > 0);
+    assert(report.notices.length > 0);
+    if (lang === "zh") assert(/[一-鿿]/.test(report.issues[0].title));
+    else assert(!/[一-鿿]/.test(report.issues[0].title));
+  });
+}
+
+Deno.test("an unreachable website still produces a report", async () => {
+  const saves: Record<string, unknown>[] = [];
+  await runAudit({ reportId: "r2", companyName: "Acme", website: "missing.test", language: "en" }, {
+    fetch: (() => Promise.resolve(new Response("", { status: 500 }))) as typeof fetch,
+    callAi: () => Promise.reject(new Error("AI_UNAVAILABLE")),
+    save: (patch) => {
+      saves.push(patch);
+      return Promise.resolve();
+    },
+    logUsage: () => Promise.resolve(),
+    now: () => Date.now(),
+  });
+  const last = saves.at(-1)!;
+  assertEquals(last.status, "completed");
+  assertEquals((last.report as any).issues[0].id, "site_unreachable");
+  assertEquals((last.report as any).scores.geo, null);
+});

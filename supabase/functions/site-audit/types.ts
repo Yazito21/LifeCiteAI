@@ -6,7 +6,13 @@ export type LlmsTxtResult = {
   exists: boolean; hasTitle: boolean; hasSummary: boolean; sectionCount: number; linkCount: number; valid: boolean;
 };
 
-export type FetchedHtml = { url: string; status: number; html: string; ms: number };
+/** Response headers worth auditing, lower-cased. */
+export const AUDITED_HEADERS = [
+  "strict-transport-security", "content-security-policy", "x-frame-options", "x-content-type-options", "referrer-policy",
+  "permissions-policy", "x-powered-by", "server", "cache-control", "x-robots-tag", "content-encoding", "set-cookie",
+] as const;
+
+export type FetchedHtml = { url: string; status: number; html: string; ms: number; headers?: Record<string, string> };
 
 export type CrawlResult = {
   origin: string;

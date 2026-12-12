@@ -1,8 +1,8 @@
 import { fetchPublic } from "../_shared/safe-fetch.ts";
 import { countWords } from "../_shared/text-metrics.ts";
-import type { CrawlResult, FetchedHtml } from "./types.ts";
+import { AUDITED_HEADERS, type CrawlResult, type FetchedHtml } from "./types.ts";
 
-type Deps = { fetch?: typeof fetch; deadline?: number };
+type Deps = { fetch?: typeof fetch; deadline?: number; /** Key pages to fetch besides the homepage (default 10). */ maxPages?: number };
 
 const KEY_PATTERNS = [
   /about/, /services|solutions|products/, /pricing|plans/, /case-stud|customers|portfolio/,
@@ -74,11 +74,20 @@ async function fetchText(url: string, accept: string, deps: Deps): Promise<strin
   return page.ok ? page.body : null;
 }
 
+export function auditedHeaders(headers: Headers): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const name of AUDITED_HEADERS) {
+    const value = headers.get(name);
+    if (value !== null) out[name] = value.slice(0, 300);
+  }
+  return out;
+}
+
 async function fetchHtml(url: string, deps: Deps): Promise<FetchedHtml | null> {
   const started = Date.now();
   const page = await fetchPublic(url, { accept: "text/html", fetch: deps.fetch, timeoutMs: fetchTimeout(deps.deadline) });
   if (!page.ok || !page.contentType.includes("html")) return null;
-  return { url: page.url, status: page.status, html: page.body, ms: Date.now() - started };
+  return { url: page.url, status: page.status, html: page.body, ms: Date.now() - started, headers: auditedHeaders(page.headers) };
 }
 
 const CHALLENGE = /cf-chl|challenge-platform|__cf_bm|just a moment\.\.\.|attention required|captcha|access denied|sucuri|incapsula|ddos-guard|are you a robot/i;
@@ -137,7 +146,7 @@ export async function crawlSite(domain: string, deps: Deps = {}): Promise<CrawlR
   if (!home.contentType.includes("html")) return unreachable(origin, "The website did not return a web page.");
   if (looksBlocked(home.body)) return unreachable(origin, "The website blocks automated visitors (bot protection), so it could not be audited.");
   const homeOrigin = new URL(home.url).origin;
-  const homepage: FetchedHtml = { url: home.url, status: home.status, html: home.body, ms: 0 };
+  const homepage: FetchedHtml = { url: home.url, status: home.status, html: home.body, ms: 0, headers: auditedHeaders(home.headers) };
 
   const [robotsText, llmsText] = await Promise.all([
     fetchText(homeOrigin + "/robots.txt", "text/plain", deps),
@@ -163,7 +172,7 @@ export async function crawlSite(domain: string, deps: Deps = {}): Promise<CrawlR
     if (xml) sitemapUrls.push(...parseSitemap(xml).urls);
   }
 
-  const targets = pickKeyPages(homepage.url, [...sitemapUrls, ...pageLinks(homepage.html, homepage.url)]);
+  const targets = pickKeyPages(homepage.url, [...sitemapUrls, ...pageLinks(homepage.html, homepage.url)], deps.maxPages ?? 10);
   const pages: FetchedHtml[] = [];
   for (let i = 0; i < targets.length; i += CONCURRENCY) {
     if (pastDeadline(deps.deadline)) break;
