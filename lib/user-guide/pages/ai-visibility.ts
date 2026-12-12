@@ -201,6 +201,19 @@ export const aiVisibility: GuidePage = {
       { q: { en: "Does every engine behave the same way?", zh: "所有引擎的表现都一样吗？" },
         a: { en: "No. Engines differ in the sources they consult and in how they phrase answers, so the same company can be prominent in one and absent in another. This is why the platform lets you choose engines and compare them. See [Interpreting results](/user-guide/interpreting-results).", zh: "不一样。各引擎参考的来源和措辞方式各不相同，因此同一家公司可能在某个引擎中很突出，在另一个中却不见踪影。这正是平台允许您选择并对比引擎的原因。参见[解读结果](/user-guide/interpreting-results)。" } },
     ] },
+    { t: "h2", id: "lifewood-service", text: { en: "Learn More About Lifewood's AEO and GEO Service", zh: "了解 Lifewood 的 AEO 与 GEO 服务" } },
+    { t: "p", text: {
+      en: "The platform measures AI visibility; improving it is the work of the framework described above. Lifewood offers this work as a managed service, and its website sets out how the service is delivered. The page is the natural next step for readers who want to move from *understanding* the figures to *acting* on them.",
+      zh: "平台负责衡量 AI 可见度，而改进它则是上述框架所描述的工作。Lifewood 把这项工作作为托管服务提供，其网站详细说明了服务的交付方式。对于希望从*理解*数据进一步走向*采取行动*的读者，这一页是自然的下一步。",
+    } },
+    { t: "p", text: {
+      en: "According to that page, the service treats AEO (whether a brand is named) and GEO (what is said about it) as a single programme with one monthly scorecard. It works on four areas: consistent brand records across the web, clear documentation of where claims come from, pages restructured so that answers are easy to extract, and off-page signals of trust. An engagement typically begins with a baseline audit of current visibility and proceeds to fixes, outside signals and monthly reporting. The page also states plainly that no provider can guarantee a citation, which agrees with the principles in this guide.",
+      zh: "据该页面介绍，该服务把 AEO（品牌是否被点名）与 GEO（关于品牌说了什么）作为同一个方案处理，并配有一份月度评分卡。服务围绕四个方面展开：在全网保持品牌记录一致、清晰记载各项说法的出处、重构页面以便答案易于提取，以及建立站外信任信号。合作通常从对当前可见度的基线审计开始，随后进行修正、站外信号建设和月度报告。该页面还明确指出，没有任何服务商能够保证被引用，这与本指南的原则一致。",
+    } },
+    { t: "callout", kind: "tip", title: { en: "Read the service page", zh: "查看服务页面" }, text: {
+      en: "Visit [lifewood.com/aeo](https://lifewood.com/aeo) to see the full description of the AEO and GEO service, how an engagement begins and how to request an audit. Details such as scope, timelines and pricing are set out there and are subject to change, so please rely on that page rather than on this guide.",
+      zh: "请访问 [lifewood.com/aeo](https://lifewood.com/aeo)，了解 AEO 与 GEO 服务的完整介绍、合作如何开始，以及如何申请审计。服务范围、时间安排和价格等细节均以该页面为准，并可能变动，请以该页面而非本指南为依据。",
+    } },
     { t: "cards", items: [
       { title: { en: "Data Collection", zh: "数据收集" }, text: { en: "Next: how the platform asks the questions and stores the answers.", zh: "下一步：平台如何提出问题并保存回答。" }, href: "/user-guide/data-collection" },
       { title: { en: "Reports and Audits", zh: "报告与审计" }, text: { en: "The audit that examines the website pillar.", zh: "检查网站支柱的审计。" }, href: "/user-guide/reports-and-audits" },
