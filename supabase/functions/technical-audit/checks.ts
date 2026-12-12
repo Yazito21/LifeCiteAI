@@ -135,10 +135,14 @@ export type RepeatedSentence = { sentence: string; pages: number };
 const SENTENCE_MIN_WORDS = 7;
 const CJK = /[㐀-鿿]/;
 
+// Legal and medical disclaimers, cookie notices and copyright lines are meant to repeat on every page.
+const BOILERPLATE = /(for (general )?(educational|informational) purposes|not a substitute for|all rights reserved|copyright|cookies?|privacy policy|terms (of|and) (use|service|conditions)|disclaimer|consult (a|your) (doctor|physician|healthcare)|results may vary|individual results)/i;
+
 function sentencesOf(text: string): string[] {
   return text.split(/(?<=[.!?。！？])\s*|\n+/).map((s) => s.replace(/\s+/g, " ").trim()).filter((s) => {
     // Only whole sentences: they end with punctuation. Long unpunctuated runs are menus and navigation, not copy.
     if (!/[.!?。！？]$/.test(s)) return false;
+    if (BOILERPLATE.test(s)) return false;
     if (CJK.test(s)) return s.length >= 16 && s.length <= 140;
     const parts = s.split(" ");
     if (parts.length < SENTENCE_MIN_WORDS || parts.length > 45) return false;

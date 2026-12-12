@@ -92,3 +92,9 @@ Deno.test("repeated sentences ignore Title Case menus and footers but keep real 
   assertEquals(found.length, 1);
   assertEquals(found[0].sentence.startsWith("Lorem ipsum"), true);
 });
+
+Deno.test("repeated sentences skip legal and medical disclaimers", async () => {
+  const { repeatedSentences } = await import("./checks.ts");
+  const html = "<p>Information on this site is for educational purposes only and is not a substitute for professional medical advice.</p>";
+  assertEquals(repeatedSentences(["a", "b", "c"].map((u) => ({ url: `/${u}`, html }))).length, 0);
+});
