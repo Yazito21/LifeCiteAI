@@ -8,7 +8,7 @@ import { MetricChart } from "@/components/metric-chart";
 import { supabase } from "@/lib/supabase";
 import { clearRequestCache } from "@/lib/request-cache";
 import { MIN_TRACKING_DATE, malaysiaDateString, shiftDateString, reportingDateRange, REPORTING_PERIODS } from "@/lib/reporting-date";
-import { chartSeries, type DailyMetric } from "@/lib/rank-snapshot";
+import { chartSeries, latestSnapshots, rankDisplay, type DailyMetric } from "@/lib/rank-snapshot";
 import { loadOwnStandings, type OwnStanding } from "@/lib/leaderboard";
 import { MetricInfo } from "@/components/metric-info";
 
@@ -50,6 +50,8 @@ export default function DashboardPage() {
   const [resumableBatch, setResumableBatch] = useState<any | null>(null);
   const [engine, setEngine] = useState("chatgpt");
   // The rank cards are ranked like the Leaderboards page, for the engines chosen here (ChatGPT by default).
+  // "period": ranked over the whole period like the Leaderboards (default). "latest": the stored rank of the latest tracked day.
+  const [rankMode, setRankMode] = useState<"period" | "latest">("period");
   const [rankEngines, setRankEngines] = useState<string[]>(["chatgpt"]);
   const [companyDomains, setCompanyDomains] = useState<string[]>([]);
   const [standings, setStandings] = useState<Map<string, OwnStanding>>(new Map());
@@ -294,9 +296,11 @@ export default function DashboardPage() {
   }, [period, customStart, customEnd, metrics]);
   // The charts plot the stored daily rows (see lib/rank-snapshot.ts); the cards are ranked for the whole period.
 
+  const latestByCategory = useMemo(() => latestSnapshots(metrics, cardCategories), [metrics, cardCategories]);
+
   // Re-rank whenever the data reloads (period change, Refresh, finished tracking) or the engines change.
   useEffect(() => {
-    if (!categories.length) { setStandings(new Map()); setStandingsLoading(false); return; }
+    if (rankMode !== "period" || !categories.length) { setStandings(new Map()); setStandingsLoading(false); return; }
     let cancelled = false;
     setStandingsLoading(true);
     void loadOwnStandings(supabase, {
@@ -307,7 +311,7 @@ export default function DashboardPage() {
       .catch((cause) => { if (!cancelled) { setStandings(new Map()); setStandingsLoading(false); setError(cause instanceof Error ? cause.message : "Unable to rank the company for the selected filters."); } });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dataTick, rankEngines]);
+  }, [dataTick, rankEngines, rankMode]);
 
   function chart(category: string, key: "visibility_score" | "visibility_rank") {
     return chartSeries(metrics, category, key);
@@ -335,7 +339,8 @@ export default function DashboardPage() {
             {periods.map((item) => <button key={item} onClick={() => setPeriod(item)} className={"ops-filter-btn " + (period === item ? "is-active" : "")}>{item}</button>)}
             {period === "Custom" && <><label className="sr-only" htmlFor="dashboard-start">Start date</label><input id="dashboard-start" type="date" value={customStart} min={MIN_TRACKING_DATE} max={customEnd} onChange={(event) => setCustomStart(event.target.value)} className="platform-input max-w-[180px] text-xs" /><span className="text-xs font-semibold text-[var(--muted-foreground)]">to</span><label className="sr-only" htmlFor="dashboard-end">End date</label><input id="dashboard-end" type="date" value={customEnd} min={customStart || MIN_TRACKING_DATE} onChange={(event) => setCustomEnd(event.target.value)} className="platform-input max-w-[180px] text-xs" /></>}
           </div>
-          <div className="ops-filter-row is-equal"><span className="ops-filter-label">Engines</span>{ENGINES.map(([id, label]) => <button key={id} type="button" onClick={() => setRankEngines((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])} className={"ops-filter-pill " + (rankEngines.includes(id) ? "is-active" : "")}>{label}</button>)}</div>
+          <div className="ops-filter-row is-equal"><span className="ops-filter-label">Rank</span>{([["period", "Period Average"], ["latest", "Latest Rank"]] as const).map(([id, label]) => <button key={id} type="button" onClick={() => setRankMode(id)} aria-pressed={rankMode === id} className={"ops-filter-btn " + (rankMode === id ? "is-active" : "")}>{label}</button>)}</div>
+          {rankMode === "period" && <div className="ops-filter-row is-equal"><span className="ops-filter-label">Engines</span>{ENGINES.map(([id, label]) => <button key={id} type="button" onClick={() => setRankEngines((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])} className={"ops-filter-pill " + (rankEngines.includes(id) ? "is-active" : "")}>{label}</button>)}</div>}
         </section>
 
         {showCategoryPicker && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="presentation">
@@ -401,29 +406,37 @@ export default function DashboardPage() {
 
         <section className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <div><p className="page-eyebrow">Period Performance</p><h3 className="mt-1 text-xl font-semibold tracking-tight">Visibility Rank</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Each card ranks the company against its registered direct competitors for the selected period, category and AI answer engines, using the same method as the Leaderboards page. The arrow shows the change from the previous period of the same length. Rank 1 represents the highest position, and an upward arrow indicates an improvement. The Overall card combines results across all categories.</p></div>
+            <div><p className="page-eyebrow">{rankMode === "period" ? "Period Performance" : "Latest Performance"}</p><h3 className="mt-1 text-xl font-semibold tracking-tight">Visibility Rank</h3>{rankMode === "period" ? <p className="mt-1 text-sm text-[var(--muted-foreground)]">Each card ranks the company against its registered direct competitors for the selected period, category and AI answer engines, using the same method as the Leaderboards page. The arrow shows the change from the previous period of the same length. Rank 1 represents the highest position, and an upward arrow indicates an improvement. The Overall card combines results across all categories.</p> : <p className="mt-1 text-sm text-[var(--muted-foreground)]">Each card shows the latest visibility rank and score for a category, together with the change since the first tracked day in the selected period. Rank 1 represents the highest position. An upward arrow indicates an improvement. The Overall card combines results across all categories.</p>}</div>
           </div>
           {trackingMessage && <div className="mb-3 rounded-xl border border-[var(--line)] bg-white px-4 py-3 text-sm text-[var(--green)]">{trackingMessage}</div>}
-          {(loading || standingsLoading) ? <div className="flex gap-4 overflow-hidden pb-1">{cardCategories.map((category) => <div key={category} className="h-40 min-w-[235px] flex-1 animate-pulse rounded-2xl bg-[var(--card)]" />)}</div> :
+          {rankMode === "latest" && !loading && cardCategories.some((category) => rankDisplay(latestByCategory.get(category)).note) && <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">Some ranks may not have a verified population because they come from older runs without verified tracking history, or because no eligible competitor observations are available. The displayed rank matches the value shown in the charts; a population is not inferred when it cannot be verified.</div>}
+          {(loading || (rankMode === "period" && standingsLoading)) ? <div className="flex gap-4 overflow-hidden pb-1">{cardCategories.map((category) => <div key={category} className="h-40 min-w-[235px] flex-1 animate-pulse rounded-2xl bg-[var(--card)]" />)}</div> :
             <div className="flex gap-4 overflow-x-auto pb-2">
               {cardCategories.map((category) => {
                 const standing = standings.get(category);
-                const rankText = standing?.rank != null ? standing.rank + "/" + standing.population : "N/A";
-                const rankChange = standing?.rank != null && standing.previousRank != null ? standing.previousRank - standing.rank : null;
-                const scoreChange = standing?.score != null && standing.previousScore != null ? standing.score - standing.previousScore : null;
+                const snapshot = latestByCategory.get(category); const display = rankDisplay(snapshot);
+                const latest = rankMode === "latest";
+                const rankText = latest ? display.text : standing?.rank != null ? standing.rank + "/" + standing.population : "N/A";
+                const rankChange = latest ? (snapshot?.rankChange ?? null) : standing?.rank != null && standing.previousRank != null ? standing.previousRank - standing.rank : null;
+                const scoreValue = latest ? (snapshot?.visibility_score ?? null) : (standing?.score ?? null);
+                const scoreChange = latest ? (snapshot?.scoreChange ?? null) : standing?.score != null && standing.previousScore != null ? standing.score - standing.previousScore : null;
+                const prevRank = latest ? (snapshot?.startRank ?? null) : (standing?.previousRank ?? null);
+                const prevScore = latest ? (snapshot?.startScore ?? null) : (standing?.previousScore ?? null);
                 const previousLabel = standingRanges.previous ? standingRanges.previous.start + " to " + standingRanges.previous.end : null;
+                const prevRankNote = latest ? (snapshot?.startRankDate ? "on " + snapshot.startRankDate + (snapshot.startRank !== null && !snapshot.startRankVerified ? " (population unverified)" : "") : null) : (prevRank != null ? previousLabel : null);
+                const prevScoreNote = latest ? (snapshot?.startScoreDate ? "on " + snapshot.startScoreDate : null) : (prevScore != null ? previousLabel : null);
                 const overall = category === "Overall";
                 const label = "text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--muted-foreground)]";
                 const fromText = (range: string | null) => range ? <p className="mt-0.5 text-[10px] text-[var(--muted-foreground)]">{range}</p> : null;
                 return <article key={category} className={"platform-card min-w-[235px] flex-1 p-5 " + (overall ? "platform-card-overall" : "")}>
-                  <div className="flex items-center justify-between gap-3"><span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--muted-foreground)]">{category}</span><span className={"rounded-full px-2.5 py-1 text-[10px] font-bold " + (overall ? "platform-overall-pill" : "bg-[var(--soft)] text-[var(--primary)]")}>{period === "Custom" ? standingRanges.current.start + " to " + standingRanges.current.end : period}</span></div>
+                  <div className="flex items-center justify-between gap-3"><span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--muted-foreground)]">{category}</span><span className={"rounded-full px-2.5 py-1 text-[10px] font-bold " + (overall ? "platform-overall-pill" : "bg-[var(--soft)] text-[var(--primary)]")}>{latest ? (snapshot?.metric_date ?? "No data") : period === "Custom" ? standingRanges.current.start + " to " + standingRanges.current.end : period}</span></div>
                   <div className="mt-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
-                    <div><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--muted-foreground)]">Rank<MetricInfo metric="visibility_rank" /></p><div className="mt-1 flex flex-wrap items-baseline gap-x-2"><p className={"text-4xl font-semibold tracking-tight " + (overall ? "platform-overall-value" : "")}>{rankText}</p><ChangeBadge value={rankChange} /></div></div>
-                    <div className="text-right"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--muted-foreground)]">Score<MetricInfo metric="visibility_score" /></p><div className="mt-1 flex flex-wrap items-baseline justify-end gap-x-2"><p className={"text-lg font-semibold " + (overall ? "platform-overall-value" : "")}>{standing?.score != null ? standing.score.toFixed(1) + "%" : "N/A"}</p><ChangeBadge value={scoreChange} decimals={1} suffix="%" /></div></div>
+                    <div><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--muted-foreground)]">Rank<MetricInfo metric="visibility_rank" /></p><div className="mt-1 flex flex-wrap items-baseline gap-x-2"><p className={"text-4xl font-semibold tracking-tight " + (overall ? "platform-overall-value" : "")}>{rankText}</p><ChangeBadge value={rankChange} /></div>{latest && display.note && <p className="mt-1 text-[10px] font-medium text-amber-700">{display.note}</p>}</div>
+                    <div className="text-right"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--muted-foreground)]">Score<MetricInfo metric="visibility_score" /></p><div className="mt-1 flex flex-wrap items-baseline justify-end gap-x-2"><p className={"text-lg font-semibold " + (overall ? "platform-overall-value" : "")}>{scoreValue != null ? scoreValue.toFixed(1) + "%" : "N/A"}</p><ChangeBadge value={scoreChange} decimals={1} suffix="%" /></div></div>
                   </div>
                   <div className="mt-4 grid grid-cols-2 gap-3 border-t border-[color-mix(in_srgb,var(--border)_35%,transparent)] pt-3">
-                    <div><p className={label}>Previous Rank</p><p className="mt-1 text-sm font-semibold">{standing?.previousRank ?? "N/A"}</p>{fromText(standing?.previousRank != null ? previousLabel : null)}</div>
-                    <div><p className={label}>Previous Score</p><p className="mt-1 text-sm font-semibold">{standing?.previousScore != null ? standing.previousScore.toFixed(1) + "%" : "N/A"}</p>{fromText(standing?.previousScore != null ? previousLabel : null)}</div>
+                    <div><p className={label}>Previous Rank</p><p className="mt-1 text-sm font-semibold">{prevRank ?? "N/A"}</p>{fromText(prevRankNote)}</div>
+                    <div><p className={label}>Previous Score</p><p className="mt-1 text-sm font-semibold">{prevScore != null ? prevScore.toFixed(1) + "%" : "N/A"}</p>{fromText(prevScoreNote)}</div>
                   </div>
                 </article>;
               })}
