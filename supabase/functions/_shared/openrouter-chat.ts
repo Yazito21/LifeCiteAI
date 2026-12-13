@@ -15,7 +15,7 @@ export type StreamEvent =
 type Deps = { apiKey?: string; model?: string; fetch?: typeof fetch; timeoutMs?: number; temperature?: number };
 
 const ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
-export const CHAT_MODEL = "google/gemini-2.5-flash";
+export const CHAT_MODEL = "anthropic/claude-haiku-5.5";
 
 /** Parses one OpenRouter event stream into text pieces and, at the end, the tool calls and token use. */
 export async function* parseStream(body: ReadableStream<Uint8Array>, model: string): AsyncGenerator<StreamEvent> {
