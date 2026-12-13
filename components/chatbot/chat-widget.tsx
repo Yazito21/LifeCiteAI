@@ -32,6 +32,7 @@ export function ChatWidget() {
   const abortRef = useRef<AbortController | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const nextId = useRef(1);
 
   useEffect(() => {
@@ -49,7 +50,40 @@ export function ChatWidget() {
     if (list) list.scrollTop = list.scrollHeight;
   }, [messages, status, open]);
 
-  useEffect(() => { if (open) inputRef.current?.focus(); }, [open]);
+  // On a touch screen, opening the keyboard straight away would hide the conversation.
+  useEffect(() => { if (open && !window.matchMedia("(pointer: coarse)").matches) inputRef.current?.focus(); }, [open]);
+  // On a phone the panel fills the visible area: it follows the visual viewport, which shrinks when the browser's
+  // address bar or the keyboard takes space (100vh does not), and the page behind it does not scroll.
+  useEffect(() => {
+    if (!open) return;
+    const root = rootRef.current;
+    const phone = window.matchMedia("(max-width: 480px)");
+    const viewport = window.visualViewport;
+    const previousOverflow = document.body.style.overflow;
+    const sync = () => {
+      if (!root) return;
+      if (phone.matches && viewport) {
+        root.style.setProperty("--chat-top", `${Math.round(viewport.offsetTop)}px`);
+        root.style.setProperty("--chat-h", `${Math.round(viewport.height)}px`);
+      } else {
+        root.style.removeProperty("--chat-top");
+        root.style.removeProperty("--chat-h");
+      }
+      document.body.style.overflow = phone.matches ? "hidden" : previousOverflow;
+    };
+    sync();
+    viewport?.addEventListener("resize", sync);
+    viewport?.addEventListener("scroll", sync);
+    phone.addEventListener("change", sync);
+    return () => {
+      viewport?.removeEventListener("resize", sync);
+      viewport?.removeEventListener("scroll", sync);
+      phone.removeEventListener("change", sync);
+      root?.style.removeProperty("--chat-top");
+      root?.style.removeProperty("--chat-h");
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
@@ -114,7 +148,7 @@ export function ChatWidget() {
   if (!signedIn || HIDDEN_PATHS.has(pathname)) return null;
   const suggestions = projectId ? text.suggestions.project : text.suggestions.general;
 
-  return <div data-no-translate="true" className="chat-root">
+  return <div ref={rootRef} data-no-translate="true" className={open ? "chat-root chat-root-open" : "chat-root"}>
     {open && <section role="dialog" aria-label={text.title} className="chat-panel">
       <header className="chat-header">
         <div className="flex min-w-0 items-center gap-2.5">
