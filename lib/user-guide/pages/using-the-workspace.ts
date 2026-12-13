@@ -21,7 +21,7 @@ export const workspaceTour: GuidePage = {
     } },
     { t: "ul", items: [
       { en: "**Reporting Period.** Choose from *Today* to *Last 90 Days*, *All Time* or *Custom* dates. Everything on the page follows this choice.", zh: "**报告周期。** 可选择*今天*到*最近 90 天*、*全部时间*或*自定义*日期。页面上的所有内容都随此选择变化。" },
-      { en: "**Latest Performance.** One card per category, plus an *Overall* card, each showing the latest visibility rank and score and the change since the first tracked day in the period.", zh: "**最新表现。** 每个类别一张卡片，另有一张*总体*卡片，各自显示最新的可见度排名和得分，以及自周期内第一个追踪日以来的变化。" },
+      { en: "**Period Performance.** One card per category, plus an *Overall* card, each ranking the company against its direct competitors for the period and the engines you select (ChatGPT by default), with the change from the previous period of the same length.", zh: "**周期表现。** 每个类别一张卡片，另有一张*总体*卡片，各自按所选周期和引擎（默认为 ChatGPT）将公司与其直接竞争对手进行排名，并显示相对于上一个等长周期的变化。" },
       { en: "**Daily Trends.** Charts of each category's daily score (left axis) and rank (right axis). Hover over a point for its exact value. A date without a point has no recorded result. On rank charts, better positions are drawn higher.", zh: "**每日趋势。** 各类别每日得分（左轴）和排名（右轴）的图表。悬停在数据点上可查看精确数值。没有数据点的日期表示没有记录结果。在排名图中，更好的名次画在更高的位置。" },
       { en: "**Top Cited Company Pages.** For each category, the five pages of the company's own website that engines cited most often in the period.", zh: "**被引用最多的公司页面。** 每个类别中，周期内被引擎引用最多的五个公司自有网站页面。" },
     ] },

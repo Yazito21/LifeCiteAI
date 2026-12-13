@@ -261,3 +261,47 @@ export async function loadLeaderboard(
   const { rows, active } = rankPeriod(registry, scope, args.companyName, rootWebsite(args.companyDomains[0] ?? null));
   return { rows, activeCompetitors: active.length, totalCompetitors: registry.length };
 }
+
+/** Where the tracked company stands in one category for a period, ranked exactly as the Leaderboards page ranks it. */
+export type OwnStanding = {
+  rank: number | null;
+  /** Companies in the ranking, including the tracked company. */
+  population: number;
+  score: number | null;
+  previousRank: number | null;
+  previousScore: number | null;
+};
+
+/**
+ * The tracked company's rank and score per category for a period, with the same figures for the previous period.
+ * Each category is ranked from its own registered competitors, observed in the period, using the Leaderboards rules.
+ */
+export async function loadOwnStandings(
+  client: SupabaseClient,
+  args: {
+    projectId: string; categories: string[]; engines: string[]; range: DateRange; previousRange: DateRange | null;
+    location: string; companyName: string; companyDomains: string[];
+  },
+): Promise<Map<string, OwnStanding>> {
+  const { projectId, categories, engines, range, previousRange, location, companyName, companyDomains } = args;
+  const companyWebsite = rootWebsite(companyDomains[0] ?? null);
+  const entries = await Promise.all(categories.map(async (category) => {
+    const registry = await loadCompetitorRegistry(client, projectId, category, companyName, companyDomains);
+    const scopeArgs = { projectId, competitorIds: registry.map((row) => row.id), location, category, engines };
+    const [current, previous] = await Promise.all([
+      loadPeriodScope(client, { ...scopeArgs, range }),
+      previousRange ? loadPeriodScope(client, { ...scopeArgs, range: previousRange }) : Promise.resolve<PeriodScope>({ observations: [], own: [] }),
+    ]);
+    const hasResult = (scope: PeriodScope) => scope.own.some((row) => row.visibility_score !== null && row.run_id);
+    const currentRows = hasResult(current) ? rankPeriod(registry, current, companyName, companyWebsite).rows : [];
+    const previousRows = comparisonRows(registry, previous, companyName, companyWebsite);
+    const own = currentRows.find((row) => row.key === TRACKED_COMPANY_KEY);
+    const before = previousRows.find((row) => row.key === TRACKED_COMPANY_KEY);
+    const standing: OwnStanding = {
+      rank: own?.rank ?? null, population: currentRows.length, score: own?.visibility_score ?? null,
+      previousRank: before?.rank ?? null, previousScore: before?.visibility_score ?? null,
+    };
+    return [category, standing] as const;
+  }));
+  return new Map(entries);
+}
