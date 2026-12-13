@@ -9,7 +9,8 @@ type Draft = { id: string; severity: Severity; category: Category; phase: Phase;
 const path = (url: string): string => {
   try {
     const u = new URL(url);
-    return u.pathname + u.search || "/";
+    // Never the query string: it can carry tokens.
+    return u.pathname || "/";
   } catch {
     return url;
   }
@@ -116,7 +117,7 @@ export function draftIssues(f: AuditFacts, lang: Lang): Draft[] {
   if (badLength.length) add({ id: "title_length", severity: "low", category: "seo", phase: 2, effort: "quick", params: { n: badLength.length, total }, pages: badLength.map((p) => p.url) });
   const noH1 = f.pages.filter((p) => p.h1Count === 0).length;
   const manyH1 = f.pages.filter((p) => p.h1Count > 1).length;
-  if (noH1 || manyH1) add({ id: "h1_issues", severity: "medium", category: "seo", phase: 3, effort: "quick", params: { none: noH1, many: manyH1 } });
+  if (noH1 || manyH1) add({ id: "h1_issues", severity: "medium", category: "seo", phase: 3, effort: "quick", params: { none: noH1, many: manyH1, detail: lang === "zh" ? [noH1 ? `有 ${noH1} 个页面没有 H1 标题` : "", manyH1 ? `有 ${manyH1} 个页面有多个 H1` : ""].filter(Boolean).join("，") + "。" : [noH1 ? `${noH1} page(s) have no H1 heading` : "", manyH1 ? `${manyH1} page(s) have more than one` : ""].filter(Boolean).join(" and ") + "." } });
   const thin = f.pages.filter((p) => p.wordCount < 300);
   if (thin.length) add({ id: "thin_pages", severity: thin.length >= Math.ceil(total / 2) ? "medium" : "low", category: "content", phase: 3, effort: "project", params: { n: thin.length, total }, pages: thin.map((p) => p.url) });
   const noViewport = f.pages.filter((p) => !p.hasViewport);
@@ -148,7 +149,7 @@ export function draftIssues(f: AuditFacts, lang: Lang): Draft[] {
     add({ id: "placeholder_text", severity: "high", category: "content", phase: 1, effort: "quick", params: { n: c.placeholders.length, phrase: c.placeholders[0].phrase, pages: pagesOf(c.placeholders.flatMap((p) => p.pages)) }, pages: c.placeholders.flatMap((p) => p.pages) });
   }
   if (c.unfinished.length) {
-    add({ id: "unfinished_sections", severity: "medium", category: "content", phase: 1, effort: "quick", params: { phrase: c.unfinished[0].phrase, pages: pagesOf(c.unfinished.flatMap((p) => p.pages)) }, pages: c.unfinished.flatMap((p) => p.pages) });
+    add({ id: "unfinished_sections", severity: c.unfinished.every((u) => /coming soon|即将推出|敬请期待/i.test(u.phrase)) && new Set(c.unfinished.flatMap((u) => u.pages)).size <= 2 ? "low" : "medium", category: "content", phase: 1, effort: "quick", params: { phrase: c.unfinished[0].phrase, pages: pagesOf(c.unfinished.flatMap((p) => p.pages)) }, pages: c.unfinished.flatMap((p) => p.pages) });
   }
   if (c.claims.length) {
     add({ id: "unsupported_claims", severity: "medium", category: "content", phase: 3, effort: "medium", params: { claim: c.claims.slice(0, 2).map((x) => x.text).join("\" / \""), pages: pagesOf(c.claims.map((x) => x.page)) }, pages: [...new Set(c.claims.map((x) => x.page))] });

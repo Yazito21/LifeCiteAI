@@ -186,6 +186,8 @@ export async function crawlSite(domain: string, deps: Deps = {}): Promise<CrawlR
     const batch = await Promise.all(targets.slice(i, i + CONCURRENCY).map((url) => fetchHtml(url, deps)));
     for (const page of batch) {
       if (!page) continue;
+      // A link that redirects to another website (a shop's sign-in, a payment page) is not part of this site.
+      if (!sameSite(page.url, homeOrigin)) continue;
       // Two different links can redirect to the same page: keep one copy.
       const key = new URL(page.url).hostname.replace(/^www\./, "") + new URL(page.url).pathname.replace(/\/+$/, "");
       if (seenFinal.has(key)) continue;

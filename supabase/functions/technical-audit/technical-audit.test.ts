@@ -143,3 +143,21 @@ Deno.test("the summary says one page, not 1 pages", () => {
   assert(fallbackSummary("Acme", scores as never, "Critical", { critical: 1, high: 2 }, 1, [], "en").paragraphs[0].includes("across 1 page."));
   assert(fallbackSummary("Acme", scores as never, "Critical", { critical: 1, high: 2 }, 4, [], "en").paragraphs[0].includes("across 4 pages."));
 });
+
+Deno.test("page addresses in the report never carry a query string", async () => {
+  const saves: Record<string, unknown>[] = [];
+  await runAudit({ reportId: "r9", companyName: "Acme", website: "acme.test", language: "en" }, {
+    fetch: ((input: string | URL | Request) => {
+      const u = new URL(String(input));
+      if (u.pathname === "/robots.txt") return Promise.resolve(new Response("User-agent: *\nAllow: /\n", { headers: { "content-type": "text/plain" } }));
+      if (u.pathname === "/" || u.pathname === "") return Promise.resolve(new Response(HOME.replace("/about", "/go"), { status: 200, headers: { "content-type": "text/html" } }));
+      if (u.pathname === "/go") return Promise.resolve(new Response(null, { status: 302, headers: { location: "https://acme.test/landing?token=abc123secret" } }));
+      if (u.pathname === "/landing") return Promise.resolve(new Response(ABOUT, { status: 200, headers: { "content-type": "text/html" } }));
+      return Promise.resolve(new Response("", { status: 404 }));
+    }) as typeof fetch,
+    callAi: () => Promise.reject(new Error("AI_UNAVAILABLE")), save: (patch) => { saves.push(patch); return Promise.resolve(); },
+    logUsage: () => Promise.resolve(), now: () => Date.now(), previous: () => Promise.resolve(null),
+  });
+  const json = JSON.stringify(saves.at(-1)!.report);
+  assert(!json.includes("abc123secret") && !json.includes("token="), "a query string reached the report");
+});

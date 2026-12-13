@@ -40,6 +40,12 @@ html,body{margin:0;background:#fff}
 </style></head><body>${body}</body></html>`;
 }
 
+/** The footer has no Chinese font, so characters it cannot draw are removed instead of leaving blank gaps. */
+export function latinFooter(label: string): string {
+  const cleaned = label.replace(/[^\u0000-\u024f\u2010-\u2027]/g, "").replace(/\s{2,}/g, " ").replace(/^[\s·]+|[\s·]+$/g, "").replace(/(?:\s·){2,}/g, " ·").trim();
+  return cleaned || "GEO Technical Audit Report";
+}
+
 export async function renderPdf(html: string, footerLabel: string): Promise<Buffer> {
   const localChrome = process.env.CHROME_EXECUTABLE_PATH;
   const browser = await puppeteer.launch(localChrome
@@ -49,7 +55,7 @@ export async function renderPdf(html: string, footerLabel: string): Promise<Buff
     const page = await browser.newPage();
     await page.setContent(html, { waitUntil: "load", timeout: 30_000 });
     await page.evaluate(() => document.fonts.ready);
-    const footer = `<div style="width:100%;font-size:8px;color:#617064;padding:0 14mm;display:flex;justify-content:space-between;font-family:sans-serif"><span>${footerLabel.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[c] as string)}</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`;
+    const footer = `<div style="width:100%;font-size:8px;color:#617064;padding:0 14mm;display:flex;justify-content:space-between;font-family:sans-serif"><span>${latinFooter(footerLabel).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[c] as string)}</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`;
     const pdf = await page.pdf({
       preferCSSPageSize: true, printBackground: true, displayHeaderFooter: true, headerTemplate: "<span></span>", footerTemplate: footer,
     });
