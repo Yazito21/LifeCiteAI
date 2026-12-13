@@ -1,6 +1,6 @@
 // Loaded only when a spreadsheet is read or written; it is large.
 const loadXlsx = () => import("xlsx");
-import { PROMPT_LIMIT } from "./prompt-assistant.ts";
+import { PROMPT_LIMIT } from "./prompt-limit.ts";
 
 // The prompt rules and Excel format, shared by the Prompts page and the project setup.
 

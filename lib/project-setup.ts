@@ -1,7 +1,7 @@
 import { normaliseCompanyKey, normaliseWebsite } from "./company-registry.ts";
 import { competitorProblem, overLimit, MAX_COMPETITORS_PER_CATEGORY, type CompetitorInput, type OwnCompany } from "./competitors.ts";
 import { defaultModels, modelOptions } from "./llm-providers.ts";
-import { PROMPT_LIMIT } from "./prompt-assistant.ts";
+import { PROMPT_LIMIT } from "./prompt-limit.ts";
 import { MIN_PROMPTS_PER_CATEGORY, PROMPT_LANGUAGES, type PromptInput } from "./prompt-library.ts";
 
 // The guided project setup: what the user has entered so far and whether each step is complete.

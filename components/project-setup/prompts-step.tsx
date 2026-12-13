@@ -2,7 +2,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Check, Download, Plus, Trash2 } from "lucide-react";
 import { addPrompts, categoryNames, promptCounts, type SetupPrompt } from "@/lib/project-setup";
-import { PROMPT_LIMIT } from "@/lib/prompt-assistant";
+import { PROMPT_LIMIT } from "@/lib/prompt-limit";
 import { downloadPromptTemplate, MIN_PROMPTS_PER_CATEGORY, parsePromptRows, PROMPT_LANGUAGES, readPromptSheet, type PromptInput } from "@/lib/prompt-library";
 import { Notices, StepCard, summarise, UploadButton, type EntryStepProps } from "./shared";
 
