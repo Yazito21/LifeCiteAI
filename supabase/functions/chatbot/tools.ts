@@ -24,7 +24,7 @@ export const DATA_TOOLS: ToolSpec[] = [
     type: "function",
     function: {
       name: "get_visibility_metrics",
-      description: "The project's own visibility score, rank, share of voice, average position, citations and response counts per category and AI engine, latest value and change over the period. Use for 'why is my visibility X' or 'how did it change' questions.",
+      description: "The project's own visibility score, share of voice, average position, citations and response counts per category and AI engine, latest stored daily value and change over the period. Its visibility_rank is the stored rank on the latest day (the daily charts and the Dashboard's Latest Rank view); the Dashboard rank cards default to a period ranking and can show a different rank. Use for 'why is my visibility X' or 'how did it change' questions.",
       parameters: {
         type: "object",
         properties: {
@@ -190,7 +190,7 @@ async function visibility(db: Db, projectId: string, args: Args, now: Date) {
       visibility_score_change_points: firstScore !== null && lastScore !== null && rows.length > 1 ? round(lastScore - firstScore) : null,
     };
   }).slice(0, 60);
-  return { period_days: days, series, note: series.length ? "Scores are for the tracked company only. Compare with competitors using get_competitor_comparison." : "No visibility data was found for this period and filter." };
+  return { period_days: days, series, note: series.length ? "Scores are for the tracked company only. visibility_rank is the stored rank on latest_date for that engine, as in the daily charts and the Dashboard's Latest Rank view. The Dashboard rank cards default to Period Average, which ranks the whole period with the selected engines (ChatGPT by default) and can show a different rank; say so if the user compares. Compare with competitors using get_competitor_comparison." : "No visibility data was found for this period and filter." };
 }
 
 async function competitors(db: Db, projectId: string, args: Args, now: Date) {
