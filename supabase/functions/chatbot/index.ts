@@ -109,9 +109,12 @@ Deno.serve(async (req) => {
             runDataTool: (name, args) => projectId ? runDataTool(name, args, { db: userDb, projectId }) : Promise.resolve({ error: "Open a project to look at its data." }),
             send: (event) => send(event),
           }, { userText: messages.map((m) => m.content).join("\n") + "\n" + lastQuestion });
+          // Record tokens and cost before the last event: the browser closes the stream as soon as it reads "done",
+          // and work after that can be cut off.
+          const { error: updateError } = await admin.from("ai_usage_log").update({ model: result.model || CHAT_MODEL, prompt_tokens: result.usage.promptTokens, completion_tokens: result.usage.completionTokens, cost_usd: result.usage.cost }).eq("id", usageRow.id);
+          if (updateError) console.error("CHATBOT_USAGE_UPDATE_FAILED", updateError.message);
           if (!result.text.trim()) send({ type: "error", code: "EMPTY_ANSWER", message: AI_MESSAGES.AI_UNAVAILABLE.message });
           else send({ type: "done", sources: result.sources, unverified_numbers: result.unverifiedNumbers, remaining });
-          await admin.from("ai_usage_log").update({ model: result.model || CHAT_MODEL, prompt_tokens: result.usage.promptTokens, completion_tokens: result.usage.completionTokens, cost_usd: result.usage.cost }).eq("id", usageRow.id);
         } catch (error) {
           const code = error instanceof Error ? error.message : "";
           const known = AI_MESSAGES[code];
