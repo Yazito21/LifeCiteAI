@@ -28,7 +28,7 @@ export const reportsAndAudits: GuidePage = {
 
     { t: "h3", text: { en: "The Four Excel Files", zh: "四个 Excel 文件" } },
     { t: "table", head: [{ en: "File", zh: "文件" }, { en: "What It Contains", zh: "内容" }, { en: "Worth Knowing", zh: "注意事项" }], rows: [
-      [{ en: "Dashboard", zh: "仪表板" }, { en: "The rank cards, the daily trends and the most-cited company pages.", zh: "排名卡片、每日趋势和被引用最多的公司页面。" }, { en: "It always combines all engines, so the engine selection does not change it.", zh: "它始终合并所有引擎，因此引擎的选择不会改变它。" }],
+      [{ en: "Dashboard", zh: "仪表板" }, { en: "The rank cards, the daily trends and the most-cited company pages.", zh: "排名卡片、每日趋势和被引用最多的公司页面。" }, { en: "Its rank cards follow the selected period and engines, like the Dashboard's Period Average view; the daily trends combine all engines.", zh: "其排名卡片按所选周期和引擎计算，与仪表板的“周期平均”视图一致；每日趋势则合并所有引擎。" }],
       [{ en: "Analytics", zh: "分析" }, { en: "Mean visibility, share of voice and average position, day by day.", zh: "按天给出的平均可见度、声量份额和平均位置。" }, { en: "Follows the selected categories and engines.", zh: "遵循所选的类别和引擎。" }],
       [{ en: "Citations", zh: "引用" }, { en: "The company's cited pages and all cited pages.", zh: "公司被引用的页面，以及全部被引用的页面。" }, { en: "Follows the selected categories and engines.", zh: "遵循所选的类别和引擎。" }],
       [{ en: "Leaderboards", zh: "排行榜" }, { en: "The overall table, plus one sheet for each selected category, with the change from the previous period of the same length.", zh: "总体排名表，以及每个所选类别各一张工作表，并附与上一个等长周期相比的变化。" }, { en: "Uses the same direct competitors as the Leaderboards page.", zh: "使用与排行榜页面相同的直接竞争对手。" }],

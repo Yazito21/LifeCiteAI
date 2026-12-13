@@ -2,6 +2,7 @@
 // Each builder receives exactly the data the page is showing for its current filters
 // and lays it out as a clean multi-sheet workbook (see lib/excel-report.ts).
 import { ReportBuilder, SheetWriter, THEME, safeFileName, type CellValue, type ReportColumn } from "./excel-report.ts";
+import type { OwnStanding } from "./leaderboard.ts";
 import { latestSnapshots, rankDisplay, type DailyMetric } from "./rank-snapshot.ts";
 
 const MAX_LINKS = 5000;
@@ -69,6 +70,10 @@ export type DashboardReportInput = ReportContext & {
   categories: string[]; // card order, "Overall" first
   metrics: DailyMetric[];
   citationsByCategory: Record<string, DashboardCitation[]>;
+  /** When given, the rank cards use the Leaderboards ranking over the period (as the Dashboard's Period Average view) instead of the stored latest-day rank. */
+  standings?: Map<string, OwnStanding>;
+  previousRange?: { start: string; end: string } | null;
+  engineLabel?: string;
 };
 
 export async function buildDashboardReport(input: DashboardReportInput) {
@@ -81,15 +86,29 @@ export async function buildDashboardReport(input: DashboardReportInput) {
   overview.banner("Dashboard Report", subtitle(input));
   overview.keyValues([
     ...commonFilters(input),
-    ["Engine scope", "All answer engines combined (Overall metric)"],
+    ["Engine scope", input.standings ? (input.engineLabel ?? "Selected engines") + " (rank cards); daily trends combine all answer engines" : "All answer engines combined (Overall metric)"],
     ["Categories", categories.length ? categories.join(", ") : "None"],
     ["Generated", generatedText(input.generatedAt)],
   ]);
-  overview.section("Visibility rank cards", "The latest rank and score for each category, with the change since the start of the selected period, exactly as the cards on the Dashboard show them. Rank 1 is the best position. A green up arrow is an improvement and a red down arrow is a decline.");
+  overview.section("Visibility rank cards", input.standings ? "Each category is ranked against its registered direct competitors for the whole selected period and the selected engines, using the same method as the Leaderboards page and the Dashboard's Period Average view, with the change from the previous period of the same length. Rank 1 is the best position. A green up arrow is an improvement and a red down arrow is a decline." : "The latest rank and score for each category, with the change since the start of the selected period, exactly as the cards on the Dashboard show them. Rank 1 is the best position. A green up arrow is an improvement and a red down arrow is a decline.");
   const cardRows: CellValue[][] = [];
   const rankChanges: Array<number | null> = [];
   const scoreChanges: Array<number | null> = [];
   for (const category of categories) {
+    if (input.standings) {
+      const st = input.standings.get(category);
+      const rankChange = st?.rank != null && st.previousRank != null ? st.previousRank - st.rank : null;
+      const scoreDelta = st?.score != null && st.previousScore != null ? Math.round((st.score - st.previousScore) * 10) / 10 : null;
+      rankChanges.push(rankChange);
+      scoreChanges.push(scoreDelta);
+      const prevText = input.previousRange ? formatDay(input.previousRange.start) + " to " + formatDay(input.previousRange.end) : null;
+      cardRows.push([
+        category, rangeText(input), st?.rank ?? null, st?.rank != null ? st.population : null, rankChange, st?.previousRank ?? null, st?.previousRank != null ? prevText : null,
+        st?.score ?? null, scoreDelta, st?.previousScore ?? null, st?.previousScore != null ? prevText : null,
+        st?.rank != null ? st.rank + "/" + st.population : "N/A", st?.rank == null ? "No ranked result for the selected period and engines" : "",
+      ]);
+      continue;
+    }
     const snap = snapshots.get(category);
     const display = rankDisplay(snap);
     const scoreChange = snap?.scoreChange == null ? null : Math.round(snap.scoreChange * 10) / 10;
@@ -103,16 +122,16 @@ export async function buildDashboardReport(input: DashboardReportInput) {
   }
   const cardColumns: ReportColumn[] = [
     { header: "Category", type: "text" },
-    { header: "Latest Data Date", type: "text", align: "left" },
+    { header: input.standings ? "Period" : "Latest Data Date", type: "text", align: "left" },
     { header: "Rank", type: "rank" },
     { header: "Rank Population", type: "int" },
     { header: "Rank Change", type: "int" },
     { header: "Previous Rank", type: "rank" },
-    { header: "Previous Rank Date", type: "text", align: "left" },
+    { header: input.standings ? "Previous Period" : "Previous Rank Date", type: "text", align: "left" },
     { header: "Visibility Score", type: "pct" },
     { header: "Score Change", type: "decimal" },
     { header: "Previous Score", type: "pct" },
-    { header: "Previous Score Date", type: "text", align: "left" },
+    { header: input.standings ? "Previous Period" : "Previous Score Date", type: "text", align: "left" },
     { header: "Rank as Shown", type: "text", align: "right" },
     { header: "Note", type: "text" },
   ];
@@ -120,7 +139,9 @@ export async function buildDashboardReport(input: DashboardReportInput) {
   const cardLines = rangeRows(cards.firstRow, cards.lastRow);
   colorChange(overview, cardLines, 5, rankChanges);
   colorChange(overview, cardLines, 9, scoreChanges, '"▲ "0.0"%";"▼ "0.0"%";"No change"');
-  overview.note("Previous Rank and Previous Score are the values from the first tracked day in the selected period. Rank change is the number of positions gained or lost, and score change is in percentage points. N/A means there is no earlier tracked day in the period to compare with.");
+  overview.note(input.standings
+    ? "Previous Rank and Previous Score are the values for the previous period of the same length, ranked on its own. Rank change is the number of positions gained or lost, and score change is in percentage points. N/A means there is no previous period (All Time) or no ranked result in it."
+    : "Previous Rank and Previous Score are the values from the first tracked day in the selected period. Rank change is the number of positions gained or lost, and score change is in percentage points. N/A means there is no earlier tracked day in the period to compare with.");
 
   // Daily trend tables and native line charts
   const trends = report.addSheet("Daily Trends", [16, 20, 20, 18, 4, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9], { tab: THEME.orange });

@@ -74,3 +74,15 @@ test("leaderboard workbook adds one sheet per selected category after the overal
   const strings = await zip.file("xl/sharedStrings.xml")!.async("string");
   ok(strings.includes("Skin Co") && strings.includes("Mind Co") && strings.includes("Overall Co"));
 });
+
+test("dashboard cards use period standings when supplied", async () => {
+  const metrics = [metric("Skin", "2026-10-28", 5, 9), metric("Skin", "2026-10-29", 8, 6)];
+  const standings = new Map([["Skin", { rank: 4, population: 10, score: 12, previousRank: 7, previousScore: 9 }]]);
+  const { buffer } = await buildDashboardReport({ ...ctx, categories: ["Skin"], metrics, citationsByCategory: {}, standings, previousRange: { start: "2026-10-26", end: "2026-10-27" }, engineLabel: "ChatGPT" });
+  const zip = await JSZip.loadAsync(buffer);
+  const strings = await zip.file("xl/sharedStrings.xml")!.async("string");
+  ok(strings.includes("Previous Period") && strings.includes("4/10") && strings.includes("ChatGPT"));
+  const sheet = await zip.file("xl/worksheets/sheet1.xml")!.async("string");
+  ok(sheet.includes("<v>3</v>"), "rank change of 3 positions (7 to 4)");
+  ok(!strings.includes("Latest Data Date"));
+});

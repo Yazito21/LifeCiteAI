@@ -4,7 +4,7 @@ export const DOWNLOAD_ENGINES = [
   { id: "deepseek", label: "DeepSeek" }, { id: "doubao", label: "Doubao" }, { id: "kimi", label: "Kimi" }, { id: "qwen", label: "Qwen" },
 ];
 export const DOWNLOAD_FILES = [
-  { id: "dashboard", label: "Dashboard", description: "Rank cards, daily trends and top cited pages. Combines all engines." },
+  { id: "dashboard", label: "Dashboard", description: "Rank cards, daily trends and top cited pages. Rank cards follow the selected engines." },
   { id: "analytics", label: "Analytics", description: "Mean visibility, share of voice and average position by day." },
   { id: "citations", label: "Citations", description: "The company's cited pages and all cited pages." },
   { id: "leaderboards", label: "Leaderboards", description: "The overall table plus one table for each selected category." },
