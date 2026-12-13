@@ -1,6 +1,7 @@
 import "./globals.css";
 import { Manrope } from "next/font/google";
 import { LanguageProvider } from "@/components/language-provider";
+import { ChatWidget } from "@/components/chatbot/chat-widget";
 
 const manrope = Manrope({ subsets: ["latin"] });
 
@@ -13,7 +14,7 @@ export const metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={manrope.className}><LanguageProvider>{children}</LanguageProvider></body>
+      <body className={manrope.className}><LanguageProvider>{children}<ChatWidget /></LanguageProvider></body>
     </html>
   );
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { latinFooter } from "./technical-report-pdf";
+import { latinFooter } from "./pdf-footer.ts";
 
 test("the PDF footer drops characters it has no font for", () => {
   assert.equal(latinFooter("KFM 金德 · GEO Technical Audit Report · 2026-12-13"), "KFM · GEO Technical Audit Report · 2026-12-13");

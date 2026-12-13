@@ -26,6 +26,10 @@ jobs:
         run: deno test --no-check --node-modules-dir=none --allow-read supabase/functions/visibility-tracking/company-matching.test.ts
       - name: Test website audit modules and shared text helpers
         run: deno test --no-check --node-modules-dir=none --allow-read --allow-net --allow-env supabase/functions/site-audit/*.test.ts supabase/functions/technical-audit/*.test.ts supabase/functions/_shared/html-text.test.ts supabase/functions/_shared/text-metrics.test.ts
+      - name: Type-check the help chatbot function
+        run: deno check --node-modules-dir=none supabase/functions/chatbot/index.ts
+      - name: Test the help chatbot and its streaming client
+        run: deno test --no-check --node-modules-dir=none --allow-read --allow-env supabase/functions/chatbot/*.test.ts supabase/functions/_shared/openrouter-chat.test.ts
       - name: Test mention text and source association
         run: deno test --no-check --node-modules-dir=none --allow-read supabase/functions/visibility-tracking/mention-accuracy.test.ts
       - name: Test provider retry policy

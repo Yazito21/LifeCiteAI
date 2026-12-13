@@ -6,6 +6,7 @@ import chromium from "@sparticuz/chromium";
 import puppeteer from "puppeteer-core";
 import { TechnicalReportDocument } from "@/components/report/technical-report-document";
 import type { TechFixes, TechReport } from "@/lib/technical-report-types";
+import { latinFooter } from "@/lib/pdf-footer";
 
 const FONT_CSS = [
   "https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/400.css",
@@ -38,12 +39,6 @@ html,body{margin:0;background:#fff}
 .tr-cover{height:255mm}
 @page tr{size:A4;margin:14mm 14mm 17mm}
 </style></head><body>${body}</body></html>`;
-}
-
-/** The footer has no Chinese font, so characters it cannot draw are removed instead of leaving blank gaps. */
-export function latinFooter(label: string): string {
-  const cleaned = label.replace(/[^\u0000-\u024f\u2010-\u2027]/g, "").replace(/\s{2,}/g, " ").replace(/^[\s·]+|[\s·]+$/g, "").replace(/(?:\s·){2,}/g, " ·").trim();
-  return cleaned || "GEO Technical Audit Report";
 }
 
 export async function renderPdf(html: string, footerLabel: string): Promise<Buffer> {

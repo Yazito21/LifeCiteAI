@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "chatbot:knowledge": "npx --yes tsx scripts/build-chatbot-knowledge.ts"
   },
   "dependencies": {
     "@sparticuz/chromium": "^158.0.1",
