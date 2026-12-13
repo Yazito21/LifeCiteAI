@@ -22,7 +22,7 @@ export const dataCollection: GuidePage = {
     { t: "ul", items: [
       { en: "A project may hold **up to 50 prompts**, and every category needs **at least 5**. A project is created with up to five categories.", zh: "每个项目最多可有 **50 条提示词**，每个类别至少需要 **5 条**。创建项目时最多设置五个类别。" },
       { en: "Prompts can be written in any language. Each prompt records its own language, so a Chinese-language question is answered and matched in Chinese.", zh: "提示词可以使用任何语言。每条提示词都会记录自己的语言，因此中文问题会以中文作答并以中文匹配。" },
-      { en: "Prompts are added one at a time, uploaded from an Excel template, or suggested by the **AI Prompt Assistant**, which reads the company website and proposes questions for you to review before anything is saved.", zh: "提示词可逐条添加、从 Excel 模板上传，或由 **AI 提示词助手**建议；助手会阅读公司网站并提出问题，您审阅后才会保存。" },
+      { en: "Prompts are added one at a time, or uploaded from an Excel template to add several at once.", zh: "提示词可逐条添加、或从 Excel 模板上传以一次添加多条。" },
     ] },
     { t: "callout", kind: "tip", text: {
       en: "Do not put the company's own name inside a prompt. A question that already names the company will produce an answer that names it, and the visibility score would then say more about the question than about the company.",

@@ -92,7 +92,7 @@ export const glossary: GuidePage = {
         how: { en: "Derived from the mention matching.", zh: "由提及匹配得出。" } },
       { id: "prompt", term: { en: "Prompt", zh: "提示词" },
         def: { en: "A question put to the AI answer engines, written as a customer might ask it.", zh: "向 AI 回答引擎提出的问题，按客户可能的提问方式撰写。" },
-        how: { en: "Written by a person, uploaded from Excel or suggested by the AI prompt assistant. Up to 50 per project, at least 5 per category.", zh: "由人员撰写、从 Excel 上传，或由 AI 提示词助手建议。每个项目最多 50 条，每个类别至少 5 条。" } },
+        how: { en: "Written by a person, added one at a time or uploaded from an Excel template. Up to 50 per project, at least 5 per category.", zh: "由人员逐条添加，或从 Excel 模板上传。每个项目最多 50 条，每个类别至少 5 条。" } },
       { id: "rank-population", term: { en: "Rank Population", zh: "排名总体数" },
         def: { en: "The number after the slash in a rank such as 3/12: how many companies were ranked.", zh: "排名（如 3/12）斜杠后的数字：参与排名的公司数量。" },
         how: { en: "The company plus every competitor with at least one valid response in the scope. Marked *unverified* on early rows that did not record it.", zh: "公司加上在该范围内至少有一条有效回答的每个竞争对手。对未记录该数据的早期行标记为*未经验证*。" } },

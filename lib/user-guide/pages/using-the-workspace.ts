@@ -84,8 +84,8 @@ export const workspaceTour: GuidePage = {
 
     { t: "h2", id: "prompts", text: { en: "Prompts", zh: "提示词" } },
     { t: "p", text: {
-      en: "The Prompts page is the library of questions asked at each run. Search, filter by category, and tick prompts to manage several at once. Users with editing rights can add, edit or delete prompts, upload an Excel file, or use **Suggest Prompts with AI**, which analyses the company website and proposes questions for review before they are added. The project may hold up to 50 prompts, with at least 5 in every category.",
-      zh: "提示词页面是每次运行所提问题的库。可搜索、按类别筛选，并勾选多条提示词批量管理。有编辑权限的用户可以添加、编辑或删除提示词、上传 Excel 文件，或使用**用 AI 建议提示词**：它会分析公司网站并提出问题，供您审阅后再添加。项目最多可有 50 条提示词，每个类别至少 5 条。",
+      en: "The Prompts page is the library of questions asked at each run. Search, filter by category, and tick prompts to manage several at once. Users with editing rights can add, edit or delete prompts, add several at once by uploading the Excel template. The project may hold up to 50 prompts, with at least 5 in every category.",
+      zh: "提示词页面是每次运行所提问题的库。可搜索、按类别筛选，并勾选多条提示词批量管理。有编辑权限的用户可以添加、编辑或删除提示词、或通过上传 Excel 模板一次添加多条。项目最多可有 50 条提示词，每个类别至少 5 条。",
     } },
     { t: "p", text: {
       en: "The page also shows the latest visibility, share-of-voice and average-position ranks for each prompt's category. These are category-level figures: the platform does not calculate metrics for an individual prompt.",
@@ -119,8 +119,8 @@ export const workspaceTour: GuidePage = {
 
     { t: "h2", id: "reports", text: { en: "Reports", zh: "报告" } },
     { t: "p", text: {
-      en: "The top of the Reports page is **Data Downloads**: choose a period, categories and engines, then download the Dashboard, Analytics, Citations and Leaderboards figures as Excel files (several come in one zip folder) or download the raw responses, for reports you build outside the platform. Beside it sits the shared **Report Notes** panel, where project members leave short notes that disappear after seven days. Below, the report builder turns the figures into documents for sharing, using a PowerPoint template for each report type. The *Monthly Report* and the *Technical Audit Report* are available; other report types are shown as coming soon. See [Reports and Audits](/user-guide/reports-and-audits).",
-      zh: "报告页面顶部是**数据下载**：选择周期、类别和引擎后，可把仪表板、分析、引用和排行榜的数据下载为 Excel 文件（多个文件会打包在一个 zip 文件夹中），或下载原始回答，用于在平台之外制作报告。旁边是共享的**报告备注**面板，项目成员可在其中留下七天后自动消失的简短备注。下方的报告生成器使用各报告类型对应的 PowerPoint 模板，把数据整理成可分享的文档。目前可用的是*月度报告*和*技术审计报告*，其他报告类型标为即将推出。详见[报告与审计](/user-guide/reports-and-audits)。",
+      en: "The top of the Reports page is **Data Downloads**: choose a period, categories and engines, then download the Dashboard, Analytics, Citations and Leaderboards figures as Excel files (several come in one zip folder) or download the raw responses, for reports you build outside the platform. Beside it sits the shared **Report Notes** panel, where project members leave short notes that disappear after seven days. Below, the report builder produces documents for sharing. The *Monthly Report* is a PowerPoint presentation built from a template; the *Technical Audit Report* is a separate, website-only report that is read on screen and downloaded as a PDF. Other report types are shown as coming soon. See [Reports and Audits](/user-guide/reports-and-audits).",
+      zh: "报告页面顶部是**数据下载**：选择周期、类别和引擎后，可把仪表板、分析、引用和排行榜的数据下载为 Excel 文件（多个文件会打包在一个 zip 文件夹中），或下载原始回答，用于在平台之外制作报告。旁边是共享的**报告备注**面板，项目成员可在其中留下七天后自动消失的简短备注。下方的报告生成器用于制作可分享的文档。*月度报告*是基于模板制作的 PowerPoint 演示文稿；*技术审计报告*则是仅针对网站的独立报告，在屏幕上阅读并以 PDF 下载。其他报告类型标为即将推出。详见[报告与审计](/user-guide/reports-and-audits)。",
     } },
 
     { t: "h2", id: "settings", text: { en: "Settings", zh: "设置" } },

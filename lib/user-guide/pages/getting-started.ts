@@ -80,7 +80,7 @@ export const gettingStarted: GuidePage = {
       [{ en: "", zh: "" }, { en: "Prompts", zh: "提示词" }, { en: "The questions asked of the engines.", zh: "向引擎提出的问题。" }],
       [{ en: "", zh: "" }, { en: "Settings", zh: "设置" }, { en: "Company details, websites, mention terms, categories, location, engine keys and models.", zh: "公司信息、网站、提及词、类别、地区、引擎密钥和模型。" }],
       [{ en: "Produce Outputs", zh: "产出成果" }, { en: "Samples", zh: "样本" }, { en: "Temporary test runs that do not touch the stored data.", zh: "不影响已存数据的临时测试运行。" }],
-      [{ en: "", zh: "" }, { en: "Reports", zh: "报告" }, { en: "Data downloads, shared report notes, the monthly report and the technical audit report.", zh: "数据下载、共享报告备注、月度报告与技术审计报告。" }],
+      [{ en: "", zh: "" }, { en: "Reports", zh: "报告" }, { en: "Data downloads, shared report notes, and the report types, including the monthly report and the technical audit report.", zh: "数据下载、共享报告备注、以及各报告类型，包括月度报告与技术审计报告。" }],
     ] },
     { t: "p", text: {
       en: "Users who may manage accounts also see an **Accounts** page. Every tab is described in detail in [Using the Workspace](/user-guide/using-the-workspace).",

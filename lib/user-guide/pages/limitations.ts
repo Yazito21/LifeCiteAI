@@ -56,7 +56,7 @@ export const limitations: GuidePage = {
     { t: "ul", items: [
       { en: "The audit is automated and uses heuristics. Some checks (such as the quality of experience and expertise) are judged by an AI model and are therefore themselves approximate.", zh: "审计是自动化的，并使用启发式方法。部分检查（例如经验和专业性的质量）由 AI 模型判断，因此本身也只是近似的。" },
       { en: "It was designed around English-language pages and is not calibrated for Chinese text.", zh: "它是围绕英文页面设计的，尚未针对中文文本校准。" },
-      { en: "It examines a limited number of pages within a time budget; a large site is sampled, not exhaustively crawled.", zh: "它在有限的时间预算内检查有限数量的页面；对大型网站是抽样检查，而非穷尽式抓取。" },
+      { en: "It examines the homepage and up to twelve key pages; a large site is sampled, not exhaustively crawled. Performance is a static estimate, and off-site signals such as backlinks and news coverage are not measured.", zh: "它检查首页和最多十二个重点页面；对大型网站是抽样检查，而非穷尽式抓取。性能是静态估计，反向链接和新闻报道等站外信号未被测量。" },
     ] },
 
     { t: "h2", id: "other", text: { en: "Other Considerations", zh: "其他条件" } },
