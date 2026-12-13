@@ -162,7 +162,7 @@ export function DataDownloads({ projectId }: { projectId: string }) {
       </div>
     </div>
 
-    <p className="mt-4 text-xs text-[var(--muted-foreground)]">The Dashboard workbook always combines all engines, so the engine selection does not change it. Leaderboards use the same direct competitors as the Leaderboards page.</p>
+    <p className="mt-4 text-xs text-[var(--muted-foreground)]">The Dashboard workbook ranks its cards for the selected period and engines, like the Dashboard's Period Average view; its daily trends combine all engines. Leaderboards use the same direct competitors as the Leaderboards page.</p>
     <div aria-live="polite">
       {busy && progress && <p className="mt-3 text-sm text-[var(--muted-foreground)]">{progress}</p>}
       {error && <div role="alert" className="sample-error mt-3 rounded-xl p-3 text-sm">{error}</div>}

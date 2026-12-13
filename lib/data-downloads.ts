@@ -5,7 +5,7 @@ import { zipSync } from "fflate";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { companyDisplayName } from "./company-display.ts";
 import {
-  comparisonRows, loadCompetitorRegistry, loadPeriodScope, rankPeriod, rootWebsite, type DateRange,
+  comparisonRows, loadCompetitorRegistry, loadOwnStandings, loadPeriodScope, rankPeriod, rootWebsite, type DateRange,
 } from "./leaderboard.ts";
 import { safeFileName } from "./excel-report.ts";
 import type { DailyMetric } from "./rank-snapshot.ts";
@@ -70,7 +70,14 @@ async function dashboardWorkbook(client: SupabaseClient, req: DataDownloadReques
     if (error) fail("cited pages for " + category, error);
     citationsByCategory[category] = ((data ?? []) as DashboardCitation[]).slice(0, 5);
   }));
-  return buildDashboardReport({ ...ctx, categories: cards, metrics, citationsByCategory });
+  const previousRange = previousRangeFor(req.period, req.start, req.end);
+  req.onProgress?.("Ranking the dashboard categories…");
+  const standings = await loadOwnStandings(client, {
+    projectId: req.projectId, categories: cards, engines: req.engines, range: { start: req.start, end: req.end }, previousRange,
+    location: project.tracking_market, companyName: project.company_name, companyDomains: project.company_domains,
+  });
+  const engineLabel = DOWNLOAD_ENGINES.filter((e) => req.engines.includes(e.id)).map((e) => e.label).join(", ");
+  return buildDashboardReport({ ...ctx, categories: cards, metrics, citationsByCategory, standings, previousRange, engineLabel });
 }
 
 /* ------------------------------------------------------------------ Analytics */
