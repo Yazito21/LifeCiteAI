@@ -197,7 +197,9 @@ export function findExposedSecrets(pages: { url: string; html: string }[]): Secr
       for (const m of block.matchAll(/["']?([A-Za-z][A-Za-z0-9_-]{2,40})["']?\s*[:=]\s*["']([^"'\s]{8,200})["']/g)) {
         const [, name, value] = m;
         if (PLACEHOLDER.test(value) || /^https?:\/\//i.test(value) || /^[./#]/.test(value)) continue;
-        const confidence = HIGH_NAMES.test(name) ? "high" : POSSIBLE_NAMES.test(name) ? "possible" : null;
+        let confidence: "high" | "possible" | null = HIGH_NAMES.test(name) ? "high" : POSSIBLE_NAMES.test(name) ? "possible" : null;
+        // A Shopify storefront access token is meant to be public: a 32-character hex value on a Shopify page.
+        if (confidence === "high" && /^(?:storefront[_-]?)?access[_-]?token$/i.test(name) && /^[a-f0-9]{32}$/i.test(value) && /cdn\.shopify\.com|Shopify\./.test(page.html)) confidence = "possible";
         if (!confidence) continue;
         const key = `${name.toLowerCase()}|${page.url}`;
         if (!found.has(key)) found.set(key, { field: name, valueLength: value.length, page: page.url, confidence });

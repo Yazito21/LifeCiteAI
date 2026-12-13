@@ -46,6 +46,8 @@ const SIGNALS: Record<Exclude<BusinessType, "general">, { path: RegExp; text: Re
   local: { path: /\/(?:locations?|stores?|visit|find-us|branch(?:es)?|outlets?)/, text: /\b(?:opening hours|open (?:daily|today)|find us|our location|directions|walk-?ins? welcome)\b|营业时间|门店/gi },
 };
 
+const SOFTWARE = /\b(?:software|saas|platform|ehr|emr|cloud[- ]based|api|integrations?|request a demo|book a demo|free trial|dashboard|workflow|solutions?|practice management)\b/gi;
+
 export function detectBusinessType(pages: Page[]): BusinessType {
   const paths = pages.map((p) => pathOf(p.url));
   const body = pages.slice(0, 6).map(text).join("\n");
@@ -56,7 +58,14 @@ export function detectBusinessType(pages: Page[]): BusinessType {
     const terms = new Set((body.match(new RegExp(s.text.source, s.text.flags)) ?? []).map((t) => t.toLowerCase()));
     return { type, score: pathHits * 4 + Math.min(terms.size, 5) * 2 };
   }).sort((a, b) => b.score - a.score);
-  return scores[0].score >= 6 ? scores[0].type : "general";
+  const top = scores[0];
+  if (top.score < 6) return "general";
+  // Software sold to clinics is software, not a clinic: several distinct software terms outweigh health words.
+  if (top.type === "healthcare") {
+    const software = new Set((body.match(SOFTWARE) ?? []).map((t) => t.toLowerCase()));
+    if (software.size >= 3) return "saas";
+  }
+  return top.type;
 }
 
 // ---------- platform ----------

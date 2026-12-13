@@ -198,3 +198,11 @@ Deno.test("organization draft suggests a type that fits the business", () => {
   assertEquals(org("food").reason.includes("MedicalClinic"), false);
   assertEquals(org().reason.includes("MedicalClinic"), false);
 });
+
+Deno.test("a doctor's career start is not a second founding year", () => {
+  const mk = (url: string, body: string) => ({ url, html: `<html><body><p>${body}</p></body></html>` });
+  const pages = [mk("https://a.test/", "Dr D Signature Clinic. Established 2014 in Kuala Lumpur. Dr Dinesh has practised aesthetic medicine since 2011."), mk("https://a.test/about", "The clinic was established in 2014. Dr Sarahanna has been practising in aesthetics since 2011.")];
+  assertEquals(extractCandidates(pages as never).filter((c) => c.kind === "founded").length, 0);
+  const real = [mk("https://a.test/", "Proudly in business since 1998."), mk("https://a.test/about", "Founded in 2004.")];
+  assertEquals(extractCandidates(real as never).filter((c) => c.kind === "founded").length, 1);
+});

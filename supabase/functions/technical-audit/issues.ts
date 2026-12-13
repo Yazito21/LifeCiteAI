@@ -148,7 +148,7 @@ export function draftIssues(f: AuditFacts, lang: Lang): Draft[] {
     add({ id: "placeholder_text", severity: "high", category: "content", phase: 1, effort: "quick", params: { n: c.placeholders.length, phrase: c.placeholders[0].phrase, pages: pagesOf(c.placeholders.flatMap((p) => p.pages)) }, pages: c.placeholders.flatMap((p) => p.pages) });
   }
   if (c.unfinished.length) {
-    add({ id: "unfinished_sections", severity: "medium", category: "content", phase: 1, effort: "quick", params: { phrase: c.unfinished[0].phrase, pages: pagesOf(c.unfinished.flatMap((p) => p.pages)) }, pages: c.unfinished.flatMap((p) => p.pages) });
+    add({ id: "unfinished_sections", severity: c.unfinished.every((u) => /coming soon|即将推出|敬请期待/i.test(u.phrase)) && new Set(c.unfinished.flatMap((u) => u.pages)).size <= 2 ? "low" : "medium", category: "content", phase: 1, effort: "quick", params: { phrase: c.unfinished[0].phrase, pages: pagesOf(c.unfinished.flatMap((p) => p.pages)) }, pages: c.unfinished.flatMap((p) => p.pages) });
   }
   if (c.claims.length) {
     add({ id: "unsupported_claims", severity: "medium", category: "content", phase: 3, effort: "medium", params: { claim: c.claims.slice(0, 2).map((x) => x.text).join("\" / \""), pages: pagesOf(c.claims.map((x) => x.page)) }, pages: [...new Set(c.claims.map((x) => x.page))] });

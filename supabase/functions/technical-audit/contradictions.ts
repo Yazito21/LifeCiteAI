@@ -10,7 +10,8 @@ export type Candidate = { id: string; kind: Contradiction["kind"]; key: string; 
 const YEAR = "(?:19|20)\\d{2}";
 const FOUNDED: RegExp[] = [
   new RegExp(`\\b(?:established|founded|opened|incorporated)\\s+(?:in\\s+)?(${YEAR})\\b`, "gi"),
-  new RegExp(`\\b(?:in business )?since\\s+(${YEAR})\\b`, "gi"),
+  // "since 2011" counts only when it is about the business, not a person's career ("practising since 2011").
+  new RegExp(`\\b(?:in business|operating|operated|serving|trading|family[- ]owned|proudly serving[^.]{0,40})\\s+since\\s+(${YEAR})\\b`, "gi"),
   new RegExp(`(?:成立于|创立于|创办于|始于|开业于)\\s*(${YEAR})`, "g"),
   new RegExp(`(${YEAR})\\s*年(?:成立|创立|创办|开业)`, "g"),
 ];
@@ -141,6 +142,7 @@ export function judgeMessages(candidates: Candidate[], lang: Lang): ChatMessage[
       role: "system",
       content: "You check a website for facts that contradict each other. For each candidate below, decide whether the pages truly state different values " +
         "for the SAME fact about the SAME thing. Different formats of the same value (9am-6pm and 09:00-18:00), different branches, different doctors, " +
+        "a person's career or practice start year (a doctor practising since 2011) versus the organisation's founding year, " +
         "or different things that share a word are NOT contradictions. When unsure, answer false. " +
         `Write each summary in ${language}, one plain sentence under 30 words, using only the values given. ` +
         'Reply with JSON only: {"verdicts":[{"id":string,"conflict":boolean,"summary":string}]}.',

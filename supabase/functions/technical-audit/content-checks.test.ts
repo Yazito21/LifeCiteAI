@@ -107,3 +107,17 @@ Deno.test("a copyright year is never called a future date", () => {
   assertEquals(stripFutureYearClaims("The plan runs to 2030 in the future.", today), "The plan runs to 2030 in the future.");
   assertEquals(stripFutureYearClaims("No problems here.", today), "No problems here.");
 });
+
+import { findExposedSecrets } from "./checks.ts";
+
+Deno.test("a Shopify storefront token is possible, not a critical exposure", () => {
+  const shop = `<html><head><link href="https://cdn.shopify.com/x.css"></head><body><script>var c = {"accessToken":"a1b2c3d4e5f60718293a4b5c6d7e8f90"};</script></body></html>`;
+  assertEquals(findExposedSecrets([{ url: "https://a.test/", html: shop }])[0].confidence, "possible");
+  const other = `<html><body><script>var c = {"accessToken":"a1b2c3d4e5f60718293a4b5c6d7e8f90"};</script></body></html>`;
+  assertEquals(findExposedSecrets([{ url: "https://a.test/", html: other }])[0].confidence, "high");
+});
+
+Deno.test("software sold to clinics is typed as software", () => {
+  const body = "<p>Our cloud-based platform gives medical practices an EHR, an API and integrations. Request a demo. Physician-developed software for every clinic and patient.</p>";
+  assertEquals(detectBusinessType([page("https://m.test/", body), page("https://m.test/doctors/a", body)]), "saas");
+});
