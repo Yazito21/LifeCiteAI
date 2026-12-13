@@ -3,7 +3,7 @@ import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { Download, Pencil, Plus, Search, Trash2, Upload, X } from "lucide-react";
 import { useParams } from "next/navigation";
 import type { UserRole } from "@/components/project-shell";
-import { PROMPT_LIMIT } from "@/lib/prompt-assistant";
+import { PROMPT_LIMIT } from "@/lib/prompt-limit";
 import { downloadPromptTemplate, MIN_PROMPTS_PER_CATEGORY, parsePromptRows, PROMPT_LANGUAGES as languages, readPromptSheet } from "@/lib/prompt-library";
 import { supabase } from "@/lib/supabase";
 
