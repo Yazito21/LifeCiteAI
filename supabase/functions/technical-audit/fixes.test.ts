@@ -206,3 +206,28 @@ Deno.test("a doctor's career start is not a second founding year", () => {
   const real = [mk("https://a.test/", "Proudly in business since 1998."), mk("https://a.test/about", "Founded in 2004.")];
   assertEquals(extractCandidates(real as never).filter((c) => c.kind === "founded").length, 1);
 });
+
+Deno.test("llms.txt draft skips off-site, numbered and query-string pages and trims brand suffixes", () => {
+  const mk = (url: string, title: string, desc = "") => ({ url, status: 200, ms: 1, headers: {}, html: `<html><head><title>${title}</title>${desc ? `<meta name="description" content="${desc}">` : ""}</head><body><p>text</p></body></html>` });
+  const pages = [
+    mk("https://a.test/", "Acme", "Acme makes things for people everywhere."),
+    mk("https://a.test/products/", "Products - Acme | Made by makers for makers"),
+    mk("https://a.test/322-2/", "322"),
+    mk("https://a.test/thanks/", "Thanks"),
+    mk("https://a.test/list?page=2", "List"),
+    mk("https://shopify.com/authentication/1/oauth/authorize?x=1", "Sign in"),
+  ];
+  const draft = draftLlmsTxt("Acme", pages as never, { exists: false, valid: false } as never, "en");
+  assertStringIncludes(draft.content, "[Products](https://a.test/products/)");
+  for (const bad of ["322", "thanks", "page=2", "shopify.com", "Made by makers"]) assertEquals(draft.content.includes(bad), false, bad);
+  const noDesc = draftLlmsTxt("Acme", [mk("https://a.test/", "")] as never, { exists: false, valid: false } as never, "en");
+  assertEquals(noDesc.content.includes("> "), false);
+});
+
+import { looksLikeNavigation } from "./rewrites.ts";
+
+Deno.test("menus and product grids are not offered for rewriting", () => {
+  assertEquals(looksLikeNavigation("CHRISTMAS NEW ARRIVALS Creator Tech IPHONE DUO View all NEW ARRIVALS → Safety Assurance Travel Chargers MagSafe GaN Chargers"), true);
+  assertEquals(looksLikeNavigation("Creator Tech Travel Chargers MagSafe GaN Chargers CityFlow Collection Flow Series Pin Series Passport Series Projects About us Culture"), true);
+  assertEquals(looksLikeNavigation("We make chargers for travellers. Each one is tested for safety before it ships. Returns are free within 30 days."), false);
+});

@@ -13,12 +13,21 @@ const GOOD_ENOUGH = 60;
 
 const longEnough = (text: string, language: "en" | "zh") => language === "zh" ? text.length >= 60 && text.length <= 400 : countWords(text) >= 30 && countWords(text) <= 140;
 
+/** Menus, link lists and product grids are not prose: they have no sentences to rewrite. */
+export function looksLikeNavigation(text: string): boolean {
+  if (/→|»|>>|view all|select your (?:country|region)|add to cart|shop by/i.test(text)) return true;
+  const sentences = text.split(/[.!?。！？]+\s*/).filter((s) => s.trim().length > 0).length;
+  const words = text.split(/\s+/).filter(Boolean).length;
+  // Long runs of words with no sentence break are a list of labels, not a paragraph.
+  return !/[.!?。！？]/.test(text) && words > 12 || (sentences > 0 && words / sentences > 60);
+}
+
 /** The weakest quotable passages: one per page, homepage first, only ones that are the right size to rewrite. */
 export function pickPassages(pages: Page[], max = MAX_PASSAGES): PassageCandidate[] {
   const picked: Omit<PassageCandidate, "id">[] = [];
   for (const page of pages) {
     const options = scoredPassages(page.html).passages
-      .filter((p): p is typeof p & { language: "en" | "zh" } => p.language !== "other" && p.score < GOOD_ENOUGH && longEnough(p.text, p.language as "en" | "zh"))
+      .filter((p): p is typeof p & { language: "en" | "zh" } => p.language !== "other" && p.score < GOOD_ENOUGH && longEnough(p.text, p.language as "en" | "zh") && !looksLikeNavigation(p.text))
       .sort((a, b) => a.score - b.score);
     const worst = options[0];
     if (worst) picked.push({ url: page.url, heading: worst.heading, text: worst.text, score: worst.score, language: worst.language });

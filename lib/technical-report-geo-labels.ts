@@ -48,7 +48,7 @@ type G = {
     intro: string;
   };
   brand: { head: [string, string, string]; linked: string; notLinked: string; found: string; notFound: string; social: string };
-  topics: { title: (business: string) => string; intro: string; covered: string; missing: string };
+  topics: { title: (business: string) => string; generalLabel: string; intro: string; covered: string; missing: string };
   technical: { sitemap: string; llms: string; robots: string; sitemapFound: (n: number) => string; notFound: string; llmsOk: string; llmsInvalid: string; robotsOk: string; head: [string, string] };
   schema: { head: [string, string, string]; present: string; missing: string; impact: Record<"critical" | "high" | "medium" | "low", string>; intro: string };
   contradiction: { fix: string; impact: string; source: string };
@@ -106,6 +106,7 @@ const EN: G = {
   brand: { head: ["Platform", "Status", "Evidence"], linked: "Linked", notLinked: "Not linked", found: "Found", notFound: "Not found", social: "Social profile" },
   topics: {
     title: (b) => `Questions AI answers about ${b} that this site covers or misses`,
+    generalLabel: "a business website",
     intro: "Checked across every page read. A topic counts as covered if any page mentions it.",
     covered: "Covered",
     missing: "Not covered",
@@ -173,6 +174,7 @@ const ZH: G = {
   brand: { head: ["平台", "状态", "依据"], linked: "已链接", notLinked: "未链接", found: "已找到", notFound: "未找到", social: "社交资料" },
   topics: {
     title: (b) => `AI 回答“${b}”类问题时需要的内容：本网站已覆盖与缺失的部分`,
+    generalLabel: "企业网站",
     intro: "已检查读取的所有页面。只要任一页面提到，就视为已覆盖。",
     covered: "已覆盖",
     missing: "未覆盖",

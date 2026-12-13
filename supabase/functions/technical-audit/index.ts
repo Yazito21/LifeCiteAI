@@ -252,7 +252,7 @@ export async function runAudit(ctx: AuditContext, deps: AuditDeps): Promise<void
       passages: passageTables(citability),
       progress,
       pages: htmlPages.map((page, i) => ({
-        url: page.url, status: page.status, title: pages[i].title, wordCount: pages[i].wordCount,
+        url: page.url.replace(/[?#].*$/, ""), status: page.status, title: pages[i].title, wordCount: pages[i].wordCount,
         flags: pageFlags(pages[i], extras[i], duplicateTitleUrls.has(page.url)).flags,
       })),
       notices,

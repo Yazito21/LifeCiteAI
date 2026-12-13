@@ -103,3 +103,16 @@ Deno.test("two links that redirect to the same page are read once", async () => 
   const result = await crawlSite("https://a.com", { fetch: fake });
   assertEquals(result.pages.map((p) => p.url), ["https://a.com/member/login"]);
 });
+
+Deno.test("a link that redirects to another website is not read as a page", async () => {
+  const fake = ((input: string | URL | Request) => {
+    const url = String(input);
+    if (url === "https://a.com/") return Promise.resolve(new Response('<html><title>A</title><body><p>' + "word ".repeat(100) + '</p><a href="/account">acc</a><a href="/about">a</a></body></html>', { status: 200, headers: { "content-type": "text/html" } }));
+    if (url === "https://a.com/account") return Promise.resolve(new Response(null, { status: 302, headers: { location: "https://shop.example/auth?x=1" } }));
+    if (url === "https://shop.example/auth?x=1") return Promise.resolve(new Response("<html><title>Sign in</title><body>sign in</body></html>", { status: 200, headers: { "content-type": "text/html" } }));
+    if (url === "https://a.com/about") return Promise.resolve(new Response("<html><title>About</title><body>about</body></html>", { status: 200, headers: { "content-type": "text/html" } }));
+    return Promise.resolve(new Response("no", { status: 404 }));
+  }) as typeof fetch;
+  const result = await crawlSite("https://a.com", { fetch: fake });
+  assertEquals(result.pages.map((p) => p.url), ["https://a.com/about"]);
+});

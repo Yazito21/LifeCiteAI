@@ -111,8 +111,8 @@ export const ISSUES: Record<string, Template> = {
     zh: ["部分标题过长或过短", "{total} 个标题中有 {n} 个不在 30–65 个字符的范围内。", "将这些标题改写为 30 到 65 个字符。", "避免标题在结果中被截断"],
   },
   h1_issues: {
-    en: ["Heading structure needs fixing", "{none} page(s) have no H1 heading and {many} page(s) have more than one.", "Use exactly one H1 per page that states the page's topic.", "Clear headings help AI extract the right passage"],
-    zh: ["标题层级需要修正", "有 {none} 个页面没有 H1 标题，有 {many} 个页面有多个 H1。", "每个页面只使用一个说明页面主题的 H1。", "清晰的标题帮助 AI 提取正确的段落"],
+    en: ["Heading structure needs fixing", "{detail}", "Use exactly one H1 per page that states the page's topic.", "Clear headings help AI extract the right passage"],
+    zh: ["标题层级需要修正", "{detail}", "每个页面只使用一个说明页面主题的 H1。", "清晰的标题帮助 AI 提取正确的段落"],
   },
   thin_pages: {
     en: ["Many pages have very little text", "{n} of {total} audited pages have fewer than 300 words.", "Expand key pages with specific facts, answers to common questions and clear details.", "More substance gives AI more to quote"],

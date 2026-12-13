@@ -277,7 +277,7 @@ export function TechnicalReportDocument({ report, logoUrl, fixes = null }: { rep
       {report.eeat && <table className="tr-table"><tbody>{(["experience", "expertise", "authoritativeness", "trustworthiness"] as const).map((key) =>
         <tr key={key}><th>{t.eeatDims[key]}</th><td className="tr-r tr-num-cell">{report.eeat![key].score}/25</td><td>{report.eeat![key].evidence}</td></tr>)}</tbody></table>}
       {report.topics && report.profile && report.topics.length > 0 && <>
-        <p className="tr-subtitle">{g.topics.title(report.profile.businessLabel)}</p>
+        <p className="tr-subtitle">{g.topics.title(report.profile.businessType === "general" ? g.topics.generalLabel : report.profile.businessLabel)}</p>
         <p className="tr-muted">{g.topics.intro}</p>
         <ul className="tr-topics">{report.topics.map((topic) => <li key={topic.key} className={topic.covered ? "is-covered" : "is-missing"}>
           <span aria-hidden="true">{topic.covered ? "✓" : "✕"}</span>{topic.label}<small>{topic.covered ? g.topics.covered : g.topics.missing}</small>

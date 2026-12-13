@@ -120,7 +120,7 @@ function find(pages: Page[], patterns: RegExp[]): { phrase: string; pages: strin
 
 // ---------- unsupported superlatives ----------
 
-const CLAIM = /\b(?:no\.?\s?1|number\s+one|#\s?1|world'?s\s+(?:first|best|largest|leading|finest)|best\s+(?:[a-z-]+\s+){0,3}(?:in|of)\s+(?:the\s+)?[A-Z][\w&. ]{2,30}|award[- ]winning|1st\s+[a-z-]+)\b|第一(?:名|品牌)?|首家|全球首|最好的|唯一/gi;
+const CLAIM = /\b(?:no\.?\s?1|number\s+one|#\s?1|world'?s\s+(?:first|best|largest|leading|finest)|best\s+(?:[a-z-]+\s+){0,3}(?:in|of)\s+(?:the\s+)?[A-Z][\w&. ]{2,30}|award[- ]winning|1st\s+[a-z-]+)\b|第一品牌|行业第一|行业领先|首家|全球首/gi;
 const PROOF = /(?:according to|ranked|rated|awarded|voted|survey|source:|certified|recognised|recognized|by the|根据|评选|荣获|认证)/i;
 
 /** A slice of text widened to whole words, so a quote never starts or ends mid-word. */
@@ -211,13 +211,16 @@ function phoneStyles(pages: Page[]): ContentFacts["phoneStyles"] {
 }
 
 function brandCasing(pages: Page[], company: string): string[] | null {
-  const token = company.split(/\s+/).find((w) => w.replace(/[^\p{L}]/gu, "").length >= 3)?.replace(/[^\p{L}]/gu, "");
+  // Only a brand that starts with a distinctive word ("Lovns Coffee"), never a common word in the middle of a name ("Dr D Signature Clinic").
+  const first = company.trim().split(/\s+/)[0]?.replace(/[^\p{L}]/gu, "") ?? "";
+  const token = first.length >= 3 ? first : null;
   if (!token || /[一-鿿]/.test(token)) return null;
   const variants = new Map<string, number>();
   for (const page of pages) {
     for (const m of text(page).matchAll(new RegExp(`(?<![\\p{L}@./-])${token}(?![\\p{L}@./-])`, "giu"))) variants.set(m[0], (variants.get(m[0]) ?? 0) + 1);
   }
-  const real = [...variants].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).map(([v]) => v);
+  // An all-lowercase spelling is usually a web address, handle or plain word, so only different capitalised spellings count.
+  const real = [...variants].filter(([v, n]) => n >= 2 && v !== v.toLowerCase()).sort((a, b) => b[1] - a[1]).map(([v]) => v);
   return real.length >= 2 ? real.slice(0, 4) : null;
 }
 

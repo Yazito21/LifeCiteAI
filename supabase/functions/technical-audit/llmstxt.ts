@@ -13,6 +13,10 @@ const LABEL: Record<Lang, Record<Group, string>> = {
 const MAX_LINKS = 30;
 const NAME_SUFFIX = /\s+[|–—·-]\s+[^|–—·-]*$/;
 
+const sameHost = (a: string, b: string): boolean => {
+  try { return new URL(a).hostname.replace(/^www\./, "") === new URL(b).hostname.replace(/^www\./, ""); } catch { return false; }
+};
+
 function groupOf(url: string): Group {
   let path = "";
   try { path = new URL(url).pathname.toLowerCase(); } catch { /* keep empty */ }
@@ -24,7 +28,7 @@ function groupOf(url: string): Group {
 }
 
 /** Pages an AI guide should not point to: sign-in, carts and legal boilerplate. */
-const UTILITY = /\/(?:login|log-in|signin|sign-in|signup|sign-up|register|member|account|cart|checkout|basket|thank-?you|privacy|privacy-policy|terms|terms-and-conditions|terms-of-service|cookie|cookies|search)(?:\/|$)/i;
+const UTILITY = /\/(?:login|log-in|signin|sign-in|signup|sign-up|register|member|account|cart|checkout|basket|thank-?you|thanks|authentication|oauth|privacy|privacy-policy|terms|terms-and-conditions|terms-of-service|cookie|cookies|search)(?:\/|$)/i;
 
 /** "our-story" -> "Our story", for pages whose own title is shared with other pages. */
 function nameFromPath(url: string): string {
@@ -36,8 +40,25 @@ function nameFromPath(url: string): string {
   }
 }
 
+/** Pages with no real name: a number, a copy suffix ("-2") or a query string. */
+const junkPage = (url: string): boolean => {
+  try {
+    const u = new URL(url);
+    if (u.search) return true;
+    const last = u.pathname.replace(/\/+$/, "").split("/").pop() ?? "";
+    return /^\d+(?:-\d+)?$/.test(last);
+  } catch { return true; }
+};
+
 function cleanTitle(title: string | null, company: string, url: string): string {
   let out = (title ?? "").trim();
+  // "Products - MDLand | Developed by physicians for physicians": keep the part about the page.
+  const parts = out.split(/\s+[|–—·-]\s+/).map((p) => p.trim()).filter(Boolean);
+  if (parts.length > 1) {
+    const own = parts.filter((p) => !p.toLowerCase().includes(company.toLowerCase()));
+    if (own.length && parts[0].toLowerCase().includes(company.toLowerCase()) === false) out = parts[0];
+    else if (own.length) out = own[0];
+  }
   const suffix = out.match(NAME_SUFFIX)?.[0];
   if (suffix && (suffix.toLowerCase().includes(company.toLowerCase()) || suffix.length < 28)) out = out.replace(NAME_SUFFIX, "").trim();
   if (out) return out.replace(/[\[\]]/g, "");
@@ -50,7 +71,7 @@ export function draftLlmsTxt(company: string, pages: FetchedHtml[], current: Llm
   if (state === "ok" || !pages.length) return { state, content: "", pages: 0 };
   const home = pages[0];
   const homeCheck = checkPage(home);
-  const summary = homeCheck.metaDescription ? trimTo(homeCheck.metaDescription.replace(/\s+/g, " "), 240) : cleanTitle(homeCheck.title, company, home.url);
+  const summary = homeCheck.metaDescription ? trimTo(homeCheck.metaDescription.replace(/\s+/g, " "), 240) : homeCheck.title ? cleanTitle(homeCheck.title, company, home.url) : "";
 
   const checks = new Map(pages.map((page) => [page.url, checkPage(page)]));
   const sharedTitles = new Map<string, number>();
@@ -66,7 +87,7 @@ export function draftLlmsTxt(company: string, pages: FetchedHtml[], current: Llm
   for (const page of pages.slice(1)) {
     let key = page.url;
     try { key = new URL(page.url).hostname.replace(/^www\./, "") + new URL(page.url).pathname.replace(/\/+$/, ""); } catch { /* keep url */ }
-    if (count >= MAX_LINKS || page.status !== 200 || seen.has(key) || UTILITY.test(page.url)) continue;
+    if (count >= MAX_LINKS || page.status !== 200 || seen.has(key) || UTILITY.test(page.url) || junkPage(page.url) || !sameHost(page.url, home.url)) continue;
     seen.add(key);
     const check = checks.get(page.url)!;
     // A title or description that every page shares says nothing about this page, so it is replaced or left out.
@@ -79,7 +100,7 @@ export function draftLlmsTxt(company: string, pages: FetchedHtml[], current: Llm
     groups.set(groupOf(page.url), list);
     count++;
   }
-  const lines = [`# ${company}`, "", `> ${summary}`];
+  const lines = [`# ${company}`, ...(summary ? ["", `> ${summary}`] : [])];
   for (const group of ORDER) {
     const list = groups.get(group);
     if (list?.length) lines.push("", `## ${LABEL[lang][group]}`, ...list);
