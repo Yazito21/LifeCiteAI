@@ -68,19 +68,19 @@ export const dataAnalysis: GuidePage = {
       en: "The rank places the company among its registered competitors in the same scope. Rank 1 is the highest position. It is displayed together with the **rank population**, for example **2/4**: second place among four companies.",
       zh: "排名把公司放在同一范围内、与其登记的竞争对手一起排序。排名 1 为最高位置。它与**排名总体数**一同显示，例如 **2/4**：四家公司中的第二名。",
     } },
-    { t: "formula", name: { en: "Visibility Rank", zh: "可见度排名" }, expr: "rank = 1 + number of competitors with a strictly higher score", where: [
+    { t: "formula", name: { en: "Visibility Rank", zh: "可见度排名" }, expr: "rank = 1 + number of competitors ordered ahead (score, then citations, then name)", where: [
       { en: "**Population:** the company plus every competitor that has at least one valid response in the scope. A competitor with no valid observation is **left out**; it is not treated as scoring zero.", zh: "**总体数：** 公司加上在该范围内至少有一条有效回答的每个竞争对手。没有有效观察值的竞争对手会被**排除**，而不是当作得分为零。" },
-      { en: "**Ties share a rank.** If two companies tie for second, both are second and the next is fourth (1, 2, 2, 4).", zh: "**并列者共享名次。** 如果两家公司并列第二，两者都是第二，下一家是第四（1、2、2、4）。" },
-      { en: "Comparisons use the **exact fractions** (presence ÷ responses), never the rounded percentages, so two companies that display the same rounded figure are not wrongly tied.", zh: "比较使用**精确的分数**（出现数 ÷ 回答数），而不是四舍五入后的百分比，因此显示相同取整数值的两家公司不会被错误地判为并列。" },
+      { en: "**Order of comparison:** (1) visibility score, highest first; (2) if the scores are equal, the number of citations, highest first; (3) if the citations are also equal, the company name in A to Z order. The tracked company gets no priority in a tie.", zh: "**比较顺序：** (1) 可见度得分，从高到低；(2) 得分相同时，比较引用次数，从多到少；(3) 引用次数也相同时，按公司名称 A 到 Z 排序。被追踪公司在并列时没有优先权。" },
+      { en: "Scores are compared as they are **displayed, to one decimal place**, so two companies that show the same score are treated as equal and the citations decide. No two companies share a rank.", zh: "得分按**显示的一位小数**进行比较，因此显示相同得分的两家公司被视为相等，由引用次数决定。不会有两家公司共享同一名次。" },
     ] },
     { t: "example", title: { en: "Worked example", zh: "示例" }, lines: [
-      { en: "In a scope of 20 valid responses the company is present in 7, competitor A in 9, competitor B in 7 and competitor C in 3.", zh: "在一个有 20 条有效回答的范围内，公司出现在 7 条中，竞争对手 A 为 9 条，B 为 7 条，C 为 3 条。" },
-      { en: "Only A is strictly higher, so the company's rank is 1 + 1 = **2**. B ties with the company and also holds rank 2. The population is 4, so the display reads **2/4**.", zh: "只有 A 严格高于公司，所以公司的排名为 1 + 1 = **2**。B 与公司并列，同样是第 2 名。总体数为 4，因此显示为 **2/4**。" },
+      { en: "In a scope of 20 valid responses the company is present in 7 (2 citations), competitor A in 9 (4 citations), competitor B in 7 (5 citations) and competitor C in 3 (1 citation).", zh: "在一个有 20 条有效回答的范围内，公司出现在 7 条中（2 次引用），竞争对手 A 为 9 条（4 次引用），B 为 7 条（5 次引用），C 为 3 条（1 次引用）。" },
+      { en: "A scores higher, and B has the same score as the company but more citations, so two competitors are ahead and the company's rank is 1 + 2 = **3**. The population is 4, so the display reads **3/4**.", zh: "A 得分更高，B 与公司得分相同但引用次数更多，因此有两家竞争对手排在前面，公司的排名为 1 + 2 = **3**。总体数为 4，因此显示为 **3/4**。" },
     ] },
 
     { t: "figure", id: "rank", caption: {
-      en: "Competition ranking: companies that tie share a rank, and the next rank is skipped.",
-      zh: "竞争排名法：并列的公司共享同一名次，随后的名次被跳过。",
+      en: "Ranking by score, then citations, then name: every company gets its own rank.",
+      zh: "按得分、引用次数、名称依次排名：每家公司都有各自的名次。",
     } },
     { t: "p", text: {
       en: "A rank can be blank. This happens when the company has no valid responses in the scope, or when no competitor has a valid observation to compare with. Some older rows are marked *population unverified*: they come from early tracking runs that did not record the population of companies at the time, and the platform declines to guess it. The rank shown on such a row is still the stored value.",
@@ -170,7 +170,7 @@ export const dataAnalysis: GuidePage = {
     { t: "ol", items: [
       { en: "For each company, take its daily visibility scores in the period and compute their mean.", zh: "对每家公司，取其在周期内的每日可见度得分并求平均值。" },
       { en: "A competitor is included only on days when it has valid responses **and** the tracked company also has a result for the same date and engine. Missing days are not treated as zero.", zh: "只有当竞争对手在某天有有效回答，**并且**被追踪公司在同一日期和引擎下也有结果时，该天才被计入。缺失的日期不会被当作零。" },
-      { en: "Companies are sorted by that mean score, highest first. Ties are broken by the number of citation occurrences, then alphabetically by company name.", zh: "公司按平均得分从高到低排序。并列时先比较引用次数，再按公司名称字母顺序。" },
+      { en: "Companies are sorted by that mean score, highest first. Scores are compared as displayed, to one decimal place; equal scores are ordered by the number of citation occurrences, then alphabetically by company name. This is the same rule as the stored visibility rank.", zh: "公司按平均得分从高到低排序。得分按显示的一位小数比较；得分相同时先比较引用次数，再按公司名称字母顺序。这与存储的可见度排名规则相同。" },
       { en: "The arrow beside a rank compares with the **preceding period of the same length**. If the company has no result in that earlier period, no arrow is shown, because there is nothing to compare with.", zh: "排名旁的箭头与**前一个等长周期**比较。如果公司在较早周期内没有结果，则不显示箭头，因为没有可比较的对象。" },
     ] },
     { t: "example", title: { en: "Worked example", zh: "示例" }, lines: [

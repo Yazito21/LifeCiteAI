@@ -16,7 +16,7 @@ export const faq: GuidePage = {
       { q: { en: "My score changed although I changed nothing. Is that a fault?", zh: "我什么都没改，得分却变了，是出错了吗？" },
         a: { en: "Usually not. Engines compose each answer afresh, so results vary from day to day. Look at the trend over several runs rather than a single day. See [Limitations](/user-guide/limitations#sampling).", zh: "通常不是。引擎每次都会重新组织回答，因此结果会逐日波动。请看多次运行的趋势，而不是单日数据。参见[局限性](/user-guide/limitations#sampling)。" } },
       { q: { en: "What does a rank such as 3/12 mean?", zh: "3/12 这样的排名是什么意思？" },
-        a: { en: "Third place among 12 companies: the tracked company plus 11 competitors that had at least one valid response in that scope. Ties share a rank.", zh: "在 12 家公司中排第三：即被追踪公司加上在该范围内至少有一条有效回答的 11 个竞争对手。并列者共享名次。" } },
+        a: { en: "Third place among 12 companies: the tracked company plus 11 competitors that had at least one valid response in that scope. Equal scores are ordered by citations, then by company name.", zh: "在 12 家公司中排第三：即被追踪公司加上在该范围内至少有一条有效回答的 11 个竞争对手。得分相同时按引用次数、再按公司名称排序。" } },
       { q: { en: "Why is a rank blank or shown as N/A?", zh: "为什么排名为空或显示 N/A？" },
         a: { en: "Either the company has no valid responses in that scope, or no competitor has a valid observation to compare with. Add competitors if none are registered. Rows marked “population unverified” come from early runs.", zh: "要么公司在该范围内没有有效回答，要么没有任何竞争对手有可比较的有效观察值。如果尚未登记竞争对手，请先添加。标有“总体数未经验证”的行来自早期的运行。" } },
       { q: { en: "Why is there no point on the chart for some days?", zh: "为什么图表上有些日期没有数据点？" },

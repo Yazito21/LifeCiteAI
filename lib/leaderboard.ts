@@ -96,8 +96,12 @@ export function competitorsObservedInPeriod(directCompetitors: DirectCompetitor[
   return directCompetitors.filter((competitor) => eligibleIds.has(competitor.id));
 }
 export function rankCompanies(rows: CompanyMetric[]): RankedCompanyMetric[] {
-  // Deterministic tie-breaks: visibility score, citations, then canonical name.
-  return [...rows].sort((a, b) => b.visibility_score - a.visibility_score || b.citations - a.citations || a.company_name.localeCompare(b.company_name))
+  // Rank by (1) visibility score, (2) citations, (3) company name A to Z, and nothing else: the tracked company gets no tie priority.
+  // Scores are compared as shown (one decimal): the tracked company's stored score is already rounded to one decimal while
+  // competitors' are averaged, so comparing the raw values would let a hidden 0.02 gap decide a tie the table shows as equal.
+  const tenth = (value: number) => Math.round(value * 10);
+  return [...rows].sort((a, b) => tenth(b.visibility_score) - tenth(a.visibility_score) || b.citations - a.citations
+      || a.company_name.localeCompare(b.company_name, undefined, { sensitivity: "base" }) || a.key.localeCompare(b.key))
     .map((row, index) => ({ ...row, rank: index + 1 }));
 }
 

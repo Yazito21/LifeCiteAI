@@ -76,3 +76,14 @@ test("a tracked result of zero is still a result to compare with", () => {
   const rows = comparisonRows([comp("x", "X")], { observations: [], own: [own("2026-10-01", "chatgpt", 0)] }, "Company", null);
   deepStrictEqual(rows.map((r) => [r.company_name, r.visibility_score]), [["Company", 0]]);
 });
+
+test("rankCompanies treats scores that display the same as equal, then uses citations, then name", () => {
+  const ranked = rankCompanies([
+    { key: "__tracked_company__", company_name: "Urgent Smile", website: null, visibility_score: 5.9, citations: 0 },
+    { key: "prism", company_name: "Patient Prism", website: null, visibility_score: 100 / 17, citations: 2 },
+    { key: "callhero", company_name: "Callhero", website: null, visibility_score: 100 / 17, citations: 1 },
+    { key: "liine", company_name: "liine", website: null, visibility_score: 100 / 17, citations: 1 },
+    { key: "top", company_name: "Top", website: null, visibility_score: 23.5, citations: 0 },
+  ]);
+  deepStrictEqual(ranked.map((r) => r.company_name), ["Top", "Patient Prism", "Callhero", "liine", "Urgent Smile"]);
+});
