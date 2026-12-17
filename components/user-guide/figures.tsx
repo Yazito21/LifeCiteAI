@@ -216,16 +216,16 @@ function PooledFigure() {
   );
 }
 
-/* 7. Rank with ties -------------------------------------------------------------------------- */
+/* 7. Rank with tie-breaks -------------------------------------------------------------------------- */
 function RankFigure() {
   const t = useT();
   const x0 = 240;
   const k = 26;
   const rows = [
-    { name: t("Competitor A", "竞争对手 A"), n: 9, rank: 1, me: false },
-    { name: t("Company", "公司"), n: 7, rank: 2, me: true },
-    { name: t("Competitor B", "竞争对手 B"), n: 7, rank: 2, me: false },
-    { name: t("Competitor C", "竞争对手 C"), n: 3, rank: 4, me: false },
+    { name: t("Competitor A", "竞争对手 A"), n: 9, rank: 1, me: false, cites: 4 },
+    { name: t("Competitor B", "竞争对手 B"), n: 7, rank: 2, me: false, cites: 5 },
+    { name: t("Company", "公司"), n: 7, rank: 3, me: true, cites: 2 },
+    { name: t("Competitor C", "竞争对手 C"), n: 3, rank: 4, me: false, cites: 1 },
   ];
   return (
     <Svg w={960} h={300}>
@@ -238,14 +238,14 @@ function RankFigure() {
             {r.me && <rect x={-6} y={y - 6} width={972} height={46} rx={10} className="soft" />}
             <text x={8} y={y + 22} className="b">{r.name}</text>
             <rect x={x0} y={y} width={r.n * k} height={34} rx={6} className={r.me ? "acc" : "grey"} />
-            <text x={x0 + r.n * k + 12} y={y + 22} className="b">{r.n} · {(r.n / 20 * 100).toFixed(1)}%</text>
+            <text x={x0 + r.n * k + 12} y={y + 22} className="b">{r.n} · {(r.n / 20 * 100).toFixed(1)}% · {r.cites} {t("citations", "次引用")}</text>
             <circle cx={900} cy={y + 17} r={18} className={r.me ? "acc" : "box"} />
             <text x={900} y={y + 23} className={"c b" + (r.me ? " acc-t" : "")}>{r.rank}</text>
           </g>
         );
       })}
-      <text x={8} y={266} className="s">{t("Company: 1 + 1 (only A is strictly higher) = rank 2, displayed as 2/4.", "公司：1 + 1（只有 A 严格更高）= 第 2 名，显示为 2/4。")}</text>
-      <text x={8} y={286} className="m s">{t("Competitor C: 1 + 3 = rank 4; rank 3 is skipped because two companies share rank 2.", "竞争对手 C：1 + 3 = 第 4 名；两家公司并列第 2，因此没有第 3 名。")}</text>
+      <text x={8} y={266} className="s">{t("Company and B score the same, so citations decide: B has more, so the company is rank 3, displayed as 3/4.", "公司与 B 得分相同，因此由引用次数决定：B 更多，所以公司排第 3 名，显示为 3/4。")}</text>
+      <text x={8} y={286} className="m s">{t("If citations were also equal, company names in A to Z order would decide. No two companies share a rank.", "如果引用次数也相同，则按公司名称 A 到 Z 排序。不会有两家公司共享同一名次。")}</text>
     </Svg>
   );
 }

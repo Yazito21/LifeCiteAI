@@ -27,7 +27,7 @@ export const METRIC_DEFINITIONS: Record<MetricKey, { label: string; short: strin
     short: "The company’s position among the company and competitors with valid observations in the same scope. Rank 1 is the highest position.",
     detail: [
       "The number after the slash is the ranking population: the tracked company and competitors with at least one valid response in the selected scope.",
-      "Ranks are calculated using the exact scores before rounding. Companies with equal scores share the same rank (for example, 1, 1, 3).",
+      "Companies are ordered by visibility score (compared to one decimal, as shown), then by citations, then by company name from A to Z. No two companies share a rank.",
       "Overall rank compares companies using all answers published that day. Category rank uses only answers from the selected category.",
       "Competitors without a valid observation are excluded. They are not treated as having a score of zero.",
       "Rows marked “population unverified” come from older tracking runs that do not have verified run history.",
