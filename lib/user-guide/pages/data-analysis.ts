@@ -170,7 +170,7 @@ export const dataAnalysis: GuidePage = {
     { t: "ol", items: [
       { en: "For each company, take its daily visibility scores in the period and compute their mean.", zh: "对每家公司，取其在周期内的每日可见度得分并求平均值。" },
       { en: "A competitor is included only on days when it has valid responses **and** the tracked company also has a result for the same date and engine. Missing days are not treated as zero.", zh: "只有当竞争对手在某天有有效回答，**并且**被追踪公司在同一日期和引擎下也有结果时，该天才被计入。缺失的日期不会被当作零。" },
-      { en: "Companies are sorted by that mean score, highest first. Ties are broken by the number of citation occurrences, then alphabetically by company name.", zh: "公司按平均得分从高到低排序。并列时先比较引用次数，再按公司名称字母顺序。" },
+      { en: "Companies are sorted by that mean score, highest first. Scores are compared as displayed, to one decimal place; equal scores are ordered by the number of citation occurrences, then alphabetically by company name. This is the same rule as the stored visibility rank.", zh: "公司按平均得分从高到低排序。得分按显示的一位小数比较；得分相同时先比较引用次数，再按公司名称字母顺序。这与存储的可见度排名规则相同。" },
       { en: "The arrow beside a rank compares with the **preceding period of the same length**. If the company has no result in that earlier period, no arrow is shown, because there is nothing to compare with.", zh: "排名旁的箭头与**前一个等长周期**比较。如果公司在较早周期内没有结果，则不显示箭头，因为没有可比较的对象。" },
     ] },
     { t: "example", title: { en: "Worked example", zh: "示例" }, lines: [
