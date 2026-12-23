@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { providers } from "@/lib/llm-providers";
 import { CalendarDays, ExternalLink, RefreshCw, Play } from "lucide-react";
 import { useParams } from "next/navigation";
+import Link from "next/link";
+import { trackingErrorHint } from "@/lib/tracking-errors";
 import { MetricChart } from "@/components/metric-chart";
 import { supabase } from "@/lib/supabase";
 import { clearRequestCache } from "@/lib/request-cache";
@@ -392,7 +394,10 @@ export default function DashboardPage() {
         </div>}
 
         {resumableBatch && canRunTracking && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-          <div><p className="font-semibold">An interrupted tracking batch can be resumed.</p><p className="mt-1">Categories that have already completed will be skipped. The remaining categories will continue in their saved order.</p></div>
+          <div><p className="font-semibold">An interrupted tracking batch can be resumed.</p><p className="mt-1">Categories that have already completed will be skipped. The remaining categories will continue in their saved order.</p>
+            {resumableBatch.last_error && <p className="mt-2 break-words text-xs"><span className="font-semibold">Last error:</span> {String(resumableBatch.last_error)}</p>}
+            {(() => { const hint = trackingErrorHint(resumableBatch.last_error); return hint ? <p className="mt-1 font-semibold">{hint.en}{hint.settings && <> <Link href={"/project/" + projectId + "/settings"} className="underline">Open Settings</Link></>}</p> : null; })()}
+          </div>
           <button type="button" className="platform-btn platform-btn-primary" disabled={tracking} onClick={() => {
             setSelectedCategories([]);
             setTracking(true);
